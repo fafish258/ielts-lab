@@ -1,0 +1,9 @@
+[
+  {
+    "username": "admin",
+    "password": "1234",
+    "role": "admin",
+    "name": "Giáo viên IELTS",
+    "classCode": "ADMIN"
+  }
+]
