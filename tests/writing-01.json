@@ -1,0 +1,35 @@
+{
+  "id": "writing-01",
+  "file": "writing-01.json",
+  "skill": "writing",
+  "classCodes": [
+    "ALL"
+  ],
+  "assignedStudents": [],
+  "deadline": "",
+  "title": "TEST 1",
+  "subtitle": "2 Tasks • 60 Phút • Nộp giáo viên chấm tay",
+  "durationMinutes": 60,
+  "level": "Academic",
+  "tasks": [
+    {
+      "id": "task1",
+      "label": "Part 1",
+      "title": "Writing Task 1",
+      "recommendedTime": 20,
+      "minWords": 150,
+      "instruction": "You should spend about 20 minutes on this task. Write at least 150 words.",
+      "prompt": "writing sth",
+      "imageUrl": "images/Sơ đồ tư duy kể chuyện@1x.png"
+    },
+    {
+      "id": "task2",
+      "label": "Part 2",
+      "title": "Writing Task 2",
+      "recommendedTime": 40,
+      "minWords": 250,
+      "instruction": "You should spend about 40 minutes on this task. Write at least 250 words.",
+      "prompt": "1111111"
+    }
+  ]
+}
