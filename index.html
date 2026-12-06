@@ -792,11 +792,26 @@
            BỘ PROMPT CHUẨN CHO GIÁO VIÊN COPY GỬI GEMINI
            ========================================================= */
         const PROMPT_TEMPLATES = {
-            reading: `Hãy chuyển đề IELTS Reading tôi đính kèm sang ĐÚNG 1 khối JSON hợp lệ (không giải thích thêm ngoài JSON) theo cấu trúc sau và TỰ VIẾT giải thích tiếng Việt ngắn gọn ở trường "explanation" cho từng câu:
+  reading: `Hãy chuyển toàn bộ đề IELTS Reading trong file đính kèm sang ĐÚNG 1 khối JSON hợp lệ duy nhất (tuyệt đối không viết thêm lời giải thích hay văn bản nào bên ngoài khối JSON).
+
+Thông tin chung của đề:
+- "id": "reading-XX" (thay XX bằng số thứ tự đề, trùng tên file .json)
+- "title": "Tên bộ đề (ví dụ: Cambridge 18 - Test 2 Reading)"
+
+QUY TẮC BẮT BUỘC ĐỂ WEB KHÔNG BỊ LỖI HIỂN THỊ:
+1. Chuẩn JSON: Mọi dấu ngoặc kép bên trong đoạn văn hoặc câu hỏi phải đổi thành ngoặc đơn ('...') hoặc escape (\\"), không để dấu phẩy thừa ở cuối mảng/object. Đủ 3 Passages và 40 câu hỏi.
+2. Tự viết trường "explanation" bằng tiếng Việt ngắn gọn (1-2 câu) cho TỪNG câu hỏi, chỉ rõ thông tin nằm ở đoạn nào và vì sao chọn đáp án đó.
+3. Dạng điền từ ("type": "fill" — áp dụng cho cả điền câu rời, điền đoạn tóm tắt, điền ghi chú): BẮT BUỘC gộp toàn bộ nội dung câu hỏi chứa chỗ trống [6], [7]... vào trường "passage" nằm ở CẤP NHÓM (ngang hàng với "title" và "instruction"), xuống dòng bằng \\n. Tuyệt đối KHÔNG tách câu hỏi vào "prompt" bên trong mảng "questions".
+4. Dạng chọn nhiều đáp án ("type": "mcq_multi" — Choose TWO/THREE letters): BẮT BUỘC đặt mảng "options": ["A. ...", "B. ..."] ở CẤP NHÓM (ngang hàng với "title"), và trong mảng "questions" chỉ tạo 1 object duy nhất chứa "number" (số câu đầu), "numbers": [11, 12] (mảng các số câu), "answers": ["A", "D"] và "explanation".
+5. Dạng nối tiêu đề ("type": "matching_drag"): Dùng "bank": [{"code": "i", "text": "..."}] ở cấp nhóm.
+6. Dạng nối thông tin / nối người / nối vế câu ("type": "matching_select"): Dùng "options": ["A. ...", "B. ..."] ở cấp nhóm.
+7. Dạng điền bảng ("type": "table"): Dùng "headers": [...] và "rows": [[...]] chứa chỗ trống [8], [9] ở cấp nhóm.
+
+Sử dụng chính xác cấu trúc mẫu sau:
 {
-  "id": "reading-01",
+  "id": "reading-XX",
   "skill": "reading",
-  "title": "Cambridge 18 - Test 1 Reading",
+  "title": "Tên đề thi",
   "subtitle": "3 Passages • 40 Câu hỏi",
   "durationMinutes": 60,
   "level": "Academic",
@@ -804,55 +819,142 @@
     {
       "id": "p1",
       "label": "Passage 1",
-      "title": "Tiêu đề bài đọc",
+      "title": "Tiêu đề bài đọc 1",
       "paragraphs": [
-        { "label": "A", "text": "Nội dung đoạn A..." }
+        { "label": "A", "text": "Nội dung đoạn A (nếu bài không đánh chữ cái A, B, C thì tự đánh số 1, 2, 3...)" }
       ],
       "questionGroups": [
         {
           "type": "tfng",
-          "title": "Questions 1-3",
+          "title": "Questions 1-5",
           "instruction": "Choose TRUE, FALSE, or NOT GIVEN.",
           "questions": [
-            { "number": 1, "prompt": "Câu hỏi...", "answers": ["TRUE"], "explanation": "Giải thích tiếng Việt..." }
+            { "number": 1, "prompt": "Nội dung phát biểu...", "answers": ["TRUE"], "explanation": "Giải thích tiếng Việt..." }
+          ]
+        },
+        {
+          "type": "fill",
+          "title": "Questions 6-10",
+          "instruction": "Complete the sentences/summary below. Choose NO MORE THAN TWO WORDS...",
+          "passage": "Câu số 6 có chỗ trống [6].\\nCâu số 7 có chỗ trống [7].",
+          "questions": [
+            { "number": 6, "answers": ["đáp án chính", "đáp án phụ nếu có"], "explanation": "Giải thích tiếng Việt..." }
+          ]
+        },
+        {
+          "type": "mcq",
+          "title": "Questions 11-13",
+          "instruction": "Choose the correct letter, A, B, C or D.",
+          "questions": [
+            {
+              "number": 11,
+              "prompt": "Câu hỏi trắc nghiệm...",
+              "options": ["A. Lựa chọn A", "B. Lựa chọn B", "C. Lựa chọn C", "D. Lựa chọn D"],
+              "answers": ["B"],
+              "explanation": "Giải thích tiếng Việt..."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "label": "Passage 2",
+      "title": "Tiêu đề bài đọc 2",
+      "paragraphs": [],
+      "questionGroups": [
+        {
+          "type": "matching_drag",
+          "title": "Questions 14-19",
+          "instruction": "Choose the correct heading for each paragraph...",
+          "bank": [
+            { "code": "i", "text": "Heading 1" }
+          ],
+          "questions": [
+            { "number": 14, "prompt": "Paragraph A", "answers": ["i"], "explanation": "Giải thích tiếng Việt..." }
+          ]
+        },
+        {
+          "type": "matching_select",
+          "title": "Questions 20-23",
+          "instruction": "Match each statement with the correct person...",
+          "options": ["A. Tên người A", "B. Tên người B"],
+          "questions": [
+            { "number": 20, "prompt": "Nội dung câu hỏi...", "answers": ["A"], "explanation": "Giải thích tiếng Việt..." }
+          ]
+        },
+        {
+          "type": "mcq_multi",
+          "title": "Questions 24-25",
+          "instruction": "Choose TWO letters, A-E.",
+          "options": ["A. ...", "B. ...", "C. ...", "D. ...", "E. ..."],
+          "questions": [
+            { "number": 24, "numbers": [24, 25], "answers": ["A", "C"], "explanation": "Giải thích tiếng Việt..." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "label": "Passage 3",
+      "title": "Tiêu đề bài đọc 3",
+      "paragraphs": [],
+      "questionGroups": [
+        {
+          "type": "ynng",
+          "title": "Questions 27-32",
+          "instruction": "Choose YES, NO, or NOT GIVEN.",
+          "questions": [
+            { "number": 27, "prompt": "Nội dung...", "answers": ["YES"], "explanation": "Giải thích tiếng Việt..." }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "Questions 33-36",
+          "instruction": "Complete the table below...",
+          "headers": ["Cột 1", "Cột 2"],
+          "rows": [
+            ["Dữ liệu hàng 1", "Chỗ trống [33]"]
+          ],
+          "questions": [
+            { "number": 33, "answers": ["đáp án"], "explanation": "Giải thích tiếng Việt..." }
           ]
         }
       ]
     }
   ]
-}
-Các giá trị "type" hỗ trợ: "tfng", "ynng", "mcq", "mcq_multi", "fill" (chỗ trống dùng [4], [5]), "table" (có headers, rows chứa [6]), "matching_select" (có options), "matching_drag" (có bank: [{code, text}]).`,
-            writing: `Hãy chuyển đề IELTS Writing tôi đính kèm sang ĐÚNG 1 khối JSON hợp lệ (không giải thích thêm ngoài JSON):
+}`,
+  writing: `Hãy chuyển đề IELTS Writing trong file đính kèm sang ĐÚNG 1 khối JSON hợp lệ duy nhất (không viết thêm lời giải thích nào bên ngoài khối JSON) theo cấu trúc sau:
 {
   "id": "writing-01",
   "skill": "writing",
-  "title": "IELTS Writing Practice 01",
+  "title": "Cambridge 18 - Test 1 Writing",
   "subtitle": "2 Tasks • 60 Phút",
   "durationMinutes": 60,
   "level": "Academic",
   "tasks": [
     {
-      "id": "task1",
-      "label": "Part 1",
+      "id": "t1",
+      "label": "Task 1",
       "title": "Writing Task 1",
-      "recommendedTime": 20,
+      "timeAdvice": "You should spend about 20 minutes on this task.",
       "minWords": 150,
-      "instruction": "You should spend about 20 minutes on this task. Write at least 150 words.",
-      "prompt": "Đề bài Task 1...",
-      "imageUrl": "images/chart-01.png"
+      "prompt": "Nội dung đề bài Task 1...",
+      "imageUrl": "images/chart-01.png",
+      "sampleAnswer": "Bài mẫu Band 8.0+ tham khảo (có thể để trống nếu chưa cần)..."
     },
     {
-      "id": "task2",
-      "label": "Part 2",
+      "id": "t2",
+      "label": "Task 2",
       "title": "Writing Task 2",
-      "recommendedTime": 40,
+      "timeAdvice": "You should spend about 40 minutes on this task.",
       "minWords": 250,
-      "instruction": "You should spend about 40 minutes on this task. Write at least 250 words.",
-      "prompt": "Đề bài Task 2..."
+      "prompt": "Nội dung đề bài Task 2...",
+      "sampleAnswer": "Bài mẫu Band 8.0+ tham khảo (có thể để trống nếu chưa cần)..."
     }
   ]
 }`
-        };
+};
 
         /* =========================================================
            APPLICATION STATE
