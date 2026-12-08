@@ -1,0 +1,509 @@
+{
+  "id": "btvn-buoi-04",
+  "skill": "homework",
+  "title": "Bài tập về nhà - Buổi 4: Câu đơn, câu ghép, câu phức",
+  "subtitle": "50 Câu • Đục lỗ, Sửa lỗi, Dịch & Viết câu",
+  "durationMinutes": 75,
+  "level": "Homework",
+  "passages": [
+    {
+      "id": "part_a",
+      "label": "Phần A (Câu 1-14)",
+      "title": "Phần A: Bài đọc đục lỗ",
+      "paragraphs": [],
+      "questionGroups": [
+        {
+          "type": "fill",
+          "title": "Đoạn 1 (Câu 1-7)",
+          "instruction": "Đoạn văn Writing Task 2: chọn từ nối trong khung, mỗi từ dùng 1 lần (có 2 từ thừa).",
+          "wordBank": [
+            "because",
+            "that",
+            "who",
+            "which",
+            "However",
+            "Unless",
+            "so",
+            "but",
+            "Although"
+          ],
+          "passage": "Many university students in Vietnam now work part-time [1] tuition fees and living costs have risen sharply. Some people believe [2] this is a positive trend. Students [3] work in cafés or offices learn useful skills such as time management and teamwork. [4], part-time work also has serious drawbacks. [5] students manage their time carefully, their grades may suffer. Many of them sleep less, [6] they often feel tired in class. [7] working while studying offers real benefits, universities should limit students' working hours during exam periods.",
+          "questions": [
+            {
+              "number": 1,
+              "answers": [
+                "because"
+              ],
+              "explanation": "Cần liên từ chỉ nguyên nhân nối hai mệnh đề đầy đủ (làm thêm vì học phí và sinh hoạt phí tăng mạnh)."
+            },
+            {
+              "number": 2,
+              "answers": [
+                "that"
+              ],
+              "explanation": "Dùng 'that' để mở đầu mệnh đề danh từ làm tân ngữ sau động từ 'believe'."
+            },
+            {
+              "number": 3,
+              "answers": [
+                "who"
+              ],
+              "explanation": "Dùng đại từ quan hệ 'who' thay cho danh từ chỉ người 'Students' và làm chủ ngữ của mệnh đề quan hệ."
+            },
+            {
+              "number": 4,
+              "answers": [
+                "However"
+              ],
+              "explanation": "Đứng đầu câu và có dấu phẩy phía sau, diễn tả ý tương phản với câu trước nên dùng trạng từ liên kết 'However'."
+            },
+            {
+              "number": 5,
+              "answers": [
+                "Unless"
+              ],
+              "explanation": "Dùng 'Unless' (= If ... not) để chỉ điều kiện phủ định: trừ khi quản lý thời gian cẩn thận, điểm số có thể bị ảnh hưởng."
+            },
+            {
+              "number": 6,
+              "answers": [
+                "so"
+              ],
+              "explanation": "Cần liên từ kết hợp (FANBOYS) đứng sau dấu phẩy để chỉ kết quả: ngủ ít hơn nên thường mệt mỏi trên lớp."
+            },
+            {
+              "number": 7,
+              "answers": [
+                "Although"
+              ],
+              "explanation": "Cần liên từ phụ thuộc đứng đầu câu phức để diễn tả sự nhượng bộ giữa lợi ích và việc cần giới hạn giờ làm."
+            }
+          ]
+        },
+        {
+          "type": "fill",
+          "title": "Đoạn 2 (Câu 8-14)",
+          "instruction": "Đoạn văn Writing Task 1: chọn từ nối trong khung, mỗi từ dùng 1 lần (có 2 từ thừa).",
+          "wordBank": [
+            "who",
+            "whereas",
+            "while",
+            "due to",
+            "which",
+            "so",
+            "and",
+            "because",
+            "although"
+          ],
+          "passage": "The bar chart compares the number of students [8] studied abroad from Country A and Country B between 2010 and 2020. In 2010, 5,000 students from Country A studied overseas, [9] the figure for Country B was only 2,000. Over the next ten years, the number from Country A doubled, [10] that from Country B rose only slightly. The sharp increase in Country A was partly [11] new government scholarships, [12] were introduced in 2014. By contrast, Country B offered no such support, [13] its figure remained low. Overall, Country A sent far more students abroad, [14] the gap between the two countries widened over the period.",
+          "questions": [
+            {
+              "number": 8,
+              "answers": [
+                "who"
+              ],
+              "explanation": "Dùng đại từ quan hệ 'who' thay thế cho danh từ chỉ người 'students'."
+            },
+            {
+              "number": 9,
+              "answers": [
+                "whereas",
+                "while"
+              ],
+              "explanation": "Dùng 'whereas' hoặc 'while' để đối chiếu số liệu giữa Country A và Country B."
+            },
+            {
+              "number": 10,
+              "answers": [
+                "while",
+                "whereas"
+              ],
+              "explanation": "Dùng 'while' hoặc 'whereas' (từ còn lại trong cặp với câu 9) để so sánh sự đối lập về tốc độ tăng."
+            },
+            {
+              "number": 11,
+              "answers": [
+                "due to"
+              ],
+              "explanation": "Sau chỗ trống là cụm danh từ 'new government scholarships' nên dùng cụm giới từ chỉ nguyên nhân 'due to'."
+            },
+            {
+              "number": 12,
+              "answers": [
+                "which"
+              ],
+              "explanation": "Dùng đại từ quan hệ 'which' sau dấu phẩy (mệnh đề quan hệ không xác định) để thay cho 'new government scholarships'."
+            },
+            {
+              "number": 13,
+              "answers": [
+                "so"
+              ],
+              "explanation": "Dùng liên từ 'so' chỉ kết quả: không có hỗ trợ nên con số vẫn ở mức thấp."
+            },
+            {
+              "number": 14,
+              "answers": [
+                "and"
+              ],
+              "explanation": "Dùng liên từ 'and' nối hai mệnh đề bổ sung ý song song trong câu nhận xét tổng quan."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_b",
+      "label": "Phần B (Câu 15-26)",
+      "title": "Phần B: Tìm và giải thích lỗi sai",
+      "paragraphs": [],
+      "questionGroups": [
+        {
+          "type": "open_text",
+          "title": "Questions 15-26",
+          "instruction": "Mỗi câu có 1 lỗi. Ghi rõ lỗi sai, sửa lại và giải thích vì sao sai.",
+          "questions": [
+            {
+              "number": 15,
+              "prompt": "Although the course was expensive, but many students signed up for it.",
+              "hint": "Chỉ rõ lỗi sai + sửa lại + giải thích",
+              "points": 1,
+              "sampleAnswer": "Lỗi: dùng thừa 'but'. Sửa: Although the course was expensive, many students signed up for it. (hoặc: The course was expensive, but many students signed up for it.)",
+              "explanation": "Không dùng đồng thời cả 'Although' và 'but' trong cùng một câu vì thừa liên từ nối hai mệnh đề."
+            },
+            {
+              "number": 16,
+              "prompt": "Prices rose sharply, demand stayed high.",
+              "hint": "Chỉ rõ lỗi sai + sửa lại + giải thích",
+              "points": 1,
+              "sampleAnswer": "Lỗi: dấu phẩy nối trực tiếp hai mệnh đề độc lập (comma splice). Sửa: Prices rose sharply, but demand stayed high. (hoặc dùng 'yet' / dấu chấm phẩy ';')",
+              "explanation": "Không thể nối hai mệnh đề độc lập chỉ bằng dấu phẩy; cần thêm liên từ kết hợp (FANBOYS) hoặc dùng dấu chấm phẩy."
+            },
+            {
+              "number": 17,
+              "prompt": "The population grew quickly, however the number of schools stayed the same.",
+              "hint": "Chỉ rõ lỗi sai + sửa lại + giải thích",
+              "points": 1,
+              "sampleAnswer": "Lỗi: ', however'. Sửa: The population grew quickly; however, the number of schools stayed the same.",
+              "explanation": "'However' là trạng từ liên kết, không nối hai mệnh đề bằng dấu phẩy; phải dùng dấu chấm phẩy (hoặc dấu chấm) trước 'however' và dấu phẩy sau nó."
+            },
+            {
+              "number": 18,
+              "prompt": "Because many young people cannot afford a home in the city centre.",
+              "hint": "Chỉ rõ lỗi sai + sửa lại + giải thích",
+              "points": 1,
+              "sampleAnswer": "Lỗi: câu cụt (thiếu mệnh đề chính) do có 'Because'. Sửa: Many young people cannot afford a home in the city centre. (hoặc thêm mệnh đề chính: Because many young people cannot afford a home in the city centre, they move to the suburbs.)",
+              "explanation": "Mệnh đề phụ bắt đầu bằng 'Because' không thể đứng độc lập thành một câu hoàn chỉnh."
+            },
+            {
+              "number": 19,
+              "prompt": "Because of the rent was too high, we moved to the suburbs.",
+              "hint": "Chỉ rõ lỗi sai + sửa lại + giải thích",
+              "points": 1,
+              "sampleAnswer": "Lỗi: 'Because of'. Sửa: Because the rent was too high, we moved to the suburbs. (hoặc: Because of the high rent, we moved to the suburbs.)",
+              "explanation": "Sau 'Because of' là danh từ/cụm danh từ; để nối với mệnh đề (S + V) phải dùng 'Because'."
+            },
+            {
+              "number": 20,
+              "prompt": "Hà Nội, that is the capital of Vietnam, has a population of over 8 million.",
+              "hint": "Chỉ rõ lỗi sai + sửa lại + giải thích",
+              "points": 1,
+              "sampleAnswer": "Lỗi: 'that'. Sửa: Hà Nội, which is the capital of Vietnam, has a population of over 8 million.",
+              "explanation": "Không dùng 'that' trong mệnh đề quan hệ không xác định (có dấu phẩy); phải thay bằng 'which'."
+            },
+            {
+              "number": 21,
+              "prompt": "People who lives near factories often suffer from breathing problems.",
+              "hint": "Chỉ rõ lỗi sai + sửa lại + giải thích",
+              "points": 1,
+              "sampleAnswer": "Lỗi: 'lives'. Sửa: People who live near factories often suffer from breathing problems.",
+              "explanation": "Chủ ngữ 'People' là danh từ số nhiều nên động từ trong mệnh đề quan hệ phải chia số nhiều là 'live'."
+            },
+            {
+              "number": 22,
+              "prompt": "Nowadays, many students very stressed about their exams.",
+              "hint": "Chỉ rõ lỗi sai + sửa lại + giải thích",
+              "points": 1,
+              "sampleAnswer": "Lỗi: thiếu động từ to be trước 'very stressed'. Sửa: Nowadays, many students are very stressed about their exams.",
+              "explanation": "Câu thiếu động từ chính; cần thêm 'are' (hoặc 'feel') trước tính từ 'very stressed'."
+            },
+            {
+              "number": 23,
+              "prompt": "The new policy did not reduce traffic, nor it improved air quality.",
+              "hint": "Chỉ rõ lỗi sai + sửa lại + giải thích",
+              "points": 1,
+              "sampleAnswer": "Lỗi: 'nor it improved'. Sửa: The new policy did not reduce traffic, nor did it improve air quality.",
+              "explanation": "Sau liên từ 'nor' khi nối hai mệnh đề độc lập bắt buộc phải đảo ngữ (trợ động từ + S + V nguyên mẫu)."
+            },
+            {
+              "number": 24,
+              "prompt": "Nobody understands why are house prices rising so fast.",
+              "hint": "Chỉ rõ lỗi sai + sửa lại + giải thích",
+              "points": 1,
+              "sampleAnswer": "Lỗi: 'why are house prices rising'. Sửa: Nobody understands why house prices are rising so fast.",
+              "explanation": "Trong mệnh đề danh từ làm tân ngữ, không đảo ngữ như câu hỏi mà giữ trật tự câu trần thuật (why + S + V)."
+            },
+            {
+              "number": 25,
+              "prompt": "The number of cars in big cities are increasing every year.",
+              "hint": "Chỉ rõ lỗi sai + sửa lại + giải thích",
+              "points": 1,
+              "sampleAnswer": "Lỗi: 'are'. Sửa: The number of cars in big cities is increasing every year.",
+              "explanation": "Cấu trúc 'The number of + danh từ số nhiều' đi với động từ chia số ít ('is')."
+            },
+            {
+              "number": 26,
+              "prompt": "Many parents work overtime so that their children can to study abroad.",
+              "hint": "Chỉ rõ lỗi sai + sửa lại + giải thích",
+              "points": 1,
+              "sampleAnswer": "Lỗi: 'to study'. Sửa: Many parents work overtime so that their children can study abroad.",
+              "explanation": "Sau động từ khuyết thiếu 'can' phải dùng động từ nguyên mẫu không 'to' ('study')."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_c",
+      "label": "Phần C (Câu 27-38)",
+      "title": "Phần C: Dịch câu Việt => Anh",
+      "paragraphs": [],
+      "questionGroups": [
+        {
+          "type": "open_text",
+          "title": "Questions 27-38",
+          "instruction": "Dịch sang tiếng Anh, dùng đúng loại câu và từ nối trong ngoặc.",
+          "questions": [
+            {
+              "number": 27,
+              "prompt": "Giá nhà tăng mạnh, nhưng lương vẫn giữ nguyên.",
+              "hint": "(câu ghép, but)",
+              "points": 1,
+              "sampleAnswer": "House prices rose sharply, but salaries remained the same.",
+              "explanation": "Câu ghép nối hai mệnh đề độc lập bằng dấu phẩy + 'but' để chỉ sự tương phản."
+            },
+            {
+              "number": 28,
+              "prompt": "Thành phố đã xây thêm nhiều đường, vậy mà tình trạng tắc đường còn tệ hơn.",
+              "hint": "(câu ghép, yet)",
+              "points": 1,
+              "sampleAnswer": "The city built more roads, yet traffic congestion got even worse.",
+              "explanation": "Dùng ', yet' trong câu ghép để diễn tả kết quả trái ngược, ngoài mong đợi."
+            },
+            {
+              "number": 29,
+              "prompt": "Xăng đắt hơn nên nhiều người chuyển sang đi xe buýt.",
+              "hint": "(câu ghép, so)",
+              "points": 1,
+              "sampleAnswer": "Petrol is more expensive, so many people have switched to taking the bus.",
+              "explanation": "Dùng ', so' trong câu ghép để nối mệnh đề nguyên nhân với mệnh đề kết quả."
+            },
+            {
+              "number": 30,
+              "prompt": "Đồ ăn nhanh tiện lợi; tuy nhiên, nó thường không tốt cho sức khỏe.",
+              "hint": "(dấu chấm phẩy + however)",
+              "points": 1,
+              "sampleAnswer": "Fast food is convenient; however, it is often unhealthy.",
+              "explanation": "Dùng cấu trúc 'mệnh đề 1; however, mệnh đề 2' để nối hai mệnh đề tương phản."
+            },
+            {
+              "number": 31,
+              "prompt": "Mặc dù học trực tuyến rất linh hoạt, nó đòi hỏi tính kỷ luật cao.",
+              "hint": "(câu phức, although)",
+              "points": 1,
+              "sampleAnswer": "Although online learning is very flexible, it requires high self-discipline.",
+              "explanation": "Dùng mệnh đề trạng ngữ nhượng bộ với 'Although' đứng đầu câu, ngăn cách với mệnh đề chính bằng dấu phẩy."
+            },
+            {
+              "number": 32,
+              "prompt": "Nhiều người đi xe đạp đi làm vì nó rẻ hơn.",
+              "hint": "(câu phức, because)",
+              "points": 1,
+              "sampleAnswer": "Many people cycle to work because it is cheaper.",
+              "explanation": "Dùng mệnh đề trạng ngữ chỉ nguyên nhân với 'because' đứng sau mệnh đề chính."
+            },
+            {
+              "number": 33,
+              "prompt": "Trừ khi chính phủ hành động ngay, vấn đề sẽ ngày càng tệ hơn.",
+              "hint": "(câu phức, unless)",
+              "points": 1,
+              "sampleAnswer": "Unless the government takes action immediately, the problem will get worse and worse.",
+              "explanation": "Dùng câu điều kiện loại 1 với 'Unless' (hiện tại đơn) ở mệnh đề phụ và 'will + V' ở mệnh đề chính."
+            },
+            {
+              "number": 34,
+              "prompt": "Những học sinh đọc sách mỗi ngày thường viết tốt hơn.",
+              "hint": "(mệnh đề quan hệ xác định, who)",
+              "points": 1,
+              "sampleAnswer": "Students who read books every day usually write better.",
+              "explanation": "Mệnh đề quan hệ xác định 'who read books every day' bổ nghĩa trực tiếp cho 'Students' và không có dấu phẩy."
+            },
+            {
+              "number": 35,
+              "prompt": "Đà Nẵng, thành phố có nhiều bãi biển đẹp, thu hút hàng triệu du khách mỗi năm.",
+              "hint": "(mệnh đề quan hệ không xác định, which)",
+              "points": 1,
+              "sampleAnswer": "Da Nang, which has many beautiful beaches, attracts millions of tourists every year.",
+              "explanation": "'Da Nang' là danh từ riêng nên dùng mệnh đề quan hệ không xác định với 'which' nằm giữa hai dấu phẩy."
+            },
+            {
+              "number": 36,
+              "prompt": "Nhiều người trẻ chuyển lên thành phố lớn, điều này gây áp lực lên nhà ở.",
+              "hint": "(, which thay cho cả mệnh đề)",
+              "points": 1,
+              "sampleAnswer": "Many young people move to big cities, which puts pressure on housing.",
+              "explanation": "Dùng ', which' thay cho toàn bộ mệnh đề phía trước; động từ đi sau chia số ít ('puts')."
+            },
+            {
+              "number": 37,
+              "prompt": "Người ta thường cho rằng công nghệ khiến con người lười biếng hơn.",
+              "hint": "(It is often argued that)",
+              "points": 1,
+              "sampleAnswer": "It is often argued that technology makes people lazier.",
+              "explanation": "Dùng cấu trúc chủ ngữ giả 'It is often argued that + mệnh đề danh từ' để nêu quan điểm khách quan."
+            },
+            {
+              "number": 38,
+              "prompt": "Điều khiến nhiều phụ huynh lo lắng là con họ dành quá nhiều thời gian trên điện thoại.",
+              "hint": "(What ... is)",
+              "points": 1,
+              "sampleAnswer": "What worries many parents is that their children spend too much time on their phones.",
+              "explanation": "Dùng mệnh đề danh từ 'What worries many parents' làm chủ ngữ số ít, theo sau là 'is that + mệnh đề'."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "part_d",
+      "label": "Phần D (Câu 39-50)",
+      "title": "Phần D: Viết câu",
+      "paragraphs": [],
+      "questionGroups": [
+        {
+          "type": "open_text",
+          "title": "D1: Nối 2 câu theo yêu cầu (Câu 39-42)",
+          "instruction": "Nối 2 câu đơn thành 1 câu hoàn chỉnh theo yêu cầu trong ngoặc.",
+          "questions": [
+            {
+              "number": 39,
+              "prompt": "Online learning is cheap. Many students still prefer face-to-face classes.",
+              "hint": "(although, mệnh đề phụ đứng đầu)",
+              "points": 1,
+              "sampleAnswer": "Although online learning is cheap, many students still prefer face-to-face classes.",
+              "explanation": "Đặt mệnh đề phụ bắt đầu bằng 'Although' ở đầu câu và tách với mệnh đề chính bằng dấu phẩy."
+            },
+            {
+              "number": 40,
+              "prompt": "Sales in the city rose by 20%. Sales in the countryside fell by 5%.",
+              "hint": "(whereas)",
+              "points": 1,
+              "sampleAnswer": "Sales in the city rose by 20%, whereas sales in the countryside fell by 5%.",
+              "explanation": "Dùng ', whereas' để nối hai mệnh đề thể hiện xu hướng trái ngược nhau."
+            },
+            {
+              "number": 41,
+              "prompt": "Many factories moved out of the city. This improved the air quality.",
+              "hint": "(, which)",
+              "points": 1,
+              "sampleAnswer": "Many factories moved out of the city, which improved the air quality.",
+              "explanation": "Thay 'This' bằng ', which' để tạo mệnh đề quan hệ thay thế cho cả mệnh đề phía trước."
+            },
+            {
+              "number": 42,
+              "prompt": "Children are usually more confident. Their parents talk to them every day.",
+              "hint": "(whose)",
+              "points": 1,
+              "sampleAnswer": "Children whose parents talk to them every day are usually more confident.",
+              "explanation": "Thay 'Their' bằng đại từ quan hệ sở hữu 'whose' và đặt mệnh đề quan hệ ngay sau danh từ 'Children'."
+            }
+          ]
+        },
+        {
+          "type": "open_text",
+          "title": "D2: Viết lại câu, giữ nguyên nghĩa (Câu 43-46)",
+          "instruction": "Viết lại câu sao cho nghĩa không đổi dựa vào phần gợi ý.",
+          "questions": [
+            {
+              "number": 43,
+              "prompt": "People who use public transport save a lot of money.",
+              "hint": "=> People using ...",
+              "points": 1,
+              "sampleAnswer": "People using public transport save a lot of money.",
+              "explanation": "Rút gọn mệnh đề quan hệ chủ động ('who use') thành hiện tại phân từ ('using')."
+            },
+            {
+              "number": 44,
+              "prompt": "The number of tourists increased sharply. This helped the local economy.",
+              "hint": "=> The sharp increase ...",
+              "points": 1,
+              "sampleAnswer": "The sharp increase in the number of tourists helped the local economy.",
+              "explanation": "Danh từ hóa cụm động từ 'increased sharply' thành cụm danh từ 'The sharp increase in the number of tourists' để tạo câu đơn mở rộng."
+            },
+            {
+              "number": 45,
+              "prompt": "Many people say that university education should be free.",
+              "hint": "=> It is often argued ...",
+              "points": 1,
+              "sampleAnswer": "It is often argued that university education should be free.",
+              "explanation": "Chuyển câu chủ động sang cấu trúc bị động khách quan 'It is often argued that...'."
+            },
+            {
+              "number": 46,
+              "prompt": "Prices rose, so demand fell.",
+              "hint": "=> Because ... (câu phức, mệnh đề phụ đứng đầu)",
+              "points": 1,
+              "sampleAnswer": "Because prices rose, demand fell.",
+              "explanation": "Chuyển câu ghép dùng 'so' thành câu phức có mệnh đề trạng ngữ chỉ nguyên nhân 'Because...' đứng đầu."
+            }
+          ]
+        },
+        {
+          "type": "open_text",
+          "title": "D3: Viết câu theo tình huống Writing (Câu 47-50, mỗi câu 2 điểm)",
+          "instruction": "Viết câu hoàn chỉnh đúng yêu cầu ngữ pháp và ngữ cảnh IELTS Writing.",
+          "questions": [
+            {
+              "number": 47,
+              "prompt": "Writing Task 1. Số liệu: ở thành phố X, tỷ lệ người đi xe máy tăng từ 40% lên 60% (2010–2020), còn tỷ lệ đi xe buýt giảm từ 30% xuống 15%.",
+              "hint": "Viết 2 câu: 1 câu đơn mở rộng về xe máy, 1 câu phức so sánh có whereas hoặc while.",
+              "points": 2,
+              "sampleAnswer": "Between 2010 and 2020, the proportion of motorbike commuters in City X rose significantly from 40% to 60%. The percentage of people travelling by motorbike climbed to 60% in 2020, whereas the figure for bus users dropped from 30% to 15%.",
+              "explanation": "Câu 1 dùng câu đơn mở rộng với cụm trạng ngữ thời gian và cụm giới từ; câu 2 dùng câu phức với ', whereas' để đối chiếu hai số liệu."
+            },
+            {
+              "number": 48,
+              "prompt": "Writing Task 2. Đề: Some people think students should work part-time while studying. Do you agree?",
+              "hint": "Viết 2 câu: 1 câu chủ đề (câu đơn) và 1 câu giải thích (câu phức có because).",
+              "points": 2,
+              "sampleAnswer": "Working part-time brings many practical benefits to university students. It is particularly helpful because students can gain real-world experience and cover part of their living expenses.",
+              "explanation": "Câu 1 nêu luận điểm bằng câu đơn rõ ràng; câu 2 giải thích lý do bằng câu phức có liên từ 'because'."
+            },
+            {
+              "number": 49,
+              "prompt": "Writing Task 2. Cùng đề câu 48 (Some people think students should work part-time while studying. Do you agree?).",
+              "hint": "Viết 2 câu: 1 câu nhượng bộ (Although hoặc While đứng đầu) và 1 câu nêu hệ quả có , which.",
+              "points": 2,
+              "sampleAnswer": "Although part-time jobs help students become more independent, working too many hours can negatively affect their studies. Many working students stay up late to finish assignments, which leads to poor concentration in class.",
+              "explanation": "Câu 1 dùng 'Although' đứng đầu để nhượng bộ; câu 2 dùng ', which' thay cho cả mệnh đề trước để nêu hệ quả."
+            },
+            {
+              "number": 50,
+              "prompt": "Câu nâng cao. Viết lại 4 câu đơn sau thành 2 câu: Smartphones are cheap. Many children own one. They spend less time outdoors. Parents worry about this.",
+              "hint": "1 câu ghép và 1 câu phức",
+              "points": 2,
+              "sampleAnswer": "Smartphones are cheap, so many children own one. They spend less time outdoors, which worries their parents.",
+              "explanation": "Gộp 2 câu đầu thành câu ghép chỉ kết quả bằng ', so'; gộp 2 câu sau thành câu phức bằng mệnh đề quan hệ ', which'."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "file": "btvn-buoi-4.json",
+  "classCodes": [],
+  "assignedStudents": [
+    "vananh"
+  ],
+  "deadline": "2026-12-12"
+}
