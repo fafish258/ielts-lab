@@ -573,16 +573,21 @@
                     </div>
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
                         <h3 class="font-bold text-slate-900 text-sm">+ Tạo bộ từ vựng mới cho học sinh</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Tên bộ từ vựng:</label>
                                 <input id="admin-vocab-title" type="text" placeholder="VD: Buổi 4 - Từ nối & Câu phức"
                                     class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Giao cho Lớp (ALL hoặc mã lớp):</label>
-                                <input id="admin-vocab-classes" type="text" value="ALL" placeholder="VD: ALL hoặc 4.5, K1-PRE"
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Giao cho Lớp (để trống nếu giao riêng HS):</label>
+                                <input id="admin-vocab-classes" type="text" value="" placeholder="VD: ALL hoặc 4.5, K1-PRE"
                                     class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold uppercase outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Giao riêng HS (username):</label>
+                                <input id="admin-vocab-students" type="text" value="" placeholder="VD: levanhai, hocsinh02"
+                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono lowercase outline-none focus:ring-2 focus:ring-indigo-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Mô tả ngắn (tùy chọn):</label>
@@ -4988,6 +4993,221 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
         function copyAdminVocabPrompt() {
             copyToClipboard(PROMPT_TEMPLATES.vocab, "Đã copy Prompt trích xuất Từ vựng!");
         }
+    /* =========================================================
+           NÂNG CẤP: GIAO BỘ TỪ VỰNG CHO RIÊNG TỪNG HỌC SINH
+           ========================================================= */
+        loadTeacherVocabDecks = async function(forceReload = false) {
+            if (vocabState.teacherDecksLoaded && !forceReload) return;
+            try {
+                const res = await fetch("tests/tu-vung-mau.json", { cache: "no-store" });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data)) {
+                        vocabState.teacherDecks = data.map((d, dIdx) => {
+                            const assignedStudents = Array.isArray(d.assignedStudents)
+                                ? d.assignedStudents.map(u => String(u).trim().toLowerCase()).filter(Boolean)
+                                : [];
+                            const rawClasses = Array.isArray(d.classCodes)
+                                ? d.classCodes.map(c => String(c).trim().toUpperCase()).filter(Boolean)
+                                : [];
+                            const classCodes = (rawClasses.length === 0 && assignedStudents.length === 0) ? ["ALL"] : rawClasses;
+                            return {
+                                id: d.id || `gv_deck_${dIdx}`,
+                                title: String(d.title || "Bộ từ vựng").trim(),
+                                description: String(d.description || "").trim(),
+                                classCodes,
+                                assignedStudents,
+                                isTeacher: true,
+                                cards: (d.cards || []).map((c, cIdx) => ({
+                                    id: c.id || `${d.id || dIdx}_c${cIdx}`,
+                                    term: String(c.term || "").trim(),
+                                    meaning: String(c.meaning || "").trim(),
+                                    example: String(c.example || "").trim()
+                                })).filter(c => c.term && c.meaning)
+                            };
+                        });
+                    }
+                }
+            } catch (e) {}
+            vocabState.teacherDecksLoaded = true;
+        };
+
+        handleAdminAddVocabDeck = function() {
+            const titleEl = document.getElementById("admin-vocab-title");
+            const clsEl = document.getElementById("admin-vocab-classes");
+            const stuEl = document.getElementById("admin-vocab-students");
+            const descEl = document.getElementById("admin-vocab-desc");
+            const rawEl = document.getElementById("admin-vocab-raw");
+
+            const title = (titleEl.value || "").trim();
+            const cards = parseVocabLinesByColon(rawEl.value);
+            if (!title) return showToast("Vui lòng nhập Tên bộ từ vựng.", "warning");
+            if (cards.length === 0) return showToast("Chưa nhận diện được từ nào. Nhập đúng dạng: tiếng anh : định nghĩa", "warning");
+
+            let classCodes = parseClassCodes(clsEl ? clsEl.value : "");
+            const assignedStudents = parseStudentUsernames(stuEl ? stuEl.value : "");
+            if (classCodes.length === 0 && assignedStudents.length === 0) {
+                classCodes = ["ALL"];
+            }
+
+            const newDeck = {
+                id: `vocab-${Date.now()}`,
+                title,
+                description: (descEl.value || "").trim(),
+                classCodes,
+                assignedStudents,
+                isTeacher: true,
+                cards: cards.map((c, i) => ({ id: `w${i + 1}`, term: c.term, meaning: c.meaning, example: c.example }))
+            };
+            vocabState.teacherDecks.unshift(newDeck);
+            titleEl.value = "";
+            if (clsEl) clsEl.value = "";
+            if (stuEl) stuEl.value = "";
+            descEl.value = "";
+            rawEl.value = "";
+            renderAdminVocabSection();
+            showToast(`Đã thêm bộ "${title}" (${cards.length} từ). Nhớ tải/copy tu-vung-mau.json lên GitHub!`, "success");
+        };
+
+        function openAssignVocabModal(deckId) {
+            const target = vocabState.teacherDecks.find(d => d.id === deckId);
+            if (!target) return;
+
+            const isAll = (target.classCodes || []).includes("ALL");
+            const currentClasses = (target.classCodes || []).filter(c => c !== "ALL").join(", ");
+            const currentStudents = new Set((target.assignedStudents || []).map(u => u.toLowerCase()));
+            const studentsOnly = appState.accounts.filter(a => a.role === "student");
+
+            const studentCheckboxesHtml = studentsOnly.length > 0
+                ? studentsOnly.map(stu => `
+                    <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                        <div class="flex items-center gap-2.5">
+                            <input type="checkbox" class="assign-vocab-student-cb accent-indigo-600 w-4 h-4 rounded" value="${escapeAttr(stu.username)}" ${currentStudents.has(stu.username) ? "checked" : ""}>
+                            <div>
+                                <div class="text-xs font-bold text-slate-900">${escapeHtml(stu.name)}</div>
+                                <div class="text-[11px] text-slate-500 font-mono">@${escapeHtml(stu.username)}</div>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">${escapeHtml(stu.classCode)}</span>
+                    </label>
+                `).join("")
+                : `<div class="text-xs text-slate-400 italic">Chưa có tài khoản học sinh nào.</div>`;
+
+            openModal({
+                title: `Giao bộ từ vựng: ${target.title}`,
+                body: `
+                    <div class="space-y-4 text-sm">
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-indigo-50 border border-indigo-200 cursor-pointer">
+                            <input id="assign-vocab-all-cb" type="checkbox" ${isAll ? "checked" : ""} onchange="toggleAssignVocabScopeFields()" class="accent-indigo-600 w-4 h-4 rounded">
+                            <span class="text-xs font-bold text-indigo-900">Giao cho TẤT CẢ học sinh (ALL)</span>
+                        </label>
+                        <div id="assign-vocab-specific-wrapper" class="space-y-4 ${isAll ? "opacity-45 pointer-events-none" : ""}">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">1. Chọn từng học sinh cụ thể:</label>
+                                <div class="space-y-1.5 max-h-40 overflow-y-auto ielts-scroll pr-1">${studentCheckboxesHtml}</div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">2. Hoặc giao cho Mã lớp (cách nhau dấu phẩy):</label>
+                                <input id="assign-vocab-classes-input" type="text" value="${escapeAttr(currentClasses)}" placeholder="VD: 4.5, K1-PRE"
+                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-bold uppercase text-xs outline-none">
+                            </div>
+                        </div>
+                    </div>
+                `,
+                confirmText: "Lưu phân công",
+                confirmClass: "bg-indigo-600 hover:bg-indigo-700",
+                onConfirm: () => {
+                    const allChecked = document.getElementById("assign-vocab-all-cb").checked;
+                    if (allChecked) {
+                        target.classCodes = ["ALL"];
+                        target.assignedStudents = [];
+                    } else {
+                        target.assignedStudents = [...document.querySelectorAll(".assign-vocab-student-cb:checked")].map(el => el.value.toLowerCase());
+                        target.classCodes = parseClassCodes(document.getElementById("assign-vocab-classes-input").value);
+                    }
+                    renderAdminVocabSection();
+                    showToast("Đã cập nhật đối tượng nhận bộ từ! Nhớ cập nhật file tu-vung-mau.json lên GitHub.", "success");
+                }
+            });
+        }
+
+        function toggleAssignVocabScopeFields() {
+            const isAll = document.getElementById("assign-vocab-all-cb").checked;
+            const wrapper = document.getElementById("assign-vocab-specific-wrapper");
+            if (wrapper) wrapper.className = isAll ? "space-y-4 opacity-45 pointer-events-none" : "space-y-4";
+        }
+
+        renderAdminVocabSection = function() {
+            const tbody = document.getElementById("admin-vocab-table-body");
+            const preview = document.getElementById("admin-vocab-json-preview");
+            if (!tbody || !preview) return;
+
+            if (vocabState.teacherDecks.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-6 text-center text-slate-400">Chưa có bộ từ vựng nào của giáo viên.</td></tr>`;
+            } else {
+                tbody.innerHTML = vocabState.teacherDecks.map(d => {
+                    const classes = Array.isArray(d.classCodes) ? d.classCodes : [];
+                    const students = Array.isArray(d.assignedStudents) ? d.assignedStudents : [];
+                    let targetBadges = "";
+                    if (classes.includes("ALL")) {
+                        targetBadges = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Tất cả (ALL)</span>`;
+                    } else {
+                        const clsHtml = classes.map(c => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Lớp: ${escapeHtml(c)}</span>`).join("");
+                        const stuHtml = students.map(u => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">HS: ${escapeHtml(getStudentNameByUsername(u))}</span>`).join("");
+                        targetBadges = clsHtml + stuHtml || `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Chưa giao ai</span>`;
+                    }
+                    return `
+                        <tr class="hover:bg-slate-50/80">
+                            <td class="px-5 py-3.5">
+                                <div class="font-bold text-slate-900">${escapeHtml(d.title)}</div>
+                                ${d.description ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(d.description)}</div>` : ""}
+                            </td>
+                            <td class="px-5 py-3.5 font-bold text-indigo-700 whitespace-nowrap">${d.cards.length} từ</td>
+                            <td class="px-5 py-3.5"><div class="flex flex-wrap gap-1">${targetBadges}</div></td>
+                            <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
+                                <button onclick="openAssignVocabModal('${escapeAttr(d.id)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">Giao từ</button>
+                                <button onclick="openVocabDeckPreviewModal('${escapeAttr(d.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Xem từ</button>
+                                <button onclick="deleteAdminVocabDeck('${escapeAttr(d.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">Xóa</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            const exportData = vocabState.teacherDecks.map(d => ({
+                id: d.id,
+                title: d.title,
+                description: d.description || "",
+                classCodes: Array.isArray(d.classCodes) ? d.classCodes : [],
+                assignedStudents: Array.isArray(d.assignedStudents) ? d.assignedStudents : [],
+                cards: d.cards.map(c => ({ id: c.id, term: c.term, meaning: c.meaning, example: c.example || "" }))
+            }));
+            preview.textContent = JSON.stringify(exportData, null, 2);
+        };
+
+        getTeacherDecksForCurrentStudent = function() {
+            const u = appState.currentUser;
+            if (!u || u.role === "admin") return vocabState.teacherDecks;
+            const uName = String(u.username || "").toLowerCase();
+            const uClass = String(u.classCode || "").toUpperCase();
+            return vocabState.teacherDecks.filter(d => {
+                const classes = Array.isArray(d.classCodes) ? d.classCodes.map(c => String(c).toUpperCase()) : [];
+                const students = Array.isArray(d.assignedStudents) ? d.assignedStudents.map(s => String(s).toLowerCase()) : [];
+                return classes.includes("ALL") || students.includes(uName) || (!!uClass && classes.includes(uClass));
+            });
+        };
+
+        const _origRenderVocabDeckCardHtml = renderVocabDeckCardHtml;
+        renderVocabDeckCardHtml = function(deck, isTeacher) {
+            const html = _origRenderVocabDeckCardHtml(deck, isTeacher);
+            const u = appState.currentUser;
+            const isPersonal = isTeacher && u && Array.isArray(deck.assignedStudents) && deck.assignedStudents.includes(String(u.username || "").toLowerCase());
+            if (!isPersonal) return html;
+            return html.replace(
+                "Giáo viên giao</span>",
+                `Giáo viên giao</span><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase">Giao riêng</span>`
+            );
+        };
     </script>
 </body>
 </html>
