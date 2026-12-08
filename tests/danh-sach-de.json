@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "id": "reading-12",
+    "file": "reading-01.json",
+    "skill": "reading",
+    "classCodes": [
+      "4.5"
+    ],
+    "assignedStudents": [
+      "levanhai"
+    ],
+    "deadline": "",
+    "title": "ETEST - IELTS Reading Test 12",
+    "subtitle": "3 Passages • 40 Câu hỏi",
+    "durationMinutes": 60,
+    "level": "Academic"
+  }
+]
