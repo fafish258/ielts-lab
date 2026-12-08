@@ -3315,14 +3315,33 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 const r = appState.readingResult;
                 scoreSummary = `${r.correctCount}/${r.totalCount}`;
                 bandScore = r.band.toFixed(1);
-                weaknessSummary = (r.breakdown || []).map(b => `${b.label}: ${b.percent}% (${b.correct}/${b.total})`).join(" | ");
-                details = r.details.map(d => `Q${d.number}:${d.isCorrect ? "✓" : "✗"}(${d.userAnswer || "-"})`).join(" | ");
+                weaknessSummary = (r.breakdown || [])
+                    .map(b => `• ${b.label}: ${b.percent}% (${b.correct}/${b.total})`)
+                    .join("\n");
+
+                const formattedItems = r.details.map(d => {
+                    const qCode = `Q${String(d.number).padStart(2, "0")}`;
+                    const ansText = d.userAnswer || "Bỏ trống";
+                    if (d.isCorrect) return `✅ ${qCode}: ${ansText}`;
+                    const rightAns = (d.correctAnswers || []).join("/");
+                    return `❌ ${qCode}: ${ansText} (ĐA: ${rightAns})`;
+                });
+                const lines = [];
+                for (let i = 0; i < formattedItems.length; i += 3) {
+                    lines.push(formattedItems.slice(i, i + 3).join("   |   "));
+                }
+                details = lines.join("\n");
             } else {
                 const totalWords = appState.activeTest.tasks.reduce((s, t) => s + countWords(appState.writingEssays[t.id] || ""), 0);
                 scoreSummary = `${totalWords} từ`;
                 bandScore = "Chờ chấm tay";
-                weaknessSummary = appState.pasteBlockedCount > 0 ? `Chặn Paste: ${appState.pasteBlockedCount} lần` : "Không phát hiện dán văn bản";
-                details = appState.activeTest.tasks.map(t => `[${t.title} - ${countWords(appState.writingEssays[t.id] || "")} từ]\n${appState.writingEssays[t.id] || "(Chưa viết)"}`).join("\n\n====================\n\n");
+                weaknessSummary = appState.pasteBlockedCount > 0 ? `⚠️ Chặn Paste: ${appState.pasteBlockedCount} lần` : "✅ Không phát hiện dán văn bản";
+                details = appState.activeTest.tasks.map(t => {
+                    const essay = (appState.writingEssays[t.id] || "").trim() || "(Chưa viết)";
+                    const wc = countWords(appState.writingEssays[t.id] || "");
+                    const minW = t.minWords || 150;
+                    return `【${t.title.toUpperCase()} — ${wc}/${minW}+ từ】\n${essay}`;
+                }).join("\n\n────────────────────────\n\n");
             }
 
             return {
