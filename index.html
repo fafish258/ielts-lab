@@ -806,7 +806,7 @@ affordable : có giá cả phải chăng"
         </div>
 
         <!-- Exam Bottom Navigation Bar -->
-        <footer id="exam-bottom-bar" class="bg-slate-100 border-t border-slate-300 px-3 sm:px-5 py-2.5 shrink-0 text-slate-900"></footer>
+        <footer id="exam-bottom-bar" class="exam-panel border-t px-3 sm:px-5 py-2.5 shrink-0 transition-colors"></footer>
     </div>
 
     <!-- =========================================================
@@ -5207,6 +5207,56 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                 "Giáo viên giao</span>",
                 `Giáo viên giao</span><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase">Giao riêng</span>`
             );
+        };
+    function getBottomInactiveBtnStyle() {
+            if (appState.examThemeIdx === 2) {
+                return "bg-black hover:bg-yellow-400/20 text-yellow-300 border-yellow-400";
+            }
+            if (appState.examThemeIdx === 1) {
+                return "bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600";
+            }
+            return "bg-white hover:bg-slate-200 text-slate-700 border-slate-300";
+        }
+
+        renderReadingBottomNav = function() {
+            const bar = document.getElementById("exam-bottom-bar");
+            const test = appState.activeTest;
+            const allQuestions = getAllReadingQuestionNumbers(test);
+            const inactiveCls = getBottomInactiveBtnStyle();
+            const activeTabCls = appState.examThemeIdx === 2
+                ? "bg-yellow-400 text-black border-yellow-400"
+                : "bg-blue-600 text-white border-blue-600";
+
+            const passageTabsHtml = (test.passages || []).map((p, idx) => `
+                <button onclick="switchReadingPassage(${idx})" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition shrink-0 ${idx === appState.activePassageIdx ? `${activeTabCls} shadow-xs` : inactiveCls}">
+                    ${escapeHtml(p.label || `Phần ${idx + 1}`)}
+                </button>
+            `).join("");
+
+            const pillsHtml = allQuestions.map(item => {
+                const qNum = item.number;
+                const answered = !!(appState.readingAnswers[qNum] && String(appState.readingAnswers[qNum]).trim());
+                const flagged = !!appState.readingFlags[qNum];
+                let pillStyle = inactiveCls;
+                if (appState.examSubmitted && appState.readingResult) {
+                    const detail = appState.readingResult.details.find(d => d.number === qNum);
+                    if (detail && detail.isManual) {
+                        pillStyle = answered ? "bg-indigo-600 text-white border-indigo-600" : "bg-amber-500 text-slate-950 border-amber-500";
+                    } else {
+                        pillStyle = detail && detail.isCorrect ? "bg-emerald-600 text-white border-emerald-600" : "bg-red-600 text-white border-red-600";
+                    }
+                } else if (answered) {
+                    pillStyle = activeTabCls;
+                }
+                return `
+                    <button onclick="jumpToReadingQuestion(${qNum}, ${item.passageIdx})" class="relative w-7 h-7 rounded-lg border text-xs font-bold transition shrink-0 flex items-center justify-center ${pillStyle}">
+                        ${qNum}
+                        ${flagged ? `<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-slate-900"></span>` : ""}
+                    </button>
+                `;
+            }).join("");
+
+            bar.innerHTML = `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"><div class="flex items-center gap-1.5 overflow-x-auto ielts-scroll">${passageTabsHtml}</div><div class="flex items-center gap-1 overflow-x-auto ielts-scroll">${pillsHtml}</div></div>`;
         };
     </script>
 </body>
