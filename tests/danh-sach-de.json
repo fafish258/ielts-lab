@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "id": "btvn-buoi-04",
+    "file": "btvn-buoi-4.json",
+    "skill": "homework",
+    "classCodes": [],
+    "assignedStudents": [
+      "vythao",
+      "vananh"
+    ],
+    "deadline": "",
+    "title": "Bài tập về nhà - Buổi 4: Câu đơn, câu ghép, câu phức",
+    "subtitle": "50 Câu • Đục lỗ, Sửa lỗi, Dịch & Viết câu",
+    "durationMinutes": 75,
+    "level": "Homework"
+  }
+]
