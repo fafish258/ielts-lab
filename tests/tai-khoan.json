@@ -5,5 +5,12 @@
     "role": "admin",
     "name": "Giáo viên IELTS",
     "classCode": "ADMIN"
+  },
+  {
+    "username": "levanhai",
+    "password": "1234",
+    "role": "student",
+    "name": "Lê Văn Hải",
+    "classCode": "4.5"
   }
 ]
