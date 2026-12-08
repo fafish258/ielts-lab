@@ -1,1 +1,200 @@
-[]
+[
+  {
+    "id": "vocab-1796753177657",
+    "title": "Buổi 4",
+    "description": "",
+    "classCodes": [],
+    "assignedStudents": [
+      "vananh",
+      "vythao"
+    ],
+    "cards": [
+      {
+        "id": "w1",
+        "term": "tuition (fees) (n)",
+        "meaning": "học phí",
+        "example": "Many students work part-time because tuition is expensive."
+      },
+      {
+        "id": "w2",
+        "term": "part-time (adj, adv)",
+        "meaning": "bán thời gian, làm thêm",
+        "example": "Many university students work part-time."
+      },
+      {
+        "id": "w3",
+        "term": "face-to-face (adj)",
+        "meaning": "trực tiếp, mặt đối mặt",
+        "example": "Many students still prefer face-to-face classes."
+      },
+      {
+        "id": "w4",
+        "term": "discipline / self-discipline (n)",
+        "meaning": "tính kỷ luật (tự giác)",
+        "example": "Online learning is flexible, but it requires discipline."
+      },
+      {
+        "id": "w5",
+        "term": "flexibility (n)",
+        "meaning": "sự linh hoạt",
+        "example": "The main benefit of online learning is its flexibility."
+      },
+      {
+        "id": "w6",
+        "term": "interaction (n)",
+        "meaning": "sự tương tác",
+        "example": "It cannot fully replace face-to-face interaction."
+      },
+      {
+        "id": "w7",
+        "term": "overtime (adv, n)",
+        "meaning": "làm thêm giờ",
+        "example": "Many parents work overtime so that their children can study abroad."
+      },
+      {
+        "id": "w8",
+        "term": "congestion (n)",
+        "meaning": "sự tắc nghẽn",
+        "example": "The city built more roads, yet traffic congestion got worse."
+      },
+      {
+        "id": "w9",
+        "term": "urban (adj)",
+        "meaning": "thuộc đô thị",
+        "example": "Motorbikes cause a large proportion of urban air pollution."
+      },
+      {
+        "id": "w10",
+        "term": "suburbs (n)",
+        "meaning": "vùng ngoại ô",
+        "example": "Many factories moved to the suburbs."
+      },
+      {
+        "id": "w11",
+        "term": "residents (n)",
+        "meaning": "cư dân",
+        "example": "The government built new parks to give residents more green space."
+      },
+      {
+        "id": "w12",
+        "term": "ownership (n)",
+        "meaning": "quyền sở hữu, việc sở hữu",
+        "example": "The rise in car ownership caused serious congestion."
+      },
+      {
+        "id": "w13",
+        "term": "restriction (n)",
+        "meaning": "sự hạn chế",
+        "example": "The number of tourists fell sharply due to travel restrictions."
+      },
+      {
+        "id": "w14",
+        "term": "species (n)",
+        "meaning": "loài",
+        "example": "By the time the law was passed, many species had disappeared."
+      },
+      {
+        "id": "w15",
+        "term": "afford (to V) (v)",
+        "meaning": "có đủ khả năng (chi trả)",
+        "example": "Many young people cannot afford to leave home."
+      },
+      {
+        "id": "w16",
+        "term": "force (sb to V) (v)",
+        "meaning": "buộc ai phải làm gì",
+        "example": "Rising house prices have forced many young couples to live with their parents."
+      },
+      {
+        "id": "w17",
+        "term": "isolate (v)",
+        "meaning": "cô lập, làm cho xa cách",
+        "example": "It is often argued that technology isolates people."
+      },
+      {
+        "id": "w18",
+        "term": "concern (v)",
+        "meaning": "làm lo lắng",
+        "example": "What concerns many parents is the amount of time children spend online."
+      },
+      {
+        "id": "w19",
+        "term": "tend (to V) (v)",
+        "meaning": "có xu hướng",
+        "example": "People who exercise regularly tend to live longer."
+      },
+      {
+        "id": "w20",
+        "term": "be responsible for (phr)",
+        "meaning": "là nguyên nhân của, chịu trách nhiệm",
+        "example": "The growing number of motorbikes is responsible for a large proportion of urban air pollution."
+      },
+      {
+        "id": "w21",
+        "term": "export (v)",
+        "meaning": "xuất khẩu",
+        "example": "Country A exported 5 tonnes, whereas Country B exported only 2."
+      },
+      {
+        "id": "w22",
+        "term": "yet (conj)",
+        "meaning": "nhưng (vậy mà)",
+        "example": "The city built more roads, yet congestion got worse."
+      },
+      {
+        "id": "w23",
+        "term": "whereas (conj)",
+        "meaning": "trong khi đó (so sánh)",
+        "example": "Country A exported 5 tonnes, whereas Country B exported only 2."
+      },
+      {
+        "id": "w24",
+        "term": "unless (conj)",
+        "meaning": "trừ khi",
+        "example": "Unless governments act now, the problem will get worse."
+      },
+      {
+        "id": "w25",
+        "term": "so that (conj)",
+        "meaning": "để mà",
+        "example": "Many parents work overtime so that their children can study abroad."
+      },
+      {
+        "id": "w26",
+        "term": "due to (prep)",
+        "meaning": "do, vì (+ danh từ)",
+        "example": "The number of tourists fell sharply due to travel restrictions."
+      },
+      {
+        "id": "w27",
+        "term": "nevertheless (adv)",
+        "meaning": "tuy vậy, dù vậy",
+        "example": "Fuel prices rose. Nevertheless, most people continued to drive."
+      },
+      {
+        "id": "w28",
+        "term": "furthermore (adv)",
+        "meaning": "hơn nữa",
+        "example": "Online courses are cheap. Furthermore, they are flexible."
+      },
+      {
+        "id": "w29",
+        "term": "despite (prep)",
+        "meaning": "mặc dù (+ danh từ / V-ing)",
+        "example": "Despite the high cost, many families send their children abroad."
+      },
+      {
+        "id": "w30",
+        "term": "on the other hand (adv)",
+        "meaning": "mặt khác",
+        "example": "Cities offer more jobs. On the other hand, they are crowded and noisy."
+      },
+      {
+        "id": "w31",
+        "term": "otherwise (adv)",
+        "meaning": "nếu không thì",
+        "example": "You should book early; otherwise, the tickets may sell out."
+      }
+    ]
+  }
+]
