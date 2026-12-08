@@ -559,6 +559,18 @@
                         <p class="text-xs sm:text-sm text-slate-500">Tạo bộ từ theo mẫu <code>tiếng anh : định nghĩa</code> (hoặc thêm <code>: ví dụ</code>), xuất file <code class="font-mono text-indigo-700">tests/tu-vung-mau.json</code> đẩy lên GitHub để học sinh học trực tiếp.</p>
                     </div>
 
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm">Prompt trích xuất Từ vựng tự động (Gửi kèm file PDF/Word/Ảnh cho AI)</h3>
+                                <p class="text-xs text-slate-500">Bấm Copy Prompt → gửi kèm tài liệu cho AI → dán kết quả thẳng vào ô Danh sách từ bên dưới.</p>
+                            </div>
+                            <button onclick="copyAdminVocabPrompt()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition shrink-0">
+                                📋 Copy Prompt gửi AI
+                            </button>
+                        </div>
+                        <pre id="admin-vocab-prompt-box" class="bg-slate-900 text-sky-200 p-3.5 rounded-xl text-xs font-mono whitespace-pre-wrap max-h-36 overflow-y-auto ielts-scroll"></pre>
+                    </div>
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
                         <h3 class="font-bold text-slate-900 text-sm">+ Tạo bộ từ vựng mới cho học sinh</h3>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -4950,6 +4962,31 @@ biodiversity : đa dạng sinh học"
                 }
             });
             setTimeout(() => { const inp = document.getElementById("modal-vocab-meaning"); if (inp) inp.focus(); }, 60);
+        }
+    PROMPT_TEMPLATES.vocab = `Hãy trích xuất toàn bộ từ vựng/cụm từ quan trọng trong file đính kèm và trình bày đúng định dạng văn bản thuần (plain text) để tôi dán trực tiếp vào hệ thống tạo Flashcard.
+
+QUY TẮC BẮT BUỘC (KHÔNG ĐƯỢC VI PHẠM):
+1. Chỉ xuất danh sách từ bên trong 1 khối code duy nhất. Tuyệt đối KHÔNG viết lời mở đầu, lời kết, tiêu đề nhóm hay giải thích thêm.
+2. Mỗi từ nằm trên ĐÚNG 1 dòng theo cấu trúc:
+   từ hoặc cụm từ tiếng Anh : nghĩa tiếng Việt ngắn gọn : 1 câu ví dụ tiếng Anh ngắn gọn
+3. Tuyệt đối KHÔNG đánh số thứ tự (1., 2.), KHÔNG dùng dấu gạch đầu dòng (-, *, •), KHÔNG dùng ký tự in đậm/in nghiêng (** hoặc *).
+4. Tuyệt đối KHÔNG dùng thêm dấu hai chấm (:) bên trong từ tiếng Anh hoặc bên trong nghĩa tiếng Việt (chỉ dùng đúng 2 dấu : để ngăn cách 3 phần trên mỗi dòng).
+5. Xử lý theo loại file đính kèm:
+   - Nếu file là bảng/danh sách từ vựng có sẵn: trích xuất ĐẦY ĐỦ toàn bộ các từ, giữ đúng nghĩa gốc và tự bổ sung câu ví dụ nếu file chưa có.
+   - Nếu file là bài đọc IELTS Reading hoặc bài tập ngữ pháp: lọc ra 15–30 từ vựng học thuật, cụm từ (collocations) hoặc từ nối quan trọng nhất (ưu tiên dạng nguyên thể kèm từ loại trong ngoặc, ví dụ: mitigate (v)).
+
+Ví dụ định dạng chuẩn:
+whereas : trong khi đó (so sánh tương phản) : Country A rose sharply, whereas Country B fell.
+due to : bởi vì (+ danh từ/cụm danh từ) : The delay was due to heavy rain.
+affordable (adj) : có giá cả phải chăng : Public housing provides affordable homes for young workers.`;
+
+        (function initAdminVocabPromptBox() {
+            const box = document.getElementById("admin-vocab-prompt-box");
+            if (box) box.textContent = PROMPT_TEMPLATES.vocab;
+        })();
+
+        function copyAdminVocabPrompt() {
+            copyToClipboard(PROMPT_TEMPLATES.vocab, "Đã copy Prompt trích xuất Từ vựng!");
         }
     </script>
 </body>
