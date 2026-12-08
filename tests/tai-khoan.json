@@ -7,10 +7,52 @@
     "classCode": "ADMIN"
   },
   {
-    "username": "levanhai",
+    "username": "vananh",
     "password": "1234",
     "role": "student",
-    "name": "Lê Văn Hải",
-    "classCode": "4.5"
+    "name": "Vân Anh",
+    "classCode": "LOP NEN"
+  },
+  {
+    "username": "vythao",
+    "password": "1234",
+    "role": "student",
+    "name": "Vy Thảo",
+    "classCode": "LOP NEN"
+  },
+  {
+    "username": "thanhnhanh",
+    "password": "1234",
+    "role": "student",
+    "name": "Thanh Nhàn",
+    "classCode": "INTENSIVE"
+  },
+  {
+    "username": "minhchau",
+    "password": "1234",
+    "role": "student",
+    "name": "Minh Châu",
+    "classCode": "PRE IELTS"
+  },
+  {
+    "username": "haidiep",
+    "password": "1234",
+    "role": "student",
+    "name": "Hải Diệp",
+    "classCode": "PRE IELTS"
+  },
+  {
+    "username": "thuyan",
+    "password": "1234",
+    "role": "student",
+    "name": "Thủy An",
+    "classCode": "5+"
+  },
+  {
+    "username": "thutra",
+    "password": "1234",
+    "role": "student",
+    "name": "Thu Trà",
+    "classCode": "5+"
   }
 ]
