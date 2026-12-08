@@ -222,11 +222,13 @@
                     <button id="filter-btn-all" onclick="setHomeFilter('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white">Tất cả</button>
                     <button id="filter-btn-reading" onclick="setHomeFilter('reading')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-slate-100">Reading</button>
                     <button id="filter-btn-writing" onclick="setHomeFilter('writing')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-slate-100">Writing</button>
+                    <button id="filter-btn-vocab" onclick="setHomeFilter('vocab')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-slate-100">🗂️ Từ vựng</button>
                 </div>
             </div>
 
             <!-- Test Cards Grid -->
             <div id="test-list-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            <div id="student-vocab-workspace" class="hidden space-y-6 animate-fade-in"></div>
         </main>
 
         <footer class="border-t border-slate-200 bg-white py-4 px-4 text-center text-xs text-slate-500 mt-8">
@@ -687,6 +689,7 @@
                 <button onclick="applyPassageHighlight('pink', false)" title="Bôi hồng" class="w-7 h-7 rounded-lg bg-pink-300 hover:scale-105 transition border border-pink-500"></button>
                 <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
                 <button onclick="applyPassageHighlight('yellow', true)" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold transition">+ Ghi chú</button>
+                <button onclick="openSaveVocabFromSelection()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold transition">+ Từ vựng</button>
             </div>
 
             <!-- Slide-Over Notes Drawer -->
@@ -3465,6 +3468,573 @@ Sử dụng chính xác cấu trúc mẫu sau:
 
         function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
         function escapeAttr(str) { return escapeHtml(str).replace(/`/g, "&#96;"); }
+        /* =========================================================
+           MODULE HỌC TỪ VỰNG (ĐỊNH DẠNG DẤU ":" + 4 CHẾ ĐỘ + READING)
+           ========================================================= */
+        const vocabState = {
+            decks: [],
+            teacherDecks: [],
+            activeDeckId: "",
+            mode: "manage", // manage | flashcard | dictation | quiz | match
+            voiceAccent: "en-GB",
+            queue: [],
+            flipped: false,
+            quizOptions: [],
+            quizAnswered: false,
+            matchLeft: [],
+            matchRight: [],
+            matchSelectedLeft: null,
+            matchMatchedIds: [],
+            matchStartTime: 0
+        };
+
+        // Ghi đè hàm chuyển tab ở Cổng Học sinh để hỗ trợ tab Từ vựng
+        const _origSetHomeFilter = setHomeFilter;
+        setHomeFilter = function(skill) {
+            appState.homeFilter = skill;
+            ["all", "reading", "writing", "vocab"].forEach(k => {
+                const btn = document.getElementById(`filter-btn-${k}`);
+                if (!btn) return;
+                btn.className = k === skill
+                    ? "px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white"
+                    : "px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-slate-100";
+            });
+            const grid = document.getElementById("test-list-grid");
+            const vocabBox = document.getElementById("student-vocab-workspace");
+            if (skill === "vocab") {
+                grid.classList.add("hidden");
+                vocabBox.classList.remove("hidden");
+                initStudentVocabData().then(() => renderVocabWorkspace());
+            } else {
+                vocabBox.classList.add("hidden");
+                grid.classList.remove("hidden");
+                renderHomeTestList();
+            }
+        };
+
+        function getStudentVocabStorageKey() {
+            const u = appState.currentUser ? appState.currentUser.username : "guest";
+            return `ielts_vocab_decks_${u}`;
+        }
+
+        async function initStudentVocabData() {
+            try {
+                const raw = localStorage.getItem(getStudentVocabStorageKey());
+                vocabState.decks = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                vocabState.decks = [];
+            }
+            if (vocabState.teacherDecks.length === 0) {
+                try {
+                    const res = await fetch("tests/tu-vung-mau.json", { cache: "no-store" });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (Array.isArray(data)) vocabState.teacherDecks = data;
+                    }
+                } catch (e) { /* Chưa có file tests/tu-vung-mau.json trên GitHub */ }
+            }
+            if (!vocabState.activeDeckId && vocabState.decks.length > 0) {
+                vocabState.activeDeckId = vocabState.decks[0].id;
+            }
+        }
+
+        function saveStudentVocabDecks() {
+            try {
+                localStorage.setItem(getStudentVocabStorageKey(), JSON.stringify(vocabState.decks));
+            } catch (e) {}
+        }
+
+        function speakEnglishTerm(text) {
+            if (!("speechSynthesis" in window)) return showToast("Trình duyệt không hỗ trợ phát âm.", "warning");
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(String(text || ""));
+            utter.lang = vocabState.voiceAccent;
+            utter.rate = 0.92;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function parseVocabLinesByColon(rawText) {
+            const lines = String(rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const cards = [];
+            lines.forEach(line => {
+                const sepIdx = line.indexOf(":") !== -1 ? line.indexOf(":") : line.indexOf("\t");
+                if (sepIdx > 0) {
+                    const term = line.slice(0, sepIdx).trim();
+                    const meaning = line.slice(sepIdx + 1).trim();
+                    if (term && meaning) {
+                        cards.push({
+                            id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                            term,
+                            meaning,
+                            example: "",
+                            mastered: false
+                        });
+                    }
+                }
+            });
+            return cards;
+        }
+
+        function handleImportStudentVocab() {
+            const titleInput = document.getElementById("vocab-new-title");
+            const rawInput = document.getElementById("vocab-new-raw");
+            const title = (titleInput.value || "").trim() || `Bộ từ ngày ${new Date().toLocaleDateString("vi-VN")}`;
+            const cards = parseVocabLinesByColon(rawInput.value);
+            if (cards.length === 0) {
+                return showToast("Chưa nhận diện được từ nào. Hãy nhập đúng dạng: tiếng anh : định nghĩa", "warning");
+            }
+            const newDeck = {
+                id: `deck_${Date.now()}`,
+                title,
+                cards
+            };
+            vocabState.decks.unshift(newDeck);
+            vocabState.activeDeckId = newDeck.id;
+            vocabState.mode = "manage";
+            saveStudentVocabDecks();
+            titleInput.value = "";
+            rawInput.value = "";
+            renderVocabWorkspace();
+            showToast(`Đã tạo bộ "${title}" gồm ${cards.length} từ vựng!`, "success");
+        }
+
+        function importTeacherDeckById(tDeckId) {
+            const tDeck = vocabState.teacherDecks.find(d => d.id === tDeckId);
+            if (!tDeck) return;
+            const clonedCards = (tDeck.cards || []).map(c => ({
+                id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                term: String(c.term || "").trim(),
+                meaning: String(c.meaning || "").trim(),
+                example: String(c.example || "").trim(),
+                mastered: false
+            })).filter(c => c.term && c.meaning);
+
+            const existing = vocabState.decks.find(d => d.sourceTeacherId === tDeckId);
+            if (existing) {
+                vocabState.activeDeckId = existing.id;
+                showToast("Bộ từ này đã có trong kho của bạn!", "info");
+            } else {
+                const newDeck = {
+                    id: `deck_${Date.now()}`,
+                    sourceTeacherId: tDeckId,
+                    title: `[GV] ${tDeck.title}`,
+                    cards: clonedCards
+                };
+                vocabState.decks.unshift(newDeck);
+                vocabState.activeDeckId = newDeck.id;
+                saveStudentVocabDecks();
+                showToast(`Đã tải bộ "${tDeck.title}" (${clonedCards.length} từ)!`, "success");
+            }
+            renderVocabWorkspace();
+        }
+
+        function deleteStudentDeck(deckId) {
+            vocabState.decks = vocabState.decks.filter(d => d.id !== deckId);
+            if (vocabState.activeDeckId === deckId) {
+                vocabState.activeDeckId = vocabState.decks[0] ? vocabState.decks[0].id : "";
+            }
+            vocabState.mode = "manage";
+            saveStudentVocabDecks();
+            renderVocabWorkspace();
+            showToast("Đã xóa bộ từ vựng.", "info");
+        }
+
+        function startVocabPractice(deckId, mode) {
+            const deck = vocabState.decks.find(d => d.id === deckId);
+            if (!deck || !deck.cards.length) return showToast("Bộ từ vựng đang trống.", "warning");
+            vocabState.activeDeckId = deckId;
+            vocabState.mode = mode;
+
+            if (mode === "flashcard" || mode === "dictation" || mode === "quiz") {
+                const unmastered = deck.cards.filter(c => !c.mastered);
+                vocabState.queue = [...(unmastered.length > 0 ? unmastered : deck.cards)].sort(() => Math.random() - 0.5);
+                vocabState.flipped = false;
+                if (mode === "quiz") prepareNextQuizCard(deck);
+                if (mode === "dictation" && vocabState.queue[0]) {
+                    setTimeout(() => speakEnglishTerm(vocabState.queue[0].term), 200);
+                }
+            } else if (mode === "match") {
+                const sample = [...deck.cards].sort(() => Math.random() - 0.5).slice(0, 6);
+                vocabState.matchLeft = [...sample].sort(() => Math.random() - 0.5);
+                vocabState.matchRight = [...sample].sort(() => Math.random() - 0.5);
+                vocabState.matchSelectedLeft = null;
+                vocabState.matchMatchedIds = [];
+                vocabState.matchStartTime = Date.now();
+            }
+            renderVocabWorkspace();
+        }
+
+        function rateFlashcard(rating) {
+            const deck = vocabState.decks.find(d => d.id === vocabState.activeDeckId);
+            const current = vocabState.queue.shift();
+            if (!deck || !current) return;
+
+            if (rating === "again") {
+                vocabState.queue.splice(Math.min(3, vocabState.queue.length), 0, current);
+            } else if (rating === "hard") {
+                vocabState.queue.push(current);
+            } else if (rating === "easy") {
+                const orig = deck.cards.find(c => c.id === current.id);
+                if (orig) orig.mastered = true;
+                saveStudentVocabDecks();
+            }
+            vocabState.flipped = false;
+            if (vocabState.queue.length === 0) {
+                vocabState.mode = "manage";
+                showToast("🎉 Hoàn thành phiên ôn tập Flashcard!", "success");
+            } else {
+                speakEnglishTerm(vocabState.queue[0].term);
+            }
+            renderVocabWorkspace();
+        }
+
+        function checkDictationAnswer(event) {
+            event.preventDefault();
+            const current = vocabState.queue[0];
+            if (!current) return;
+            const input = document.getElementById("vocab-dictation-input");
+            const userAns = (input.value || "").trim().toLowerCase();
+            const rightAns = current.term.trim().toLowerCase();
+
+            if (userAns === rightAns) {
+                showToast("✅ Chính xác!", "success");
+                vocabState.queue.shift();
+                if (vocabState.queue.length === 0) {
+                    vocabState.mode = "manage";
+                    showToast("🎉 Bạn đã hoàn thành bài Nghe & Chép chính tả!", "success");
+                } else {
+                    setTimeout(() => speakEnglishTerm(vocabState.queue[0].term), 200);
+                }
+                renderVocabWorkspace();
+            } else {
+                showToast(`❌ Chưa khớp! Đáp án đúng là: ${current.term}`, "error");
+                speakEnglishTerm(current.term);
+                input.focus();
+                input.select();
+            }
+        }
+
+        function prepareNextQuizCard(deck) {
+            const current = vocabState.queue[0];
+            if (!current) return;
+            vocabState.quizAnswered = false;
+            const others = deck.cards.filter(c => c.id !== current.id).map(c => c.meaning);
+            const fallbacks = ["sự phát triển bền vững", "nhận thức cộng đồng", "phân tích dữ liệu", "tác động môi trường"];
+            const pool = [...new Set([...others, ...fallbacks])].sort(() => Math.random() - 0.5).slice(0, 3);
+            vocabState.quizOptions = [current.meaning, ...pool].sort(() => Math.random() - 0.5);
+        }
+
+        function answerVocabQuiz(chosenMeaning) {
+            if (vocabState.quizAnswered) return;
+            const deck = vocabState.decks.find(d => d.id === vocabState.activeDeckId);
+            const current = vocabState.queue[0];
+            if (!deck || !current) return;
+
+            vocabState.quizAnswered = true;
+            const isCorrect = chosenMeaning === current.meaning;
+            if (isCorrect) showToast("✅ Chính xác!", "success");
+            else showToast(`❌ Sai rồi! Đáp án: ${current.meaning}`, "error");
+
+            setTimeout(() => {
+                vocabState.queue.shift();
+                if (!isCorrect) vocabState.queue.push(current);
+                if (vocabState.queue.length === 0) {
+                    vocabState.mode = "manage";
+                    showToast("🎉 Hoàn thành bài Trắc nghiệm từ vựng!", "success");
+                } else {
+                    prepareNextQuizCard(deck);
+                }
+                renderVocabWorkspace();
+            }, 950);
+        }
+
+        function handleMatchCardClick(side, cardId) {
+            if (vocabState.matchMatchedIds.includes(cardId)) return;
+            if (side === "left") {
+                vocabState.matchSelectedLeft = cardId;
+                const cardObj = vocabState.matchLeft.find(c => c.id === cardId);
+                if (cardObj) speakEnglishTerm(cardObj.term);
+                renderVocabWorkspace();
+            } else if (side === "right" && vocabState.matchSelectedLeft) {
+                if (vocabState.matchSelectedLeft === cardId) {
+                    vocabState.matchMatchedIds.push(cardId);
+                    vocabState.matchSelectedLeft = null;
+                    if (vocabState.matchMatchedIds.length === vocabState.matchLeft.length) {
+                        const sec = ((Date.now() - vocabState.matchStartTime) / 1000).toFixed(1);
+                        vocabState.mode = "manage";
+                        showToast(`🏆 Ghép xong toàn bộ thẻ trong ${sec} giây!`, "success");
+                    }
+                } else {
+                    showToast("Chưa khớp cặp từ, thử lại nhé!", "warning");
+                    vocabState.matchSelectedLeft = null;
+                }
+                renderVocabWorkspace();
+            }
+        }
+
+        function renderVocabWorkspace() {
+            const box = document.getElementById("student-vocab-workspace");
+            if (!box) return;
+            document.getElementById("test-count-badge").textContent = `${vocabState.decks.length} bộ từ`;
+
+            const activeDeck = vocabState.decks.find(d => d.id === vocabState.activeDeckId);
+
+            // Nếu đang ở chế độ luyện tập
+            if (vocabState.mode !== "manage" && activeDeck) {
+                box.innerHTML = renderVocabPracticeScreen(activeDeck);
+                return;
+            }
+
+            const teacherSection = vocabState.teacherDecks.length > 0 ? `
+                <div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div class="font-extrabold text-sm text-indigo-950">📚 Bộ từ vựng mẫu từ Giáo viên (Bấm để nạp vào kho)</div>
+                    <div class="flex flex-wrap gap-2">
+                        ${vocabState.teacherDecks.map(td => `
+                            <button onclick="importTeacherDeckById('${escapeAttr(td.id)}')"
+                                class="px-3.5 py-2 rounded-xl bg-white hover:bg-indigo-600 text-indigo-900 hover:text-white border border-indigo-200 text-xs font-bold shadow-xs transition">
+                                + ${escapeHtml(td.title)} (${(td.cards || []).length} từ)
+                            </button>
+                        `).join("")}
+                    </div>
+                </div>
+            ` : "";
+
+            const decksHtml = vocabState.decks.length === 0
+                ? `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs sm:text-sm text-slate-500">Bạn chưa có bộ từ vựng nào. Hãy dán danh sách theo mẫu <strong>tiếng anh : định nghĩa</strong> ở khung bên trên hoặc bôi đen từ mới trong bài Reading!</div>`
+                : vocabState.decks.map(deck => {
+                    const total = deck.cards.length;
+                    const mastered = deck.cards.filter(c => c.mastered).length;
+                    const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+                    return `
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h4 class="font-extrabold text-slate-900 text-base">${escapeHtml(deck.title)}</h4>
+                                    <div class="text-xs text-slate-500 mt-0.5">Đã thuộc: <strong class="text-emerald-600">${mastered}/${total} từ</strong> (${pct}%)</div>
+                                </div>
+                                <button onclick="deleteStudentDeck('${escapeAttr(deck.id)}')" class="text-xs font-bold text-red-500 hover:underline">Xóa</button>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                                <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${pct}%"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-1">
+                                <button onclick="startVocabPractice('${escapeAttr(deck.id)}', 'flashcard')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">🃏 Flashcard</button>
+                                <button onclick="startVocabPractice('${escapeAttr(deck.id)}', 'dictation')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">🎧 Nghe &amp; Chép</button>
+                                <button onclick="startVocabPractice('${escapeAttr(deck.id)}', 'quiz')" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition">📝 Trắc nghiệm</button>
+                                <button onclick="startVocabPractice('${escapeAttr(deck.id)}', 'match')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">⚡ Ghép thẻ</button>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+            box.innerHTML = `
+                ${teacherSection}
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-extrabold text-slate-900 text-base">+ Tạo bộ từ vựng mới (Dạng: tiếng anh : định nghĩa)</h3>
+                            <p class="text-xs text-slate-500">Mỗi từ một dòng, ngăn cách bằng dấu hai chấm <code>:</code> (hoặc copy 2 cột từ Excel/Sheets).</p>
+                        </div>
+                        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
+                            <button onclick="vocabState.voiceAccent='en-GB'; renderVocabWorkspace()" class="px-2.5 py-1 rounded-lg ${vocabState.voiceAccent === 'en-GB' ? 'bg-slate-900 text-white' : 'text-slate-600'}">Giọng UK</button>
+                            <button onclick="vocabState.voiceAccent='en-US'; renderVocabWorkspace()" class="px-2.5 py-1 rounded-lg ${vocabState.voiceAccent === 'en-US' ? 'bg-slate-900 text-white' : 'text-slate-600'}">Giọng US</button>
+                        </div>
+                    </div>
+                    <input id="vocab-new-title" type="text" placeholder="Tên chủ đề (VD: Environment & Climate Change)..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-600">
+                    <textarea id="vocab-new-raw" rows="5" placeholder="sustainable : bền vững&#10;mitigate : làm giảm nhẹ, dịu bớt&#10;biodiversity : đa dạng sinh học"
+                        class="w-full p-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-blue-600 ielts-scroll"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="handleImportStudentVocab()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                            Tạo bộ Flashcard
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">${decksHtml}</div>
+            `;
+        }
+
+        function renderVocabPracticeScreen(deck) {
+            const headerBar = `
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                    <button onclick="vocabState.mode='manage'; renderVocabWorkspace()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+                        &larr; Quay lại kho từ
+                    </button>
+                    <div class="font-extrabold text-sm text-slate-900">${escapeHtml(deck.title)}</div>
+                    <div class="text-xs font-bold text-blue-600">Còn lại: ${vocabState.queue.length} thẻ</div>
+                </div>
+            `;
+
+            if (vocabState.mode === "flashcard") {
+                const card = vocabState.queue[0];
+                if (!card) return "";
+                return `
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-md max-w-2xl mx-auto space-y-6">
+                        ${headerBar}
+                        <div onclick="vocabState.flipped = !vocabState.flipped; if(vocabState.flipped) speakEnglishTerm('${escapeAttr(card.term)}'); renderVocabWorkspace()"
+                            class="min-h-[220px] rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-blue-50/70 to-indigo-50/70 p-6 flex flex-col items-center justify-center text-center cursor-pointer select-none transition hover:border-blue-400">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-2">${vocabState.flipped ? "Định nghĩa" : "Từ vựng (Bấm thẻ để lật)"}</div>
+                            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">${escapeHtml(vocabState.flipped ? card.meaning : card.term)}</div>
+                            ${vocabState.flipped && card.example ? `<div class="mt-4 px-3 py-2 rounded-xl bg-white/90 border border-blue-100 text-xs italic text-slate-600">"${escapeHtml(card.example)}"</div>` : ""}
+                            <button type="button" onclick="event.stopPropagation(); speakEnglishTerm('${escapeAttr(card.term)}')"
+                                class="mt-4 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100">
+                                🔊 Nghe phát âm
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button onclick="rateFlashcard('again')" class="py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold">Chưa nhớ (Ôn ngay)</button>
+                            <button onclick="rateFlashcard('hard')" class="py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">Mơ hồ (Cuối lượt)</button>
+                            <button onclick="rateFlashcard('easy')" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Đã thuộc ✓</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (vocabState.mode === "dictation") {
+                const card = vocabState.queue[0];
+                if (!card) return "";
+                return `
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-md max-w-2xl mx-auto space-y-6">
+                        ${headerBar}
+                        <div class="text-center space-y-3 py-4">
+                            <button type="button" onclick="speakEnglishTerm('${escapeAttr(card.term)}')"
+                                class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow-sm">
+                                🔊 Nghe từ tiếng Anh
+                            </button>
+                            <div class="text-sm text-slate-600">Nghĩa tiếng Việt: <strong class="text-slate-900 text-base">${escapeHtml(card.meaning)}</strong></div>
+                        </div>
+                        <form onsubmit="checkDictationAnswer(event)" class="space-y-3">
+                            <input id="vocab-dictation-input" type="text" required autocomplete="off" autofocus placeholder="Gõ chính xác từ tiếng Anh bạn nghe được..."
+                                class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-300 text-center text-lg font-bold outline-none focus:border-indigo-600">
+                            <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">Kiểm tra chính tả</button>
+                        </form>
+                    </div>
+                `;
+            }
+
+            if (vocabState.mode === "quiz") {
+                const card = vocabState.queue[0];
+                if (!card) return "";
+                return `
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-md max-w-2xl mx-auto space-y-6">
+                        ${headerBar}
+                        <div class="text-center py-4 space-y-2">
+                            <div class="text-xs font-bold uppercase text-purple-600">Chọn định nghĩa đúng của từ:</div>
+                            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">${escapeHtml(card.term)}</div>
+                            <button type="button" onclick="speakEnglishTerm('${escapeAttr(card.term)}')" class="text-xs font-bold text-slate-500 hover:text-slate-900">🔊 Nghe lại</button>
+                        </div>
+                        <div class="space-y-2.5">
+                            ${vocabState.quizOptions.map(opt => `
+                                <button onclick="answerVocabQuiz('${escapeAttr(opt)}')"
+                                    class="w-full text-left p-3.5 rounded-2xl border border-slate-200 hover:border-purple-500 hover:bg-purple-50 text-sm font-semibold text-slate-800 transition">
+                                    ${escapeHtml(opt)}
+                                </button>
+                            `).join("")}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (vocabState.mode === "match") {
+                return `
+                    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-md max-w-3xl mx-auto space-y-6">
+                        ${headerBar}
+                        <div class="text-xs text-slate-500 text-center">Bấm chọn 1 từ tiếng Anh bên trái, sau đó bấm nghĩa tiếng Việt tương ứng bên phải.</div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-2.5">
+                                ${vocabState.matchLeft.map(c => {
+                                    const done = vocabState.matchMatchedIds.includes(c.id);
+                                    const sel = vocabState.matchSelectedLeft === c.id;
+                                    return `<button ${done ? "disabled" : ""} onclick="handleMatchCardClick('left', '${escapeAttr(c.id)}')"
+                                        class="w-full p-3 rounded-xl border text-xs sm:text-sm font-bold transition ${done ? "opacity-30 bg-emerald-50 border-emerald-200" : sel ? "bg-blue-600 text-white border-blue-600" : "bg-slate-50 hover:border-blue-400 text-slate-900"}">
+                                        ${escapeHtml(c.term)}
+                                    </button>`;
+                                }).join("")}
+                            </div>
+                            <div class="space-y-2.5">
+                                ${vocabState.matchRight.map(c => {
+                                    const done = vocabState.matchMatchedIds.includes(c.id);
+                                    return `<button ${done ? "disabled" : ""} onclick="handleMatchCardClick('right', '${escapeAttr(c.id)}')"
+                                        class="w-full p-3 rounded-xl border text-xs sm:text-sm font-semibold transition ${done ? "opacity-30 bg-emerald-50 border-emerald-200" : "bg-white hover:border-emerald-500 text-slate-800"}">
+                                        ${escapeHtml(c.meaning)}
+                                    </button>`;
+                                }).join("")}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            return "";
+        }
+
+        // Lưu từ vựng trực tiếp khi bôi đen chữ trong phòng thi Reading
+        function extractContextSentenceFromRange(range) {
+            try {
+                const fullText = (range.startContainer && range.startContainer.textContent) || "";
+                const word = range.toString().trim();
+                if (!fullText || !word) return "";
+                const sentences = fullText.match(/[^.!?]+[.!?]+/g) || [fullText];
+                const found = sentences.find(s => s.toLowerCase().includes(word.toLowerCase()));
+                return (found || fullText).trim().slice(0, 220);
+            } catch (e) {
+                return "";
+            }
+        }
+
+        function openSaveVocabFromSelection() {
+            const range = appState.pendingSelectionRange;
+            if (!range) return;
+            const term = range.toString().trim();
+            if (!term) return hideHighlightToolbar();
+            const contextSentence = extractContextSentenceFromRange(range);
+            hideHighlightToolbar();
+            window.getSelection().removeAllRanges();
+
+            openModal({
+                title: "Lưu từ vựng vào kho cá nhân",
+                body: `
+                    <div class="space-y-3 text-sm">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Từ / Cụm từ tiếng Anh:</label>
+                            <input id="modal-vocab-term" type="text" value="${escapeAttr(term)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-bold text-slate-900 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Định nghĩa tiếng Việt:</label>
+                            <input id="modal-vocab-meaning" type="text" placeholder="Nhập nghĩa của từ..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        ${contextSentence ? `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs italic text-slate-600">Ngữ cảnh: "${escapeHtml(contextSentence)}"</div>` : ""}
+                    </div>
+                `,
+                confirmText: "Lưu vào Flashcard",
+                confirmClass: "bg-emerald-600 hover:bg-emerald-700",
+                onConfirm: () => {
+                    const finalTerm = (document.getElementById("modal-vocab-term").value || "").trim();
+                    const finalMeaning = (document.getElementById("modal-vocab-meaning").value || "").trim();
+                    if (!finalTerm || !finalMeaning) return showToast("Vui lòng nhập đầy đủ từ và định nghĩa.", "warning");
+
+                    initStudentVocabData().then(() => {
+                        let readingDeck = vocabState.decks.find(d => d.id === "deck_from_reading");
+                        if (!readingDeck) {
+                            readingDeck = { id: "deck_from_reading", title: "Từ vựng lưu từ bài Reading", cards: [] };
+                            vocabState.decks.unshift(readingDeck);
+                        }
+                        readingDeck.cards.unshift({
+                            id: `c_${Date.now()}`,
+                            term: finalTerm,
+                            meaning: finalMeaning,
+                            example: contextSentence,
+                            mastered: false
+                        });
+                        saveStudentVocabDecks();
+                        showToast(`Đã lưu "${finalTerm}" vào bộ Từ vựng Reading!`, "success");
+                    });
+                }
+            });
+            setTimeout(() => {
+                const inp = document.getElementById("modal-vocab-meaning");
+                if (inp) inp.focus();
+            }, 60);
+        }
     </script>
 </body>
 </html>
