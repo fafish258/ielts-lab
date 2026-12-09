@@ -75,10 +75,10 @@
     <!-- =========================================================
          VIEW 0: UNIFIED LOGIN PORTAL (STUDENT & ADMIN)
          ========================================================= -->
-    <div id="view-login" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950">
+    <div id="view-login" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-900 via-red-950 to-rose-950">
         <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl shadow-2xl overflow-hidden animate-fade-in">
             <!-- Left Branding Panel -->
-            <div class="lg:col-span-5 bg-gradient-to-br from-blue-700 via-indigo-700 to-slate-900 text-white p-7 sm:p-9 flex flex-col justify-between">
+            <div class="lg:col-span-5 bg-gradient-to-br from-red-700 via-rose-700 to-slate-900 text-white p-7 sm:p-9 flex flex-col justify-between">
                 <div class="space-y-4">
                     <div class="inline-flex items-center gap-2.5">
                         <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 font-extrabold text-sm flex items-center justify-center">
@@ -118,14 +118,14 @@
                     <div>
                         <label for="login-username" class="block text-xs font-bold text-slate-700 mb-1.5">Tên đăng nhập</label>
                         <input id="login-username" type="text" required autocomplete="username" placeholder="Nhập tên đăng nhập..."
-                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none">
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none">
                     </div>
 
                     <div>
                         <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1.5">Mật khẩu</label>
                         <div class="relative">
                             <input id="login-password" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu..."
-                                class="w-full px-4 py-3 pr-16 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none">
+                                class="w-full px-4 py-3 pr-16 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none">
                             <button type="button" id="toggle-pw-btn" onclick="toggleLoginPasswordVisibility()"
                                 class="absolute right-3 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-100">
                                 Hiện
@@ -138,7 +138,7 @@
                     </div>
 
                     <button type="submit"
-                        class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition">
+                        class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-md transition">
                         Đăng nhập
                     </button>
                 </form>
@@ -154,7 +154,7 @@
         <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center shadow-xs">
+                    <div class="w-9 h-9 rounded-xl bg-red-600 text-white font-extrabold text-xs flex items-center justify-center shadow-xs">
                         IELTS
                     </div>
                     <div>
@@ -179,7 +179,7 @@
         <!-- Student Main Body -->
         <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
             <!-- Student Profile & Stats Banner -->
-            <div class="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 rounded-3xl p-6 sm:p-7 text-white mb-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div class="bg-gradient-to-r from-slate-900 via-red-900 to-rose-900 rounded-3xl p-6 sm:p-7 text-white mb-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-5">
                 <div class="space-y-1.5">
                     <div class="inline-flex items-center gap-2 text-xs font-bold text-sky-200">
                         <span id="banner-student-class" class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20">Lớp: --</span>
@@ -213,7 +213,7 @@
                 <div>
                     <h3 class="text-lg font-extrabold text-slate-900 flex flex-wrap items-center gap-2">
                         <span>Bài tập của bạn</span>
-                        <span id="test-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">0 đề</span>
+                        <span id="test-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800">0 đề</span>
                     </h3>
                     <p id="data-source-status" class="text-xs text-slate-500 mt-0.5">Đang tải danh sách bài tập...</p>
                 </div>
@@ -244,7 +244,7 @@
         <!-- Admin Sidebar -->
         <aside class="lg:w-64 bg-slate-900 text-slate-200 shrink-0 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800">
             <div class="p-5 border-b border-slate-800 flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0">AD</div>
+                <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0">AD</div>
                 <div class="min-w-0">
                     <div id="admin-sidebar-name" class="font-extrabold text-white text-sm leading-tight truncate">Teacher Admin</div>
                     <div class="text-[11px] text-slate-400">Quản trị hệ thống</div>
@@ -253,7 +253,7 @@
 
             <nav class="p-3 flex lg:flex-col gap-1.5 overflow-x-auto ielts-scroll">
                 <button onclick="setAdminTab('overview')" id="admin-nav-overview"
-                    class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-indigo-600 text-white">
+                    class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-rose-600 text-white">
                     <span>📚 Kho đề &amp; Giao bài</span>
                 </button>
                 <button onclick="setAdminTab('students')" id="admin-nav-students"
@@ -295,13 +295,13 @@
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Kho đề thi &amp; Giao bài theo Học sinh</h2>
-                            <p class="text-xs sm:text-sm text-slate-500">Giao bài tập riêng, đặt hạn nộp và tự sinh file <code class="font-mono text-indigo-700">tests/danh-sach-de.json</code>.</p>
+                            <p class="text-xs sm:text-sm text-slate-500">Giao bài tập riêng, đặt hạn nộp và tự sinh file <code class="font-mono text-rose-700">tests/danh-sach-de.json</code>.</p>
                         </div>
                         <div class="flex gap-2">
                             <button onclick="setAdminTab('students')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-bold transition">
                                 Quản lý Học sinh
                             </button>
-                            <button onclick="setAdminTab('import')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                            <button onclick="setAdminTab('import')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
                                 + Nạp đề JSON mới
                             </button>
                         </div>
@@ -310,11 +310,11 @@
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                             <div class="text-xs font-semibold text-slate-500">Học sinh đang quản lý</div>
-                            <div id="stat-total-students" class="text-2xl font-extrabold text-indigo-600 mt-1">0</div>
+                            <div id="stat-total-students" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                             <div class="text-xs font-semibold text-slate-500">Đề Reading</div>
-                            <div id="stat-reading-tests" class="text-2xl font-extrabold text-blue-600 mt-1">0</div>
+                            <div id="stat-reading-tests" class="text-2xl font-extrabold text-red-600 mt-1">0</div>
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                             <div class="text-xs font-semibold text-slate-500">Đề Writing</div>
@@ -350,12 +350,12 @@
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h3 class="font-bold text-slate-900 text-sm">File Mục lục tự sinh: <code class="font-mono text-indigo-700">tests/danh-sach-de.json</code></h3>
+                                <h3 class="font-bold text-slate-900 text-sm">File Mục lục tự sinh: <code class="font-mono text-rose-700">tests/danh-sach-de.json</code></h3>
                                 <p class="text-xs text-slate-500">Sau khi thêm đề hoặc đổi người được giao/hạn nộp, copy hoặc tải file này lên thư mục <code class="font-mono">tests/</code> trên GitHub.</p>
                             </div>
                             <div class="flex gap-2">
                                 <button onclick="copyCatalogJson()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition">Copy JSON</button>
-                                <button onclick="downloadCatalogJson()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Tải danh-sach-de.json</button>
+                                <button onclick="downloadCatalogJson()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Tải danh-sach-de.json</button>
                             </div>
                         </div>
                         <pre id="admin-catalog-json-preview" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono overflow-x-auto max-h-64 ielts-scroll"></pre>
@@ -379,14 +379,14 @@
                         <h3 class="font-bold text-slate-900 text-sm">+ Tạo tài khoản Học sinh mới</h3>
                         <form onsubmit="handleAddStudentAccount(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                             <input id="new-stu-name" type="text" required placeholder="Họ và tên (VD: Nguyễn Văn A)"
-                                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none">
                             <input id="new-stu-username" type="text" required placeholder="Tên đăng nhập (VD: hocsinh01)"
-                                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono lowercase focus:ring-2 focus:ring-indigo-500 outline-none">
+                                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono lowercase focus:ring-2 focus:ring-rose-500 outline-none">
                             <input id="new-stu-password" type="text" required placeholder="Mật khẩu (VD: 123456)"
-                                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono focus:ring-2 focus:ring-indigo-500 outline-none">
+                                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono focus:ring-2 focus:ring-rose-500 outline-none">
                             <input id="new-stu-class" type="text" required placeholder="Mã lớp (VD: K1-PRE)"
-                                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold uppercase focus:ring-2 focus:ring-indigo-500 outline-none">
-                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold uppercase focus:ring-2 focus:ring-rose-500 outline-none">
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
                                 + Thêm học sinh
                             </button>
                         </form>
@@ -419,12 +419,12 @@
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h3 class="font-bold text-slate-900 text-sm">File Tài khoản tự sinh: <code class="font-mono text-indigo-700">tests/tai-khoan.json</code></h3>
+                                <h3 class="font-bold text-slate-900 text-sm">File Tài khoản tự sinh: <code class="font-mono text-rose-700">tests/tai-khoan.json</code></h3>
                                 <p class="text-xs text-slate-500">Copy hoặc tải file này đẩy vào thư mục <code class="font-mono">tests/</code> trên GitHub để áp dụng cho toàn bộ lớp.</p>
                             </div>
                             <div class="flex gap-2">
                                 <button onclick="copyAccountsJson()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition">Copy JSON</button>
-                                <button onclick="downloadAccountsJson()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Tải tai-khoan.json</button>
+                                <button onclick="downloadAccountsJson()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Tải tai-khoan.json</button>
                             </div>
                         </div>
                         <pre id="admin-accounts-json-preview" class="bg-slate-900 text-sky-300 p-4 rounded-xl text-xs font-mono overflow-x-auto max-h-64 ielts-scroll"></pre>
@@ -442,14 +442,14 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="font-bold text-slate-900 text-sm">1. Chọn &amp; Copy Prompt mẫu gửi Gemini</h3>
                             <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-                                <button id="prompt-tab-reading" onclick="switchPromptTemplate('reading')" class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition">Prompt Reading</button>
+                                <button id="prompt-tab-reading" onclick="switchPromptTemplate('reading')" class="px-3 py-1 rounded-lg text-xs font-bold bg-red-600 text-white transition">Prompt Reading</button>
                                 <button id="prompt-tab-writing" onclick="switchPromptTemplate('writing')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition">Prompt Writing</button>
                                 <button id="prompt-tab-homework" onclick="switchPromptTemplate('homework')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition">Prompt Bài tập (BTVN)</button>
                             </div>
                         </div>
                         <pre id="prompt-template-box" class="bg-slate-900 text-sky-200 p-4 rounded-xl text-xs font-mono whitespace-pre-wrap max-h-56 overflow-y-auto ielts-scroll"></pre>
                         <div class="flex justify-end">
-                            <button onclick="copyActivePrompt()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+                            <button onclick="copyActivePrompt()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
                                 Copy Prompt gửi Gemini
                             </button>
                         </div>
@@ -461,31 +461,31 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Tên file khi tải về:</label>
-                                <input id="admin-json-filename" type="text" value="reading-01.json" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none focus:ring-2 focus:ring-indigo-500">
+                                <input id="admin-json-filename" type="text" value="reading-01.json" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Giao cho Lớp (ALL / K1-PRE):</label>
-                                <input id="admin-json-classes" type="text" value="ALL" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold uppercase outline-none focus:ring-2 focus:ring-indigo-500">
+                                <input id="admin-json-classes" type="text" value="ALL" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold uppercase outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Giao riêng HS (username):</label>
-                                <input id="admin-json-students" type="text" value="" placeholder="VD: hocsinh01, hocsinh02" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono lowercase outline-none focus:ring-2 focus:ring-indigo-500">
+                                <input id="admin-json-students" type="text" value="" placeholder="VD: hocsinh01, hocsinh02" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono lowercase outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Hạn nộp bài (tùy chọn):</label>
-                                <input id="admin-json-deadline" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-indigo-500">
+                                <input id="admin-json-deadline" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                         </div>
 
                         <textarea id="admin-json-textarea" rows="9" placeholder="Dán toàn bộ đoạn mã JSON bắt đầu bằng { và kết thúc bằng } vào đây..."
-                            class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none ielts-scroll"></textarea>
+                            class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-rose-500 outline-none ielts-scroll"></textarea>
 
                         <div id="admin-json-status" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
 
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <button onclick="validateAdminJson()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition">Kiểm tra JSON</button>
                             <div class="flex flex-wrap gap-2">
-                                <button onclick="previewAdminJsonDirectly()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Xem thử giao diện thi</button>
+                                <button onclick="previewAdminJsonDirectly()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">Xem thử giao diện thi</button>
                                 <button onclick="saveAndDownloadAdminJson()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Thêm vào kho &amp; Tải .json</button>
                             </div>
                         </div>
@@ -539,10 +539,10 @@
                             </div>
                         </div>
 
-                        <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-200 space-y-3">
-                            <h3 class="font-bold text-indigo-900 text-sm">Writing Task 2 (250+ từ • 40 phút)</h3>
+                        <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200 space-y-3">
+                            <h3 class="font-bold text-rose-900 text-sm">Writing Task 2 (250+ từ • 40 phút)</h3>
                             <textarea id="wb-t2-prompt" rows="4" placeholder="Some people believe that... Discuss both views and give your own opinion."
-                                class="w-full p-3 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                                class="w-full p-3 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-rose-500"></textarea>
                         </div>
 
                         <div class="flex flex-wrap justify-end gap-2.5">
@@ -556,7 +556,7 @@
                 <section id="admin-tab-vocab" class="hidden space-y-6 animate-fade-in">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Quản lý Kho Từ vựng Giáo viên</h2>
-                        <p class="text-xs sm:text-sm text-slate-500">Tạo bộ từ theo mẫu <code>tiếng anh : định nghĩa</code> (hoặc thêm <code>: ví dụ</code>), xuất file <code class="font-mono text-indigo-700">tests/tu-vung-mau.json</code> đẩy lên GitHub để học sinh học trực tiếp.</p>
+                        <p class="text-xs sm:text-sm text-slate-500">Tạo bộ từ theo mẫu <code>tiếng anh : định nghĩa</code> (hoặc thêm <code>: ví dụ</code>), xuất file <code class="font-mono text-rose-700">tests/tu-vung-mau.json</code> đẩy lên GitHub để học sinh học trực tiếp.</p>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
@@ -565,7 +565,7 @@
                                 <h3 class="font-bold text-slate-900 text-sm">Prompt trích xuất Từ vựng tự động (Gửi kèm file PDF/Word/Ảnh cho AI)</h3>
                                 <p class="text-xs text-slate-500">Bấm Copy Prompt → gửi kèm tài liệu cho AI → dán kết quả thẳng vào ô Danh sách từ bên dưới.</p>
                             </div>
-                            <button onclick="copyAdminVocabPrompt()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition shrink-0">
+                            <button onclick="copyAdminVocabPrompt()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition shrink-0">
                                 📋 Copy Prompt gửi AI
                             </button>
                         </div>
@@ -577,22 +577,22 @@
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Tên bộ từ vựng:</label>
                                 <input id="admin-vocab-title" type="text" placeholder="VD: Buổi 4 - Từ nối & Câu phức"
-                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Giao cho Lớp (để trống nếu giao riêng HS):</label>
                                 <input id="admin-vocab-classes" type="text" value="" placeholder="VD: ALL hoặc 4.5, K1-PRE"
-                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold uppercase outline-none focus:ring-2 focus:ring-indigo-500">
+                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold uppercase outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Giao riêng HS (username):</label>
                                 <input id="admin-vocab-students" type="text" value="" placeholder="VD: levanhai, hocsinh02"
-                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono lowercase outline-none focus:ring-2 focus:ring-indigo-500">
+                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono lowercase outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Mô tả ngắn (tùy chọn):</label>
                                 <input id="admin-vocab-desc" type="text" placeholder="VD: Từ vựng bắt buộc ôn tuần 4"
-                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                         </div>
                         <div>
@@ -600,10 +600,10 @@
                             <textarea id="admin-vocab-raw" rows="6" placeholder="whereas : trong khi đó (so sánh tương phản) : Country A rose, whereas Country B fell.
 due to : bởi vì (+ danh từ/cụm danh từ)
 affordable : có giá cả phải chăng"
-                                class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-indigo-500 ielts-scroll"></textarea>
+                                class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-rose-500 ielts-scroll"></textarea>
                         </div>
                         <div class="flex justify-end">
-                            <button onclick="handleAdminAddVocabDeck()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                            <button onclick="handleAdminAddVocabDeck()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
                                 + Thêm bộ từ vào danh sách
                             </button>
                         </div>
@@ -631,12 +631,12 @@ affordable : có giá cả phải chăng"
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h3 class="font-bold text-slate-900 text-sm">File Từ vựng tự sinh: <code class="font-mono text-indigo-700">tests/tu-vung-mau.json</code></h3>
+                                <h3 class="font-bold text-slate-900 text-sm">File Từ vựng tự sinh: <code class="font-mono text-rose-700">tests/tu-vung-mau.json</code></h3>
                                 <p class="text-xs text-slate-500">Copy hoặc tải file này đẩy vào thư mục <code class="font-mono">tests/</code> trên GitHub để tất cả học sinh thấy ngay trong mục Từ vựng.</p>
                             </div>
                             <div class="flex gap-2">
                                 <button onclick="copyTeacherVocabJson()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition">Copy JSON</button>
-                                <button onclick="downloadTeacherVocabJson()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Tải tu-vung-mau.json</button>
+                                <button onclick="downloadTeacherVocabJson()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Tải tu-vung-mau.json</button>
                             </div>
                         </div>
                         <pre id="admin-vocab-json-preview" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono overflow-x-auto max-h-64 ielts-scroll"></pre>
@@ -665,7 +665,7 @@ affordable : có giá cả phải chăng"
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="font-bold text-slate-800 text-xs sm:text-sm">Mã Google Apps Script (13 cột + LockService + doGet đọc điểm):</div>
-                                <button onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Copy mã Apps Script</button>
+                                <button onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Copy mã Apps Script</button>
                             </div>
                             <pre id="apps-script-code-box" class="bg-slate-900 text-sky-300 p-3.5 rounded-xl text-[11px] font-mono overflow-x-auto max-h-52 ielts-scroll"></pre>
                         </div>
@@ -684,7 +684,7 @@ affordable : có giá cả phải chăng"
                         </div>
                         <div class="flex flex-col sm:flex-row gap-2.5">
                             <input id="admin-web3forms-input" type="text" placeholder="Web3Forms Access Key (tùy chọn)..."
-                                class="flex-1 px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono outline-none focus:ring-2 focus:ring-indigo-500">
+                                class="flex-1 px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono outline-none focus:ring-2 focus:ring-rose-500">
                             <button onclick="saveAdminWeb3FormsKey()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shrink-0">Lưu Key Mail</button>
                             <button onclick="sendTestEmailFromAdmin()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition shrink-0">Test Mail</button>
                         </div>
@@ -761,7 +761,7 @@ affordable : có giá cả phải chăng"
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <button onclick="copyResultReport()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold transition">Copy kết quả</button>
-                    <button id="btn-retry-submit" onclick="deliverExamResults()" class="hidden px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">Gửi lại kết quả</button>
+                    <button id="btn-retry-submit" onclick="deliverExamResults()" class="hidden px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition">Gửi lại kết quả</button>
                     <button onclick="confirmRetakeExam()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">Làm lại đề này</button>
                 </div>
             </div>
@@ -772,7 +772,7 @@ affordable : có giá cả phải chăng"
         <div id="exam-split-container" class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
             <div id="exam-left-pane" class="w-full lg:w-1/2 h-1/2 lg:h-full overflow-y-auto ielts-scroll exam-panel border-b lg:border-b-0 lg:border-r p-5 sm:p-7"></div>
 
-            <div id="split-resizer" class="hidden lg:flex w-2 bg-slate-300/60 hover:bg-blue-500/70 transition items-center justify-center shrink-0" title="Kéo để thay đổi kích thước 2 khung">
+            <div id="split-resizer" class="hidden lg:flex w-2 bg-slate-300/60 hover:bg-red-500/70 transition items-center justify-center shrink-0" title="Kéo để thay đổi kích thước 2 khung">
                 <div class="w-0.5 h-10 bg-slate-500/70 rounded-full"></div>
             </div>
 
@@ -784,7 +784,7 @@ affordable : có giá cả phải chăng"
                 <button onclick="applyPassageHighlight('green', false)" title="Bôi xanh lá" class="w-7 h-7 rounded-lg bg-emerald-300 hover:scale-105 transition border border-emerald-500"></button>
                 <button onclick="applyPassageHighlight('pink', false)" title="Bôi hồng" class="w-7 h-7 rounded-lg bg-pink-300 hover:scale-105 transition border border-pink-500"></button>
                 <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
-                <button onclick="applyPassageHighlight('yellow', true)" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold transition">+ Ghi chú</button>
+                <button onclick="applyPassageHighlight('yellow', true)" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-bold transition">+ Ghi chú</button>
                 <button onclick="openSaveVocabFromSelection()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold transition">+ Từ vựng</button>
             </div>
 
@@ -821,7 +821,7 @@ affordable : có giá cả phải chăng"
             <div id="app-modal-body" class="p-5 text-slate-700 max-h-[70vh] overflow-y-auto ielts-scroll"></div>
             <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
                 <button id="app-modal-cancel" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold transition">Hủy</button>
-                <button id="app-modal-confirm" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Xác nhận</button>
+                <button id="app-modal-confirm" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">Xác nhận</button>
             </div>
         </div>
     </div>
@@ -1380,7 +1380,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 renderAdminAccountsTable();
                 return;
             }
-            if (badge) badge.innerHTML = `<span class="text-blue-600">⏳ Đang tải điểm từ Google Sheets...</span>`;
+            if (badge) badge.innerHTML = `<span class="text-red-600">⏳ Đang tải điểm từ Google Sheets...</span>`;
             try {
                 const res = await fetch(url, { cache: "no-store" });
                 const text = await res.text();
@@ -1465,7 +1465,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 const navBtn = document.getElementById(`admin-nav-${t}`);
                 if (navBtn) {
                     navBtn.className = t === tabName
-                        ? "admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-indigo-600 text-white"
+                        ? "admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-rose-600 text-white"
                         : "admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white";
                 }
             });
@@ -1516,7 +1516,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     if (classes.includes("ALL")) {
                         targetBadges = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Tất cả (ALL)</span>`;
                     } else {
-                        const clsHtml = classes.map(c => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Lớp: ${escapeHtml(c)}</span>`).join("");
+                        const clsHtml = classes.map(c => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Lớp: ${escapeHtml(c)}</span>`).join("");
                         const stuHtml = students.map(u => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">HS: ${escapeHtml(getStudentNameByUsername(u))}</span>`).join("");
                         targetBadges = clsHtml + stuHtml || `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Chưa giao ai</span>`;
                     }
@@ -1528,7 +1528,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     return `
                         <tr class="hover:bg-slate-50/80 transition">
                             <td class="px-5 py-3.5">
-                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase border ${isReading ? "bg-blue-50 text-blue-700 border-blue-200" : "bg-purple-50 text-purple-700 border-purple-200"}">${isReading ? "Reading" : "Writing"}</span>
+                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase border ${isReading ? "bg-red-50 text-red-700 border-red-200" : "bg-purple-50 text-purple-700 border-purple-200"}">${isReading ? "Reading" : "Writing"}</span>
                             </td>
                             <td class="px-5 py-3.5">
                                 <div class="font-bold text-slate-900">${escapeHtml(t.title)}</div>
@@ -1538,8 +1538,8 @@ Sử dụng chính xác cấu trúc mẫu sau:
                             <td class="px-5 py-3.5 whitespace-nowrap">${deadlineBadge}</td>
                             <td class="px-5 py-3.5 text-right">
                                 <div class="inline-flex flex-wrap justify-end items-center gap-1.5">
-                                    <button onclick="openAssignTestModal('${escapeAttr(t.id)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">Giao bài</button>
-                                    <button onclick="startTestById('${escapeAttr(t.id)}', true)" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">Xem thử</button>
+                                    <button onclick="openAssignTestModal('${escapeAttr(t.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">Giao bài</button>
+                                    <button onclick="startTestById('${escapeAttr(t.id)}', true)" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition">Xem thử</button>
                                     <button onclick="downloadSingleTestJson('${escapeAttr(t.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Tải .json</button>
                                     <button onclick="removeTestFromList('${escapeAttr(t.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">Xóa</button>
                                 </div>
@@ -1573,7 +1573,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 ? studentsOnly.map(stu => `
                     <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
                         <div class="flex items-center gap-2.5">
-                            <input type="checkbox" class="assign-student-cb accent-indigo-600 w-4 h-4 rounded" value="${escapeAttr(stu.username)}" ${currentStudents.has(stu.username) ? "checked" : ""}>
+                            <input type="checkbox" class="assign-student-cb accent-rose-600 w-4 h-4 rounded" value="${escapeAttr(stu.username)}" ${currentStudents.has(stu.username) ? "checked" : ""}>
                             <div>
                                 <div class="text-xs font-bold text-slate-900">${escapeHtml(stu.name)}</div>
                                 <div class="text-[11px] text-slate-500 font-mono">@${escapeHtml(stu.username)}</div>
@@ -1598,9 +1598,9 @@ Sử dụng chính xác cấu trúc mẫu sau:
                             </div>
                         </div>
 
-                        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-indigo-50 border border-indigo-200 cursor-pointer">
-                            <input id="assign-all-cb" type="checkbox" ${isAll ? "checked" : ""} onchange="toggleAssignScopeFields()" class="accent-indigo-600 w-4 h-4 rounded">
-                            <span class="text-xs font-bold text-indigo-900">Giao cho TẤT CẢ học sinh (ALL)</span>
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 cursor-pointer">
+                            <input id="assign-all-cb" type="checkbox" ${isAll ? "checked" : ""} onchange="toggleAssignScopeFields()" class="accent-rose-600 w-4 h-4 rounded">
+                            <span class="text-xs font-bold text-rose-900">Giao cho TẤT CẢ học sinh (ALL)</span>
                         </label>
 
                         <div id="assign-specific-wrapper" class="space-y-4 ${isAll ? "opacity-45 pointer-events-none" : ""}">
@@ -1617,7 +1617,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     </div>
                 `,
                 confirmText: "Lưu phân công",
-                confirmClass: "bg-indigo-600 hover:bg-indigo-700",
+                confirmClass: "bg-rose-600 hover:bg-rose-700",
                 onConfirm: () => {
                     const allChecked = document.getElementById("assign-all-cb").checked;
                     const newDeadline = document.getElementById("assign-deadline-input").value.trim();
@@ -1670,14 +1670,14 @@ Sử dụng chính xác cấu trúc mẫu sau:
 
                 return `
                     <tr onclick="${!isAdmin ? `selectAdminStudent('${escapeAttr(acc.username)}')` : ""}"
-                        class="${!isAdmin ? "cursor-pointer" : ""} ${isSelected ? "bg-indigo-50/90" : "hover:bg-slate-50/80"} transition">
+                        class="${!isAdmin ? "cursor-pointer" : ""} ${isSelected ? "bg-rose-50/90" : "hover:bg-slate-50/80"} transition">
                         <td class="px-5 py-3.5">
-                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase border ${isAdmin ? "bg-indigo-50 text-indigo-700 border-indigo-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"}">${isAdmin ? "Giáo viên" : "Học sinh"}</span>
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase border ${isAdmin ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"}">${isAdmin ? "Giáo viên" : "Học sinh"}</span>
                         </td>
                         <td class="px-5 py-3.5">
                             <div class="font-bold text-slate-900 flex items-center gap-2">
                                 <span>${escapeHtml(acc.name)}</span>
-                                ${isSelected ? `<span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold">Đang xem</span>` : ""}
+                                ${isSelected ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">Đang xem</span>` : ""}
                             </div>
                         </td>
                         <td class="px-5 py-3.5 font-mono text-xs">
@@ -1688,13 +1688,13 @@ Sử dụng chính xác cấu trúc mẫu sau:
                         <td class="px-5 py-3.5 text-xs">
                             ${isAdmin
                                 ? `<span class="text-slate-500">Toàn quyền (${assignedTests.length} đề)</span>`
-                                : `<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 font-bold mr-1.5">${escapeHtml(acc.classCode)}</span>
+                                : `<span class="px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200 font-bold mr-1.5">${escapeHtml(acc.classCode)}</span>
                                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">Đã làm ${doneCount}/${assignedTests.length} đề</span>`
                             }
                         </td>
                         <td class="px-5 py-3.5 text-right" onclick="event.stopPropagation()">
                             <div class="inline-flex items-center gap-1.5">
-                                ${!isAdmin ? `<button onclick="selectAdminStudent('${escapeAttr(acc.username)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">Xem bài &amp; Điểm</button>` : ""}
+                                ${!isAdmin ? `<button onclick="selectAdminStudent('${escapeAttr(acc.username)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Xem bài &amp; Điểm</button>` : ""}
                                 <button onclick="openEditAccountModal('${escapeAttr(acc.username)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Sửa</button>
                                 ${!isAdmin ? `<button onclick="deleteStudentAccount('${escapeAttr(acc.username)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">Xóa</button>` : ""}
                             </div>
@@ -1741,7 +1741,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                                 <div class="flex flex-wrap items-start justify-between gap-2">
                                     <div>
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${isReading ? "bg-blue-50 text-blue-700 border-blue-200" : "bg-purple-50 text-purple-700 border-purple-200"}">${escapeHtml(sub.skill || "TEST")}</span>
+                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${isReading ? "bg-red-50 text-red-700 border-red-200" : "bg-purple-50 text-purple-700 border-purple-200"}">${escapeHtml(sub.skill || "TEST")}</span>
                                             <span class="font-bold text-slate-900 text-sm">${escapeHtml(sub.testTitle)}</span>
                                         </div>
                                         <div class="text-[11px] text-slate-500 mt-1">
@@ -1774,7 +1774,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                             <div class="p-3.5 rounded-xl border ${dl.isOverdue ? "border-red-200 bg-red-50/50" : "border-slate-200 bg-white"} flex flex-wrap items-center justify-between gap-2">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${isReading ? "bg-blue-50 text-blue-700 border-blue-200" : "bg-purple-50 text-purple-700 border-purple-200"}">${isReading ? "Reading" : "Writing"}</span>
+                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${isReading ? "bg-red-50 text-red-700 border-red-200" : "bg-purple-50 text-purple-700 border-purple-200"}">${isReading ? "Reading" : "Writing"}</span>
                                         <span class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtml(t.title)}</span>
                                     </div>
                                     <div class="text-[11px] text-slate-500 mt-1">
@@ -1790,15 +1790,15 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 </div>`;
 
             container.innerHTML = `
-                <div class="bg-white rounded-2xl border-2 border-indigo-200 shadow-sm p-5 sm:p-6 space-y-5 animate-fade-in">
+                <div class="bg-white rounded-2xl border-2 border-rose-200 shadow-sm p-5 sm:p-6 space-y-5 animate-fade-in">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
                         <div>
-                            <div class="text-xs font-bold uppercase text-indigo-600">Hồ sơ học tập chi tiết</div>
+                            <div class="text-xs font-bold uppercase text-rose-600">Hồ sơ học tập chi tiết</div>
                             <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
                                 ${escapeHtml(stu.name)} <span class="text-xs font-mono font-normal text-slate-500">(@${escapeHtml(stu.username)} • Lớp ${escapeHtml(stu.classCode)})</span>
                             </h3>
                         </div>
-                        <button onclick="fetchSubmissionsFromSheets(true)" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+                        <button onclick="fetchSubmissionsFromSheets(true)" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
                             Làm mới dữ liệu
                         </button>
                     </div>
@@ -1816,9 +1816,9 @@ Sử dụng chính xác cấu trúc mẫu sau:
                             <div class="text-[11px] font-semibold text-amber-800">Bài chưa làm</div>
                             <div class="text-xl font-extrabold text-amber-800 mt-0.5">${pendingTests.length}</div>
                         </div>
-                        <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200">
-                            <div class="text-[11px] font-semibold text-blue-700">Band Reading TB</div>
-                            <div class="text-xl font-extrabold text-blue-700 mt-0.5">${avgReadingBand}</div>
+                        <div class="p-3.5 rounded-xl bg-red-50 border border-red-200">
+                            <div class="text-[11px] font-semibold text-red-700">Band Reading TB</div>
+                            <div class="text-xl font-extrabold text-red-700 mt-0.5">${avgReadingBand}</div>
                         </div>
                     </div>
 
@@ -1851,7 +1851,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                             <div><strong>Kết quả:</strong> ${escapeHtml(sub.scoreSummary)} (Band: ${escapeHtml(sub.bandScore)})</div>
                             <div><strong>Hạn nộp:</strong> ${escapeHtml(sub.deadlineStatus)}</div>
                         </div>
-                        ${sub.weaknessSummary ? `<div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900"><strong>Phân tích:</strong> ${escapeHtml(sub.weaknessSummary)}</div>` : ""}
+                        ${sub.weaknessSummary ? `<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900"><strong>Phân tích:</strong> ${escapeHtml(sub.weaknessSummary)}</div>` : ""}
                         <div>
                             <div class="font-bold text-slate-800 mb-1.5">Nội dung đáp án / Bài viết của học sinh:</div>
                             <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono whitespace-pre-wrap max-h-80 overflow-y-auto ielts-scroll">${escapeHtml(sub.details || "(Không có dữ liệu chi tiết)")}</pre>
@@ -1859,7 +1859,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     </div>
                 `,
                 confirmText: "Copy bài làm",
-                confirmClass: "bg-indigo-600 hover:bg-indigo-700",
+                confirmClass: "bg-rose-600 hover:bg-rose-700",
                 onConfirm: () => {
                     copyToClipboard(sub.details || "", "Đã copy chi tiết bài làm!");
                 }
@@ -1897,7 +1897,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     </div>
                 `,
                 confirmText: "Lưu thay đổi",
-                confirmClass: "bg-indigo-600 hover:bg-indigo-700",
+                confirmClass: "bg-rose-600 hover:bg-rose-700",
                 onConfirm: () => {
                     const newName = document.getElementById("edit-acc-name").value.trim();
                     const newPw = document.getElementById("edit-acc-pw").value.trim();
@@ -1967,7 +1967,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
         function switchPromptTemplate(skill) {
             appState.activePromptSkill = skill;
             document.getElementById("prompt-template-box").textContent = PROMPT_TEMPLATES[skill];
-            document.getElementById("prompt-tab-reading").className = skill === "reading" ? "px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition" : "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition";
+            document.getElementById("prompt-tab-reading").className = skill === "reading" ? "px-3 py-1 rounded-lg text-xs font-bold bg-red-600 text-white transition" : "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition";
             document.getElementById("prompt-tab-writing").className = skill === "writing" ? "px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white transition" : "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition";
         }
 
@@ -2257,9 +2257,9 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     <div class="bg-white rounded-2xl border ${dl.isOverdue && !completedInfo ? "border-red-300" : "border-slate-200"} shadow-xs hover:shadow-md transition p-5 flex flex-col justify-between">
                         <div>
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                <span class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase border ${isReading ? "bg-blue-50 text-blue-700 border-blue-200" : "bg-purple-50 text-purple-700 border-purple-200"}">${isReading ? "Reading" : "Writing"}</span>
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase border ${isReading ? "bg-red-50 text-red-700 border-red-200" : "bg-purple-50 text-purple-700 border-purple-200"}">${isReading ? "Reading" : "Writing"}</span>
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    ${isPersonal ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Giao riêng</span>` : ""}
+                                    ${isPersonal ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Giao riêng</span>` : ""}
                                     ${hasSaved ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Đang làm dở</span>` : ""}
                                     ${completedInfo ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Đã nộp</span>` : ""}
                                 </div>
@@ -2279,7 +2279,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
 
                         <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                             <span class="text-xs font-medium text-slate-600">⏱ ${test.durationMinutes || 60} phút</span>
-                            <button onclick="startTestById('${escapeAttr(test.id)}', false)" class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold shadow-sm transition ${isReading ? "bg-blue-600 hover:bg-blue-700" : "bg-purple-600 hover:bg-purple-700"}">
+                            <button onclick="startTestById('${escapeAttr(test.id)}', false)" class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold shadow-sm transition ${isReading ? "bg-red-600 hover:bg-red-700" : "bg-purple-600 hover:bg-purple-700"}">
                                 ${hasSaved ? "Tiếp tục làm bài" : (completedInfo ? "Làm lại bài" : "Bắt đầu làm bài")}
                             </button>
                         </div>
@@ -2524,7 +2524,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 title: "Làm lại đề này từ đầu?",
                 body: `<p class="text-sm text-slate-600">Toàn bộ đáp án, ghi chú và thời gian sẽ được đặt lại về ban đầu.</p>`,
                 confirmText: "Làm lại ngay",
-                confirmClass: "bg-blue-600 hover:bg-blue-700",
+                confirmClass: "bg-red-600 hover:bg-red-700",
                 onConfirm: () => {
                     localStorage.removeItem(getStudentProgressKey(appState.activeTest.id));
                     launchExamWithObject(appState.activeTest, appState.isExamPreviewFromAdmin);
@@ -2572,14 +2572,14 @@ Sử dụng chính xác cấu trúc mẫu sau:
             const savedHtml = appState.passageHighlightsHtml[passage.id];
             const innerContent = savedHtml || (passage.paragraphs || []).map(para => `
                 <p class="leading-relaxed">
-                    ${para.label ? `<span class="inline-block font-extrabold mr-2 px-1.5 py-0.5 rounded bg-blue-600/15 text-blue-700 text-xs align-middle">${escapeHtml(para.label)}</span>` : ""}
+                    ${para.label ? `<span class="inline-block font-extrabold mr-2 px-1.5 py-0.5 rounded bg-red-600/15 text-red-700 text-xs align-middle">${escapeHtml(para.label)}</span>` : ""}
                     <span>${escapeHtml(para.text)}</span>
                 </p>
             `).join("");
 
             leftPane.innerHTML = `
                 <div class="max-w-3xl mx-auto">
-                    <div class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-1">${escapeHtml(passage.label || "Reading Passage")}</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-red-600 mb-1">${escapeHtml(passage.label || "Reading Passage")}</div>
                     <h2 class="text-xl sm:text-2xl font-extrabold mb-4 leading-snug">${escapeHtml(passage.title)}</h2>
                     <div class="text-[11px] exam-muted mb-4 pb-3 border-b" style="border-color: var(--exam-border);">
                         Mẹo thi máy: Bôi đen bất kỳ đoạn chữ nào bên dưới để <strong>Highlight</strong> hoặc <strong>Thêm Ghi chú (Note)</strong>.
@@ -2595,7 +2595,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             const groupsHtml = (passage.questionGroups || []).map((group, gIdx) => `
                 <div class="exam-card rounded-2xl border p-4 sm:p-5 space-y-4">
                     <div class="border-b pb-3" style="border-color: var(--exam-border);">
-                        <div class="font-extrabold text-sm sm:text-base text-blue-600">${escapeHtml(group.title || "Questions")}</div>
+                        <div class="font-extrabold text-sm sm:text-base text-red-600">${escapeHtml(group.title || "Questions")}</div>
                         <p class="text-xs sm:text-sm exam-muted mt-1 leading-relaxed">${escapeHtml(group.instruction || "")}</p>
                     </div>
                     <div class="space-y-4">${renderQuestionGroupContent(group, passage.id, gIdx)}</div>
@@ -2640,12 +2640,12 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     return `
                         <div id="question-card-${q.number}" class="space-y-2.5 pb-3 border-b last:border-b-0" style="border-color: var(--exam-border);">
                             <div class="flex items-start justify-between gap-3">
-                                <div class="font-medium leading-relaxed"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold mr-2">${q.number}</span><span>${escapeHtml(q.prompt)}</span></div>
+                                <div class="font-medium leading-relaxed"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-red-600 text-white text-xs font-bold mr-2">${q.number}</span><span>${escapeHtml(q.prompt)}</span></div>
                                 ${renderQuestionFlagCheckbox(q.number)}
                             </div>
                             <div class="flex flex-wrap gap-2 pl-8">
                                 ${choices.map(ch => `
-                                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border cursor-pointer text-xs font-bold transition ${currentVal === ch ? "bg-blue-600 text-white border-blue-600 shadow-xs" : "exam-input hover:border-blue-400"}">
+                                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border cursor-pointer text-xs font-bold transition ${currentVal === ch ? "bg-red-600 text-white border-red-600 shadow-xs" : "exam-input hover:border-red-400"}">
                                         <input type="radio" name="q_${q.number}" value="${ch}" ${currentVal === ch ? "checked" : ""} ${disabledAttr} onchange="setReadingAnswer(${q.number}, '${ch}')" class="hidden">
                                         <span>${ch}</span>
                                     </label>
@@ -2663,7 +2663,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     return `
                         <div id="question-card-${q.number}" class="space-y-2.5 pb-3 border-b last:border-b-0" style="border-color: var(--exam-border);">
                             <div class="flex items-start justify-between gap-3">
-                                <div class="font-medium leading-relaxed"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold mr-2">${q.number}</span><span>${escapeHtml(q.prompt)}</span></div>
+                                <div class="font-medium leading-relaxed"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-red-600 text-white text-xs font-bold mr-2">${q.number}</span><span>${escapeHtml(q.prompt)}</span></div>
                                 ${renderQuestionFlagCheckbox(q.number)}
                             </div>
                             <div class="space-y-2 pl-8">
@@ -2671,8 +2671,8 @@ Sử dụng chính xác cấu trúc mẫu sau:
                                     const letter = extractOptionLetter(opt, idx);
                                     const selected = currentVal === letter;
                                     return `
-                                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer text-sm transition ${selected ? "bg-blue-600/15 border-blue-600 font-semibold" : "exam-input hover:border-blue-400"}">
-                                            <input type="radio" name="q_${q.number}" value="${letter}" ${selected ? "checked" : ""} ${disabledAttr} onchange="setReadingAnswer(${q.number}, '${letter}')" class="mt-1 accent-blue-600">
+                                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer text-sm transition ${selected ? "bg-red-600/15 border-red-600 font-semibold" : "exam-input hover:border-red-400"}">
+                                            <input type="radio" name="q_${q.number}" value="${letter}" ${selected ? "checked" : ""} ${disabledAttr} onchange="setReadingAnswer(${q.number}, '${letter}')" class="mt-1 accent-red-600">
                                             <span>${escapeHtml(opt)}</span>
                                         </label>
                                     `;
@@ -2696,7 +2696,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 return `
                     <div id="question-card-${qNums[0] || 0}" class="space-y-3">
                         <div class="flex items-start justify-between gap-3">
-                            <div class="font-semibold"><span class="inline-block px-2 py-0.5 rounded-lg bg-blue-600 text-white text-xs font-bold mr-2">Q${qNums.join("–")}</span><span>${escapeHtml(promptText)}</span></div>
+                            <div class="font-semibold"><span class="inline-block px-2 py-0.5 rounded-lg bg-red-600 text-white text-xs font-bold mr-2">Q${qNums.join("–")}</span><span>${escapeHtml(promptText)}</span></div>
                             ${qNums[0] ? renderQuestionFlagCheckbox(qNums[0]) : ""}
                         </div>
                         <div class="space-y-2">
@@ -2704,8 +2704,8 @@ Sử dụng chính xác cấu trúc mẫu sau:
                                 const letter = extractOptionLetter(opt, idx);
                                 const isChecked = selectedLetters.includes(letter);
                                 return `
-                                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer text-sm transition ${isChecked ? "bg-blue-600/15 border-blue-600 font-semibold" : "exam-input hover:border-blue-400"}">
-                                        <input type="checkbox" value="${letter}" ${isChecked ? "checked" : ""} ${disabledAttr} onchange="toggleReadingMultiAnswer('${groupKey}', ${JSON.stringify(qNums)}, ${maxSelect}, '${letter}')" class="mt-1 accent-blue-600 rounded">
+                                    <label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer text-sm transition ${isChecked ? "bg-red-600/15 border-red-600 font-semibold" : "exam-input hover:border-red-400"}">
+                                        <input type="checkbox" value="${letter}" ${isChecked ? "checked" : ""} ${disabledAttr} onchange="toggleReadingMultiAnswer('${groupKey}', ${JSON.stringify(qNums)}, ${maxSelect}, '${letter}')" class="mt-1 accent-red-600 rounded">
                                         <span>${escapeHtml(opt)}</span>
                                     </label>
                                 `;
@@ -2726,9 +2726,9 @@ Sử dụng chính xác cấu trúc mẫu sau:
                         const val = appState.readingAnswers[qNum] || "";
                         return `
                             <span id="question-card-${qNum}" class="inline-flex items-center gap-1 mx-1 my-0.5 align-baseline">
-                                <span class="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[11px] font-bold">${qNum}</span>
+                                <span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[11px] font-bold">${qNum}</span>
                                 <input type="text" value="${escapeAttr(val)}" ${disabledAttr} oninput="setReadingAnswer(${qNum}, this.value, true)" placeholder="..."
-                                    class="exam-input w-28 sm:w-36 px-2.5 py-1 rounded-lg border text-sm font-semibold focus:ring-2 focus:ring-blue-500 outline-none">
+                                    class="exam-input w-28 sm:w-36 px-2.5 py-1 rounded-lg border text-sm font-semibold focus:ring-2 focus:ring-red-500 outline-none">
                             </span>
                         `;
                     });
@@ -2749,9 +2749,9 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     const val = appState.readingAnswers[qNum] || "";
                     return `
                         <span id="question-card-${qNum}" class="inline-flex items-center gap-1 mx-1 my-0.5">
-                            <span class="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">${qNum}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold">${qNum}</span>
                             <input type="text" value="${escapeAttr(val)}" ${disabledAttr} oninput="setReadingAnswer(${qNum}, this.value, true)" placeholder="..."
-                                class="exam-input w-24 sm:w-32 px-2 py-1 rounded-lg border text-xs font-semibold focus:ring-2 focus:ring-blue-500 outline-none">
+                                class="exam-input w-24 sm:w-32 px-2 py-1 rounded-lg border text-xs font-semibold focus:ring-2 focus:ring-red-500 outline-none">
                         </span>
                     `;
                 });
@@ -2759,7 +2759,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     <div class="space-y-3">
                         <div class="overflow-x-auto rounded-xl border" style="border-color: var(--exam-border);">
                             <table class="w-full text-left border-collapse text-sm">
-                                ${headers.length ? `<thead class="bg-blue-600/10 text-xs uppercase font-bold"><tr>${headers.map(h => `<th class="px-3.5 py-2.5 border-b" style="border-color: var(--exam-border);">${escapeHtml(h)}</th>`).join("")}</tr></thead>` : ""}
+                                ${headers.length ? `<thead class="bg-red-600/10 text-xs uppercase font-bold"><tr>${headers.map(h => `<th class="px-3.5 py-2.5 border-b" style="border-color: var(--exam-border);">${escapeHtml(h)}</th>`).join("")}</tr></thead>` : ""}
                                 <tbody>${rows.map(row => `<tr class="border-b last:border-b-0" style="border-color: var(--exam-border);">${row.map(cell => `<td class="px-3.5 py-2.5 align-top">${renderCell(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
                             </table>
                         </div>
@@ -2776,7 +2776,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     return `
                         <div id="question-card-${q.number}" class="space-y-2 pb-3 border-b last:border-b-0" style="border-color: var(--exam-border);">
                             <div class="flex flex-wrap items-center justify-between gap-3">
-                                <div class="flex-1 min-w-[200px]"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold mr-2">${q.number}</span><span>${escapeHtml(q.prompt)}</span></div>
+                                <div class="flex-1 min-w-[200px]"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-red-600 text-white text-xs font-bold mr-2">${q.number}</span><span>${escapeHtml(q.prompt)}</span></div>
                                 <div class="flex items-center gap-2">
                                     <select ${disabledAttr} onchange="setReadingAnswer(${q.number}, this.value)" class="exam-input px-3 py-1.5 rounded-xl border text-xs font-bold outline-none max-w-[240px]">
                                         <option value="">-- Chọn --</option>
@@ -2800,7 +2800,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 const usedCodes = new Set((group.questions || []).map(q => appState.readingAnswers[q.number]).filter(Boolean));
                 return `
                     <div class="space-y-4">
-                        <div class="p-3.5 rounded-xl border bg-blue-600/5 space-y-2" style="border-color: var(--exam-border);">
+                        <div class="p-3.5 rounded-xl border bg-red-600/5 space-y-2" style="border-color: var(--exam-border);">
                             <div class="text-xs font-bold exam-muted">Danh sách lựa chọn (Kéo thả vào ô bên dưới hoặc bấm chọn rồi bấm vào câu):</div>
                             <div class="flex flex-wrap gap-2">
                                 ${bank.map(item => {
@@ -2808,7 +2808,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                                     const isUsed = usedCodes.has(item.code);
                                     return `
                                         <div draggable="${!appState.examSubmitted}" ondragstart="handleDragStart(event, '${escapeAttr(item.code)}')" onclick="handleBankChipClick('${escapeAttr(item.code)}')"
-                                            class="px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-grab active:cursor-grabbing transition select-none ${isSelected ? "bg-blue-600 text-white border-blue-600 ring-2 ring-blue-300" : isUsed ? "opacity-55 exam-input border-dashed" : "exam-input hover:border-blue-500 shadow-xs"}">
+                                            class="px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-grab active:cursor-grabbing transition select-none ${isSelected ? "bg-red-600 text-white border-red-600 ring-2 ring-red-300" : isUsed ? "opacity-55 exam-input border-dashed" : "exam-input hover:border-red-500 shadow-xs"}">
                                             <strong class="mr-1">${escapeHtml(item.code)}.</strong> ${escapeHtml(item.text)}
                                         </div>
                                     `;
@@ -2822,11 +2822,11 @@ Sử dụng chính xác cấu trúc mẫu sau:
                                 return `
                                     <div id="question-card-${q.number}" class="space-y-1.5">
                                         <div class="flex flex-wrap items-center justify-between gap-3">
-                                            <div class="font-semibold text-sm flex items-center gap-2"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-blue-600 text-white text-xs font-bold">${q.number}</span><span>${escapeHtml(q.prompt)}</span></div>
+                                            <div class="font-semibold text-sm flex items-center gap-2"><span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-red-600 text-white text-xs font-bold">${q.number}</span><span>${escapeHtml(q.prompt)}</span></div>
                                             ${renderQuestionFlagCheckbox(q.number)}
                                         </div>
                                         <div ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDropOnQuestion(event, ${q.number})" onclick="handleDropZoneClick(${q.number})"
-                                            class="min-h-[44px] px-3.5 py-2 rounded-xl border-2 border-dashed flex items-center justify-between gap-2 transition cursor-pointer ${val ? "border-blue-500 bg-blue-600/10" : "exam-input hover:border-blue-400"}">
+                                            class="min-h-[44px] px-3.5 py-2 rounded-xl border-2 border-dashed flex items-center justify-between gap-2 transition cursor-pointer ${val ? "border-red-500 bg-red-600/10" : "exam-input hover:border-red-400"}">
                                             ${matchedObj
                                                 ? `<span class="text-xs font-bold"><strong>${escapeHtml(matchedObj.code)}.</strong> ${escapeHtml(matchedObj.text)}</span>${!appState.examSubmitted ? `<button type="button" onclick="event.stopPropagation(); clearReadingAnswer(${q.number})" class="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[11px] font-bold hover:bg-red-200">Bỏ</button>` : ""}`
                                                 : `<span class="text-xs exam-muted">Thả đáp án vào đây (hoặc bấm chọn ở trên rồi bấm vào đây)...</span>`
@@ -2928,12 +2928,12 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 const qNum = item.number;
                 const answered = !!(appState.readingAnswers[qNum] && String(appState.readingAnswers[qNum]).trim());
                 const flagged = !!appState.readingFlags[qNum];
-                let pillStyle = "bg-white text-slate-700 border-slate-300 hover:border-blue-500";
+                let pillStyle = "bg-white text-slate-700 border-slate-300 hover:border-red-500";
                 if (appState.examSubmitted && appState.readingResult) {
                     const detail = appState.readingResult.details.find(d => d.number === qNum);
                     pillStyle = detail && detail.isCorrect ? "bg-emerald-600 text-white border-emerald-600" : "bg-red-600 text-white border-red-600";
                 } else if (answered) {
-                    pillStyle = "bg-blue-600 text-white border-blue-600";
+                    pillStyle = "bg-red-600 text-white border-red-600";
                 }
                 return `
                     <button onclick="jumpToReadingQuestion(${qNum}, ${item.passageIdx})" class="relative w-7 h-7 rounded-lg border text-xs font-bold transition shrink-0 flex items-center justify-center ${pillStyle}">
@@ -2981,7 +2981,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                         </div>
                     `,
                     confirmText: "Lưu ghi chú",
-                    confirmClass: "bg-blue-600 hover:bg-blue-700",
+                    confirmClass: "bg-red-600 hover:bg-red-700",
                     onConfirm: () => {
                         const newNoteText = document.getElementById("edit-note-textarea").value.trim();
                         upsertNoteForHighlight(hlId, mark.textContent, newNoteText, mark.dataset.hlColor || "yellow");
@@ -3047,7 +3047,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     title: "Thêm Ghi chú mới",
                     body: `<div class="space-y-3 text-sm"><div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs italic text-slate-700">"${escapeHtml(quote)}"</div><textarea id="new-note-textarea" rows="3" placeholder="Ghi chú từ khóa..." class="w-full p-2.5 rounded-xl border border-slate-300 text-sm outline-none"></textarea></div>`,
                     confirmText: "Lưu ghi chú",
-                    confirmClass: "bg-blue-600 hover:bg-blue-700",
+                    confirmClass: "bg-red-600 hover:bg-red-700",
                     onConfirm: () => {
                         const noteText = document.getElementById("new-note-textarea").value.trim();
                         if (noteText) {
@@ -3121,7 +3121,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             listEl.innerHTML = appState.notesList.map(item => `
                 <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">${escapeHtml(item.passageLabel)}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800">${escapeHtml(item.passageLabel)}</span>
                         <button onclick="removeHighlightById('${escapeAttr(item.id)}')" class="text-[11px] font-semibold text-red-500 hover:underline">Xóa</button>
                     </div>
                     <div class="text-xs italic text-slate-700 bg-amber-100/70 px-2 py-1 rounded">"${escapeHtml(item.quote)}"</div>
@@ -3266,7 +3266,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             }
 
             if (appState.isExamPreviewFromAdmin) {
-                document.getElementById("result-email-status").innerHTML = `<span class="text-indigo-700 font-semibold">Đang ở chế độ Xem thử Admin (không gửi vào Google Sheets).</span>`;
+                document.getElementById("result-email-status").innerHTML = `<span class="text-rose-700 font-semibold">Đang ở chế độ Xem thử Admin (không gửi vào Google Sheets).</span>`;
             } else {
                 deliverExamResults();
             }
@@ -3466,7 +3466,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 return;
             }
 
-            statusEl.innerHTML = `<span class="text-blue-700">⏳ Đang nộp bài làm vào hệ thống của giáo viên...</span>`;
+            statusEl.innerHTML = `<span class="text-red-700">⏳ Đang nộp bài làm vào hệ thống của giáo viên...</span>`;
             const statuses = [];
             let hasError = false;
 
@@ -3519,7 +3519,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
         }
 
         let activeModalConfirmCallback = null;
-        function openModal({ title, body, confirmText = "Xác nhận", confirmClass = "bg-blue-600 hover:bg-blue-700", onConfirm }) {
+        function openModal({ title, body, confirmText = "Xác nhận", confirmClass = "bg-red-600 hover:bg-red-700", onConfirm }) {
             document.getElementById("app-modal-title").textContent = title;
             document.getElementById("app-modal-body").innerHTML = body;
             const confirmBtn = document.getElementById("app-modal-confirm");
@@ -3677,7 +3677,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             const box = document.getElementById("prompt-template-box");
             if (box) box.textContent = PROMPT_TEMPLATES[skill] || "";
             const styles = {
-                reading: "bg-blue-600 text-white",
+                reading: "bg-red-600 text-white",
                 writing: "bg-purple-600 text-white",
                 homework: "bg-teal-600 text-white"
             };
@@ -3724,7 +3724,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
         };
 
         function getSkillVisualMeta(skill) {
-            if (skill === "reading") return { label: "Reading", badge: "bg-blue-50 text-blue-700 border-blue-200", btn: "bg-blue-600 hover:bg-blue-700" };
+            if (skill === "reading") return { label: "Reading", badge: "bg-red-50 text-red-700 border-red-200", btn: "bg-red-600 hover:bg-red-700" };
             if (skill === "writing") return { label: "Writing", badge: "bg-purple-50 text-purple-700 border-purple-200", btn: "bg-purple-600 hover:bg-purple-700" };
             return { label: "Bài tập", badge: "bg-teal-50 text-teal-700 border-teal-200", btn: "bg-teal-600 hover:bg-teal-700" };
         }
@@ -3746,7 +3746,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     if (classes.includes("ALL")) {
                         targetBadges = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Tất cả (ALL)</span>`;
                     } else {
-                        const clsHtml = classes.map(c => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Lớp: ${escapeHtml(c)}</span>`).join("");
+                        const clsHtml = classes.map(c => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Lớp: ${escapeHtml(c)}</span>`).join("");
                         const stuHtml = students.map(u => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">HS: ${escapeHtml(getStudentNameByUsername(u))}</span>`).join("");
                         targetBadges = clsHtml + stuHtml || `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Chưa giao ai</span>`;
                     }
@@ -3764,8 +3764,8 @@ Sử dụng chính xác cấu trúc mẫu sau:
                             <td class="px-5 py-3.5 whitespace-nowrap">${deadlineBadge}</td>
                             <td class="px-5 py-3.5 text-right">
                                 <div class="inline-flex flex-wrap justify-end items-center gap-1.5">
-                                    <button onclick="openAssignTestModal('${escapeAttr(t.id)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">Giao bài</button>
-                                    <button onclick="startTestById('${escapeAttr(t.id)}', true)" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition">Xem thử</button>
+                                    <button onclick="openAssignTestModal('${escapeAttr(t.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">Giao bài</button>
+                                    <button onclick="startTestById('${escapeAttr(t.id)}', true)" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition">Xem thử</button>
                                     <button onclick="downloadSingleTestJson('${escapeAttr(t.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Tải .json</button>
                                     <button onclick="removeTestFromList('${escapeAttr(t.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">Xóa</button>
                                 </div>
@@ -3836,7 +3836,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                                 <span class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase border ${sm.badge}">${sm.label}</span>
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    ${isPersonal ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Giao riêng</span>` : ""}
+                                    ${isPersonal ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Giao riêng</span>` : ""}
                                     ${hasSaved ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Đang làm dở</span>` : ""}
                                     ${completedInfo ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Đã nộp</span>` : ""}
                                 </div>
@@ -3961,7 +3961,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             const groupsHtml = (passage.questionGroups || []).map((group, gIdx) => `
                 <div class="exam-card rounded-2xl border p-4 sm:p-5 space-y-4">
                     <div class="border-b pb-3" style="border-color: var(--exam-border);">
-                        <div class="font-extrabold text-sm sm:text-base text-blue-600">${escapeHtml(group.title || "Questions")}</div>
+                        <div class="font-extrabold text-sm sm:text-base text-red-600">${escapeHtml(group.title || "Questions")}</div>
                         <p class="text-xs sm:text-sm exam-muted mt-1 leading-relaxed">${escapeHtml(group.instruction || "")}</p>
                     </div>
                     <div class="space-y-4">${renderQuestionGroupContent(group, passage.id, gIdx)}</div>
@@ -3979,8 +3979,8 @@ Sử dụng chính xác cấu trúc mẫu sau:
             if (!detail) return "";
             if (detail.isManual) {
                 return `
-                    <div class="mt-2.5 p-3.5 rounded-xl border text-xs space-y-1.5 bg-indigo-50 border-indigo-200 text-indigo-950">
-                        <div class="font-bold flex flex-wrap items-center gap-2 text-indigo-800">
+                    <div class="mt-2.5 p-3.5 rounded-xl border text-xs space-y-1.5 bg-rose-50 border-rose-200 text-rose-950">
+                        <div class="font-bold flex flex-wrap items-center gap-2 text-rose-800">
                             <span>📝 Câu tự luận (Đã gửi giáo viên chấm)</span>
                         </div>
                         ${detail.correctAnswers && detail.correctAnswers.length ? `<div class="leading-relaxed"><strong>Đáp án gợi ý:</strong> <span class="font-medium text-slate-900">${escapeHtml(detail.correctAnswers.join(" / "))}</span></div>` : ""}
@@ -4003,12 +4003,12 @@ Sử dụng chính xác cấu trúc mẫu sau:
                         .filter(Boolean)
                 );
                 const bankHtml = `
-                    <div class="p-3.5 rounded-xl border bg-blue-600/5 space-y-2" style="border-color: var(--exam-border);">
+                    <div class="p-3.5 rounded-xl border bg-red-600/5 space-y-2" style="border-color: var(--exam-border);">
                         <div class="text-xs font-bold exam-muted">Khung từ gợi ý (từ đã điền sẽ tự gạch mờ):</div>
                         <div class="flex flex-wrap gap-2">
                             ${group.wordBank.map(w => {
                                 const isUsed = usedWords.has(normalizeAnswer(w));
-                                return `<span class="px-3 py-1 rounded-lg border text-xs font-bold transition ${isUsed ? "line-through opacity-45 exam-input border-dashed" : "bg-white text-slate-900 border-blue-200 shadow-xs"}">${escapeHtml(w)}</span>`;
+                                return `<span class="px-3 py-1 rounded-lg border text-xs font-bold transition ${isUsed ? "line-through opacity-45 exam-input border-dashed" : "bg-white text-slate-900 border-red-200 shadow-xs"}">${escapeHtml(w)}</span>`;
                             }).join("")}
                         </div>
                     </div>
@@ -4029,7 +4029,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                                 </div>
                                 ${renderQuestionFlagCheckbox(q.number)}
                             </div>
-                            ${q.hint ? `<div class="pl-8 text-xs font-semibold text-indigo-600">Gợi ý / Yêu cầu: ${escapeHtml(q.hint)}</div>` : ""}
+                            ${q.hint ? `<div class="pl-8 text-xs font-semibold text-rose-600">Gợi ý / Yêu cầu: ${escapeHtml(q.hint)}</div>` : ""}
                             <div class="pl-8">
                                 <textarea rows="3" ${disabledAttr}
                                     oninput="setReadingAnswer(${q.number}, this.value, true)"
@@ -4061,16 +4061,16 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 const qNum = item.number;
                 const answered = !!(appState.readingAnswers[qNum] && String(appState.readingAnswers[qNum]).trim());
                 const flagged = !!appState.readingFlags[qNum];
-                let pillStyle = "bg-white text-slate-700 border-slate-300 hover:border-blue-500";
+                let pillStyle = "bg-white text-slate-700 border-slate-300 hover:border-red-500";
                 if (appState.examSubmitted && appState.readingResult) {
                     const detail = appState.readingResult.details.find(d => d.number === qNum);
                     if (detail && detail.isManual) {
-                        pillStyle = answered ? "bg-indigo-600 text-white border-indigo-600" : "bg-amber-500 text-white border-amber-500";
+                        pillStyle = answered ? "bg-rose-600 text-white border-rose-600" : "bg-amber-500 text-white border-amber-500";
                     } else {
                         pillStyle = detail && detail.isCorrect ? "bg-emerald-600 text-white border-emerald-600" : "bg-red-600 text-white border-red-600";
                     }
                 } else if (answered) {
-                    pillStyle = "bg-blue-600 text-white border-blue-600";
+                    pillStyle = "bg-red-600 text-white border-red-600";
                 }
                 return `
                     <button onclick="jumpToReadingQuestion(${qNum}, ${item.passageIdx})" class="relative w-7 h-7 rounded-lg border text-xs font-bold transition shrink-0 flex items-center justify-center ${pillStyle}">
@@ -4212,7 +4212,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             }
 
             if (appState.isExamPreviewFromAdmin) {
-                document.getElementById("result-email-status").innerHTML = `<span class="text-indigo-700 font-semibold">Đang ở chế độ Xem thử Admin (không gửi vào Google Sheets).</span>`;
+                document.getElementById("result-email-status").innerHTML = `<span class="text-rose-700 font-semibold">Đang ở chế độ Xem thử Admin (không gửi vào Google Sheets).</span>`;
             } else {
                 deliverExamResults();
             }
@@ -4309,7 +4309,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 const navBtn = document.getElementById(`admin-nav-${t}`);
                 if (navBtn) {
                     navBtn.className = t === tabName
-                        ? "admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-indigo-600 text-white"
+                        ? "admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-rose-600 text-white"
                         : "admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white";
                 }
             });
@@ -4436,10 +4436,10 @@ Sử dụng chính xác cấu trúc mẫu sau:
                             <div class="font-bold text-slate-900">${escapeHtml(d.title)}</div>
                             ${d.description ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(d.description)}</div>` : ""}
                         </td>
-                        <td class="px-5 py-3.5 font-bold text-indigo-700">${d.cards.length} từ</td>
+                        <td class="px-5 py-3.5 font-bold text-rose-700">${d.cards.length} từ</td>
                         <td class="px-5 py-3.5">
                             <div class="flex flex-wrap gap-1">
-                                ${(d.classCodes || ["ALL"]).map(c => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(c)}</span>`).join("")}
+                                ${(d.classCodes || ["ALL"]).map(c => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">${escapeHtml(c)}</span>`).join("")}
                             </div>
                         </td>
                         <td class="px-5 py-3.5 text-right space-x-1.5">
@@ -4540,7 +4540,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                         <div class="font-extrabold text-slate-900">${i + 1}. ${escapeHtml(c.term)} <span class="font-normal text-slate-500">— ${escapeHtml(c.meaning)}</span></div>
                         ${c.example ? `<div class="italic text-slate-500">"${escapeHtml(c.example)}"</div>` : ""}
                     </div>
-                    <button type="button" onclick="speakEnglishTerm(this.dataset.word)" data-word="${escapeAttr(c.term)}" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-blue-50 text-xs shrink-0">🔊</button>
+                    <button type="button" onclick="speakEnglishTerm(this.dataset.word)" data-word="${escapeAttr(c.term)}" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-red-50 text-xs shrink-0">🔊</button>
                 </div>
             `).join("");
             openModal({
@@ -4713,27 +4713,27 @@ Sử dụng chính xác cấu trúc mẫu sau:
             const mastered = deck.cards.filter(c => isCardMastered(deck.id, c)).length;
             const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
             return `
-                <div class="bg-white rounded-2xl border ${isTeacher ? "border-indigo-200 shadow-sm" : "border-slate-200 shadow-xs"} p-5 space-y-3.5">
+                <div class="bg-white rounded-2xl border ${isTeacher ? "border-rose-200 shadow-sm" : "border-slate-200 shadow-xs"} p-5 space-y-3.5">
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <div class="flex items-center gap-1.5 mb-1">
-                                ${isTeacher ? `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold uppercase">Giáo viên giao</span>` : `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">Cá nhân</span>`}
+                                ${isTeacher ? `<span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold uppercase">Giáo viên giao</span>` : `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold uppercase">Cá nhân</span>`}
                             </div>
                             <h4 class="font-extrabold text-slate-900 text-base leading-snug">${escapeHtml(deck.title)}</h4>
                             ${deck.description ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHtml(deck.description)}</p>` : ""}
                             <div class="text-xs text-slate-500 mt-1">Đã thuộc: <strong class="text-emerald-600">${mastered}/${total} từ</strong> (${pct}%)</div>
                         </div>
                         <div class="flex flex-col items-end gap-1 shrink-0">
-                            <button onclick="openVocabDeckPreviewModal('${escapeAttr(deck.id)}')" class="text-xs font-bold text-indigo-600 hover:underline">Xem từ</button>
+                            <button onclick="openVocabDeckPreviewModal('${escapeAttr(deck.id)}')" class="text-xs font-bold text-rose-600 hover:underline">Xem từ</button>
                             ${!isTeacher ? `<button onclick="deleteStudentDeck('${escapeAttr(deck.id)}')" class="text-xs font-bold text-red-500 hover:underline">Xóa</button>` : ""}
                         </div>
                     </div>
                     <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                        <div class="h-full ${isTeacher ? "bg-indigo-600" : "bg-emerald-500"} rounded-full transition-all" style="width: ${pct}%"></div>
+                        <div class="h-full ${isTeacher ? "bg-rose-600" : "bg-emerald-500"} rounded-full transition-all" style="width: ${pct}%"></div>
                     </div>
                     <div class="grid grid-cols-2 gap-2 pt-1">
-                        <button onclick="startVocabPractice('${escapeAttr(deck.id)}', 'flashcard')" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">🃏 Flashcard</button>
-                        <button onclick="startVocabPractice('${escapeAttr(deck.id)}', 'dictation')" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">🎧 Nghe & Chép</button>
+                        <button onclick="startVocabPractice('${escapeAttr(deck.id)}', 'flashcard')" class="px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">🃏 Flashcard</button>
+                        <button onclick="startVocabPractice('${escapeAttr(deck.id)}', 'dictation')" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">🎧 Nghe & Chép</button>
                         <button onclick="startVocabPractice('${escapeAttr(deck.id)}', 'quiz')" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition">📝 Trắc nghiệm</button>
                         <button onclick="startVocabPractice('${escapeAttr(deck.id)}', 'match')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">⚡ Ghép thẻ</button>
                     </div>
@@ -4781,13 +4781,13 @@ Sử dụng chính xác cấu trúc mẫu sau:
                         <p class="text-xs text-slate-500">Mỗi từ một dòng, ngăn cách bằng dấu hai chấm <code>:</code> (có thể thêm <code>: câu ví dụ</code> ở cuối).</p>
                     </div>
                     <input id="vocab-new-title" type="text" placeholder="Tên chủ đề cá nhân (VD: Từ vựng Reading tuần 4)..."
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-blue-600">
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-red-600">
                     <textarea id="vocab-new-raw" rows="4" placeholder="sustainable : bền vững
 mitigate : làm giảm nhẹ
 biodiversity : đa dạng sinh học"
-                        class="w-full p-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-blue-600 ielts-scroll"></textarea>
+                        class="w-full p-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-red-600 ielts-scroll"></textarea>
                     <div class="flex justify-end">
-                        <button onclick="handleImportStudentVocab()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                        <button onclick="handleImportStudentVocab()" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
                             Tạo bộ Flashcard
                         </button>
                     </div>
@@ -4806,7 +4806,7 @@ biodiversity : đa dạng sinh học"
                         ← Quay lại kho từ
                     </button>
                     <div class="font-extrabold text-sm text-slate-900">${escapeHtml(deck.title)}</div>
-                    <div class="text-xs font-bold text-blue-600">Còn lại: ${vocabState.queue.length} thẻ</div>
+                    <div class="text-xs font-bold text-red-600">Còn lại: ${vocabState.queue.length} thẻ</div>
                 </div>
             `;
 
@@ -4817,10 +4817,10 @@ biodiversity : đa dạng sinh học"
                     <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-md max-w-2xl mx-auto space-y-6">
                         ${headerBar}
                         <div onclick="vocabState.flipped = !vocabState.flipped; if(vocabState.flipped) speakCurrentVocabCard(); renderVocabWorkspace()"
-                            class="min-h-[220px] rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-blue-50/70 to-indigo-50/70 p-6 flex flex-col items-center justify-center text-center cursor-pointer select-none transition hover:border-blue-400">
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-blue-600 mb-2">${vocabState.flipped ? "Định nghĩa" : "Từ vựng (Bấm thẻ để lật)"}</div>
+                            class="min-h-[220px] rounded-2xl border-2 border-red-200 bg-gradient-to-br from-red-50/70 to-rose-50/70 p-6 flex flex-col items-center justify-center text-center cursor-pointer select-none transition hover:border-red-400">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-red-600 mb-2">${vocabState.flipped ? "Định nghĩa" : "Từ vựng (Bấm thẻ để lật)"}</div>
                             <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">${escapeHtml(vocabState.flipped ? card.meaning : card.term)}</div>
-                            ${vocabState.flipped && card.example ? `<div class="mt-4 px-3 py-2 rounded-xl bg-white/90 border border-blue-100 text-xs italic text-slate-600">"${escapeHtml(card.example)}"</div>` : ""}
+                            ${vocabState.flipped && card.example ? `<div class="mt-4 px-3 py-2 rounded-xl bg-white/90 border border-red-100 text-xs italic text-slate-600">"${escapeHtml(card.example)}"</div>` : ""}
                             <button type="button" onclick="event.stopPropagation(); speakCurrentVocabCard()"
                                 class="mt-4 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100">
                                 🔊 Nghe phát âm
@@ -4843,14 +4843,14 @@ biodiversity : đa dạng sinh học"
                         ${headerBar}
                         <div class="text-center space-y-3 py-4">
                             <button type="button" onclick="speakCurrentVocabCard()"
-                                class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow-sm">
+                                class="px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold shadow-sm">
                                 🔊 Nghe từ tiếng Anh
                             </button>
                             <div class="text-sm text-slate-600">Nghĩa tiếng Việt: <strong class="text-slate-900 text-base">${escapeHtml(card.meaning)}</strong></div>
                         </div>
                         <form onsubmit="checkDictationAnswer(event)" class="space-y-3">
                             <input id="vocab-dictation-input" type="text" required autocomplete="off" autofocus placeholder="Gõ chính xác từ tiếng Anh bạn nghe được..."
-                                class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-300 text-center text-lg font-bold outline-none focus:border-indigo-600">
+                                class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-300 text-center text-lg font-bold outline-none focus:border-rose-600">
                             <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">Kiểm tra chính tả</button>
                         </form>
                     </div>
@@ -4891,7 +4891,7 @@ biodiversity : đa dạng sinh học"
                                     const done = vocabState.matchMatchedIds.includes(c.id);
                                     const sel = vocabState.matchSelectedLeft === c.id;
                                     return `<button ${done ? "disabled" : ""} onclick="handleMatchCardClick('left', '${escapeAttr(c.id)}')"
-                                        class="w-full p-3 rounded-xl border text-xs sm:text-sm font-bold transition ${done ? "opacity-30 bg-emerald-50 border-emerald-200" : sel ? "bg-blue-600 text-white border-blue-600" : "bg-slate-50 hover:border-blue-400 text-slate-900"}">
+                                        class="w-full p-3 rounded-xl border text-xs sm:text-sm font-bold transition ${done ? "opacity-30 bg-emerald-50 border-emerald-200" : sel ? "bg-red-600 text-white border-red-600" : "bg-slate-50 hover:border-red-400 text-slate-900"}">
                                         ${escapeHtml(c.term)}
                                     </button>`;
                                 }).join("")}
@@ -5082,7 +5082,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                 ? studentsOnly.map(stu => `
                     <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
                         <div class="flex items-center gap-2.5">
-                            <input type="checkbox" class="assign-vocab-student-cb accent-indigo-600 w-4 h-4 rounded" value="${escapeAttr(stu.username)}" ${currentStudents.has(stu.username) ? "checked" : ""}>
+                            <input type="checkbox" class="assign-vocab-student-cb accent-rose-600 w-4 h-4 rounded" value="${escapeAttr(stu.username)}" ${currentStudents.has(stu.username) ? "checked" : ""}>
                             <div>
                                 <div class="text-xs font-bold text-slate-900">${escapeHtml(stu.name)}</div>
                                 <div class="text-[11px] text-slate-500 font-mono">@${escapeHtml(stu.username)}</div>
@@ -5097,9 +5097,9 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                 title: `Giao bộ từ vựng: ${target.title}`,
                 body: `
                     <div class="space-y-4 text-sm">
-                        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-indigo-50 border border-indigo-200 cursor-pointer">
-                            <input id="assign-vocab-all-cb" type="checkbox" ${isAll ? "checked" : ""} onchange="toggleAssignVocabScopeFields()" class="accent-indigo-600 w-4 h-4 rounded">
-                            <span class="text-xs font-bold text-indigo-900">Giao cho TẤT CẢ học sinh (ALL)</span>
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 cursor-pointer">
+                            <input id="assign-vocab-all-cb" type="checkbox" ${isAll ? "checked" : ""} onchange="toggleAssignVocabScopeFields()" class="accent-rose-600 w-4 h-4 rounded">
+                            <span class="text-xs font-bold text-rose-900">Giao cho TẤT CẢ học sinh (ALL)</span>
                         </label>
                         <div id="assign-vocab-specific-wrapper" class="space-y-4 ${isAll ? "opacity-45 pointer-events-none" : ""}">
                             <div>
@@ -5115,7 +5115,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                     </div>
                 `,
                 confirmText: "Lưu phân công",
-                confirmClass: "bg-indigo-600 hover:bg-indigo-700",
+                confirmClass: "bg-rose-600 hover:bg-rose-700",
                 onConfirm: () => {
                     const allChecked = document.getElementById("assign-vocab-all-cb").checked;
                     if (allChecked) {
@@ -5152,7 +5152,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                     if (classes.includes("ALL")) {
                         targetBadges = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Tất cả (ALL)</span>`;
                     } else {
-                        const clsHtml = classes.map(c => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Lớp: ${escapeHtml(c)}</span>`).join("");
+                        const clsHtml = classes.map(c => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Lớp: ${escapeHtml(c)}</span>`).join("");
                         const stuHtml = students.map(u => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">HS: ${escapeHtml(getStudentNameByUsername(u))}</span>`).join("");
                         targetBadges = clsHtml + stuHtml || `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Chưa giao ai</span>`;
                     }
@@ -5162,10 +5162,10 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                                 <div class="font-bold text-slate-900">${escapeHtml(d.title)}</div>
                                 ${d.description ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(d.description)}</div>` : ""}
                             </td>
-                            <td class="px-5 py-3.5 font-bold text-indigo-700 whitespace-nowrap">${d.cards.length} từ</td>
+                            <td class="px-5 py-3.5 font-bold text-rose-700 whitespace-nowrap">${d.cards.length} từ</td>
                             <td class="px-5 py-3.5"><div class="flex flex-wrap gap-1">${targetBadges}</div></td>
                             <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
-                                <button onclick="openAssignVocabModal('${escapeAttr(d.id)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">Giao từ</button>
+                                <button onclick="openAssignVocabModal('${escapeAttr(d.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Giao từ</button>
                                 <button onclick="openVocabDeckPreviewModal('${escapeAttr(d.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Xem từ</button>
                                 <button onclick="deleteAdminVocabDeck('${escapeAttr(d.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">Xóa</button>
                             </td>
@@ -5225,7 +5225,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
             const inactiveCls = getBottomInactiveBtnStyle();
             const activeTabCls = appState.examThemeIdx === 2
                 ? "bg-yellow-400 text-black border-yellow-400"
-                : "bg-blue-600 text-white border-blue-600";
+                : "bg-red-600 text-white border-red-600";
 
             const passageTabsHtml = (test.passages || []).map((p, idx) => `
                 <button onclick="switchReadingPassage(${idx})" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition shrink-0 ${idx === appState.activePassageIdx ? `${activeTabCls} shadow-xs` : inactiveCls}">
@@ -5241,7 +5241,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                 if (appState.examSubmitted && appState.readingResult) {
                     const detail = appState.readingResult.details.find(d => d.number === qNum);
                     if (detail && detail.isManual) {
-                        pillStyle = answered ? "bg-indigo-600 text-white border-indigo-600" : "bg-amber-500 text-slate-950 border-amber-500";
+                        pillStyle = answered ? "bg-rose-600 text-white border-rose-600" : "bg-amber-500 text-slate-950 border-amber-500";
                     } else {
                         pillStyle = detail && detail.isCorrect ? "bg-emerald-600 text-white border-emerald-600" : "bg-red-600 text-white border-red-600";
                     }
