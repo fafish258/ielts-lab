@@ -6,6 +6,7 @@
     <title>IELTS Practice - Cổng Học sinh &amp; Giáo viên</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -72,6 +73,25 @@
         .filter-bar { scrollbar-width: none; }
         .filter-bar::-webkit-scrollbar { display: none; }
         .filter-bar > button { white-space: nowrap; flex-shrink: 0; }
+        /* Nội dung file Word hiển thị cho học sinh (Tailwind reset mất định dạng nên khai báo lại) */
+        .doc-content { font-size: 15px; line-height: 1.75; color: #1e293b; overflow-wrap: anywhere; }
+        .doc-content > * + * { margin-top: 0.75em; }
+        .doc-content h1 { font-size: 1.5em; font-weight: 800; color: #0f172a; margin-top: 1.2em; }
+        .doc-content h2 { font-size: 1.25em; font-weight: 800; color: #0f172a; margin-top: 1.1em; }
+        .doc-content h3, .doc-content h4 { font-size: 1.08em; font-weight: 700; color: #0f172a; margin-top: 1em; }
+        .doc-content strong, .doc-content b { font-weight: 700; color: #0f172a; }
+        .doc-content em, .doc-content i { font-style: italic; }
+        .doc-content u { text-decoration: underline; }
+        .doc-content a { color: #b91c1c; text-decoration: underline; }
+        .doc-content ul { list-style: disc; padding-left: 1.5em; }
+        .doc-content ol { list-style: decimal; padding-left: 1.5em; }
+        .doc-content li + li { margin-top: 0.25em; }
+        .doc-content table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; font-size: 14px; }
+        .doc-content td, .doc-content th { border: 1px solid #cbd5e1; padding: 6px 10px; vertical-align: top; }
+        .doc-content tr:first-child td, .doc-content th { background: #f8fafc; font-weight: 600; }
+        .doc-content img { max-width: 100%; height: auto; border-radius: 8px; }
+        .doc-content p:empty { display: none; }
+        details > summary::-webkit-details-marker { display: none; }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
@@ -241,6 +261,11 @@
                     class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-rose-600 text-white">
                     <span>📚 Kho đề &amp; Giao bài</span>
                 </button>
+                <button onclick="setAdminTab('submissions')" id="admin-nav-submissions"
+                    class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white">
+                    <span>📥 Bài nộp &amp; Nhận xét</span>
+                    <span id="admin-nav-submissions-count" class="ml-auto empty:hidden px-1.5 min-w-[1.25rem] text-center rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold"></span>
+                </button>
                 <button onclick="setAdminTab('students')" id="admin-nav-students"
                     class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white">
                     <span>👥 Quản lý Học sinh</span>
@@ -311,7 +336,7 @@
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                             <div class="text-xs font-semibold text-slate-500">Lưu trữ dữ liệu</div>
-                            <div id="stat-sheets-status" class="text-sm font-extrabold mt-2">Chưa cài đặt</div>
+                            <div id="stat-db-status" class="text-sm font-extrabold mt-2">Chưa cài đặt</div>
                         </div>
                     </div>
 
@@ -337,6 +362,26 @@
                     </div>
                 </section>
 
+                <!-- TAB: BÀI NỘP & NHẬN XÉT -->
+                <section id="admin-tab-submissions" class="hidden space-y-5 animate-fade-in">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Bài nộp &amp; Nhận xét</h2>
+                            <p class="text-xs sm:text-sm text-slate-500">Đọc bài làm của học sinh ngay tại đây, chấm band và viết nhận xét. Học sinh thấy nhận xét trên trang của mình.</p>
+                        </div>
+                        <button onclick="refreshSubmissions(true)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">🔄 Tải bài mới</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex gap-1 p-1 rounded-xl bg-white border border-slate-200">
+                            <button id="sub-filter-pending" onclick="setSubmissionsFilter('pending')">Chưa nhận xét</button>
+                            <button id="sub-filter-all" onclick="setSubmissionsFilter('all')">Tất cả</button>
+                        </div>
+                        <input id="admin-submissions-search" type="search" oninput="renderAdminSubmissionsTab()" placeholder="Tìm theo tên học sinh, lớp, tên đề..."
+                            class="flex-1 min-w-[12rem] px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-rose-500">
+                    </div>
+                    <div id="admin-submissions-list" class="space-y-3"></div>
+                </section>
+
                 <!-- TAB 2: STUDENT ACCOUNTS & PROGRESS TRACKING -->
                 <section id="admin-tab-students" class="hidden space-y-6 animate-fade-in">
                     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -344,7 +389,7 @@
                             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Quản lý Học sinh &amp; Tiến độ làm bài</h2>
                             <p class="text-xs sm:text-sm text-slate-500">Bấm vào từng học sinh để xem chi tiết các bài đã làm, bài chưa làm và điểm số từng bài.</p>
                         </div>
-                        <button onclick="fetchSubmissionsFromSheets(true)"
+                        <button onclick="refreshSubmissions(true)"
                             class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
                             🔄 Tải lại điểm
                         </button>
@@ -378,7 +423,7 @@
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                         <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                             <h3 class="font-bold text-slate-800 text-sm">Danh sách tài khoản (Bấm vào học sinh để xem bài làm &amp; điểm)</h3>
-                            <span id="sheets-sync-status-badge" class="text-xs font-semibold text-slate-500">Đang tải điểm...</span>
+                            <span id="submissions-sync-badge" class="text-xs font-semibold text-slate-500">Đang tải điểm...</span>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-sm">
@@ -601,7 +646,7 @@ affordable : có giá cả phải chăng"
                 <section id="admin-tab-handouts" class="hidden space-y-6 animate-fade-in">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Tài liệu sau buổi học cho riêng từng Học sinh</h2>
-                        <p class="text-xs sm:text-sm text-slate-500">Dán nội dung từ file Word sau buổi học, chọn đúng học sinh nhận tài liệu rồi lưu.</p>
+                        <p class="text-xs sm:text-sm text-slate-500">Chọn file Word (.docx) sau buổi học, giao cho đúng học sinh rồi lưu. Học sinh đọc được ngay trên web (giữ nguyên định dạng, bảng, hình) và tải được file gốc.</p>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
@@ -630,13 +675,21 @@ affordable : có giá cả phải chăng"
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Nội dung tài liệu (Copy từ file Word dán thẳng vào đây):</label>
-                            <textarea id="admin-ho-content" rows="7" placeholder="Mở file Word -> Ctrl+A -> Ctrl+C -> dán trực tiếp vào đây..."
+                            <label for="admin-ho-file" class="block text-xs font-bold text-slate-700 mb-1">File Word (.docx):</label>
+                            <input id="admin-ho-file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="onHandoutFileChosen(this)"
+                                class="block w-full text-xs sm:text-sm text-slate-700 file:mr-3 file:px-4 file:py-2 file:rounded-xl file:border-0 file:bg-red-50 file:text-red-700 file:font-bold hover:file:bg-red-100 cursor-pointer">
+                            <p class="text-[11px] text-slate-500 mt-1">File .doc cũ: mở bằng Word → Lưu thành (Save As) → chọn .docx.</p>
+                        </div>
+                        <div id="admin-ho-preview" class="hidden"></div>
+
+                        <div>
+                            <label for="admin-ho-content" class="block text-xs font-bold text-slate-700 mb-1">Lời nhắn thêm cho học sinh (tùy chọn):</label>
+                            <textarea id="admin-ho-content" rows="3" placeholder="VD: Em đọc kỹ phần lỗi sai và làm lại bài 2 trước buổi sau nhé."
                                 class="w-full p-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-red-500 ielts-scroll"></textarea>
                         </div>
 
                         <div class="flex justify-end">
-                            <button onclick="handleAdminAddHandout()" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                            <button id="admin-ho-save" onclick="handleAdminAddHandout()" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-xs sm:text-sm font-bold shadow-sm transition">
                                 + Lưu tài liệu vào danh sách
                             </button>
                         </div>
@@ -661,11 +714,11 @@ affordable : có giá cả phải chăng"
                         </div>
                     </div>
                 </section>
-                <!-- TAB 5: GOOGLE SHEETS & PUBLISHING SETTINGS -->
+                <!-- TAB 5: SUPABASE & CHUYỂN DỮ LIỆU CŨ -->
                 <section id="admin-tab-settings" class="hidden space-y-6 animate-fade-in">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Supabase &amp; Chuyển dữ liệu cũ</h2>
-                        <p class="text-xs sm:text-sm text-slate-500">Tài khoản, kho đề, bài nộp, từ vựng và tài liệu đều lưu trên Supabase. Không cần tải file JSON lên GitHub hay dùng Google Sheets nữa.</p>
+                        <p class="text-xs sm:text-sm text-slate-500">Tài khoản, kho đề, bài nộp, từ vựng và tài liệu đều lưu trên Supabase. Không cần tải file JSON lên GitHub nữa.</p>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-2">
@@ -676,12 +729,11 @@ affordable : có giá cả phải chăng"
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
                         <div>
                             <h3 class="font-bold text-slate-900 text-base">Chuyển dữ liệu từ hệ thống cũ (làm 1 lần)</h3>
-                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Mở trang này từ đúng địa chỉ GitHub Pages cũ (nơi vẫn còn thư mục <code>tests/</code>), rồi bấm <strong>lần lượt 1 → 2 → 3</strong>. Bấm lại không tạo bản trùng.</p>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Mở trang này từ đúng địa chỉ GitHub Pages cũ (nơi vẫn còn thư mục <code>tests/</code>), rồi bấm <strong>lần lượt 1 → 2</strong>. Bấm lại không tạo bản trùng.</p>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <button onclick="migrateLegacyContent()" class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">1. Kho đề, từ vựng, tài liệu</button>
                             <button onclick="migrateLegacyAccounts()" class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">2. Tài khoản học sinh</button>
-                            <button onclick="migrateLegacyScores()" class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">3. Điểm từ Google Sheets</button>
                         </div>
                         <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Bước 2 tạo <strong>mật khẩu mới</strong> cho từng học sinh (mật khẩu cũ đã bị lộ công khai). Danh sách mật khẩu mới hiện ra một lần để bạn tải về và gửi học sinh.</p>
                         <div id="migration-log" class="hidden bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono whitespace-pre-wrap max-h-64 overflow-y-auto ielts-scroll"></div>
@@ -810,7 +862,7 @@ affordable : có giá cả phải chăng"
          CUSTOM MODAL & TOAST CONTAINERS
          ========================================================= -->
     <div id="app-modal-backdrop" class="hidden fixed inset-0 z-[70] bg-slate-950/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-fade-in">
+        <div id="app-modal-box" class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-fade-in">
             <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
                 <h3 id="app-modal-title" class="font-extrabold text-slate-900 text-base">Thông báo</h3>
                 <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
@@ -832,15 +884,14 @@ affordable : có giá cả phải chăng"
         /* =========================================================
            KẾT NỐI SUPABASE — dán 2 giá trị ở Project Settings → API (Data API / API Keys)
            ========================================================= */
-        const SUPABASE_URL = "https://yhgpzzaexebjwkuahtws.supabase.co";        // VD: https://abcdxyz.supabase.co
-        const SUPABASE_ANON_KEY = "sb_publishable_5-hj-JJpKIh0LddU70pkIA_C_xIkQO-";   // khóa "anon" hoặc "publishable" (công khai). KHÔNG dán service_role / secret key
+        const SUPABASE_URL = "";        // VD: https://abcdxyz.supabase.co
+        const SUPABASE_ANON_KEY = "";   // khóa "anon" hoặc "publishable" (công khai). KHÔNG dán service_role / secret key
         const LOGIN_EMAIL_DOMAIN = "ielts.local"; // phải khớp với supabase-setup.sql
         const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
         const usernameToEmail = u => `${String(u).trim().toLowerCase()}@${LOGIN_EMAIL_DOMAIN}`;
         function sbData({ data, error }) { if (error) throw new Error(error.message); return data; }
 
         // Hệ thống cũ — chỉ còn dùng để chuyển điểm sang Supabase (Cài đặt → bước 3)
-        const DEFAULT_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzTsV_CIA58le5YG-Wp3MQ90exxRs_o5RTDpHmzQzKyjNRZorPUfVKyJsEtWLfz6glr/exec";
 
 
         /* =========================================================
@@ -1034,11 +1085,10 @@ Sử dụng chính xác cấu trúc mẫu sau:
             adminTab: "overview",
             isExamPreviewFromAdmin: false,
 
-            sheetsSubmissions: [],
-            sheetsSubmissionsLoaded: false,
-            sheetsSubmissionsError: "",
+            allSubmissions: [],
+            submissionsLoaded: false,
+            submissionsError: "",
             selectedStudentUsername: "",
-            activeStudentModalRecords: [],
 
             testsIndex: [],
             loadedTestsMap: {},
@@ -1178,7 +1228,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 document.getElementById("admin-sidebar-name").textContent = user.name;
                 showView("admin");
                 setAdminTab(appState.adminTab || "overview");
-                fetchSubmissionsFromSheets(false);
+                refreshSubmissions(false);
                 if (!silent) showToast(`Xin chào ${user.name}! Đã vào trang Quản trị.`, "success");
             } else {
                 document.getElementById("header-student-name").textContent = user.name;
@@ -1195,7 +1245,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
         function handleLogout() {
             if (sb) sb.auth.signOut();
             // Xóa dữ liệu của người vừa thoát để người sau (cùng máy) không thấy
-            Object.assign(appState, { currentUser: null, accounts: [], testsIndex: [], loadedTestsMap: {}, sheetsSubmissions: [], sheetsSubmissionsLoaded: false, selectedStudentUsername: "" });
+            Object.assign(appState, { currentUser: null, accounts: [], testsIndex: [], loadedTestsMap: {}, allSubmissions: [], submissionsLoaded: false, selectedStudentUsername: "" });
             vocabState.teacherDecks = []; vocabState.teacherDecksLoaded = false;
             handoutState.items = []; handoutState.loaded = false;
             document.getElementById("login-username").value = "";
@@ -1313,40 +1363,41 @@ Sử dụng chính xác cấu trúc mẫu sau:
         }
 
         /* =========================================================
-           FETCH SUBMISSIONS FROM GOOGLE SHEETS (ADMIN ANALYTICS)
+           BÀI NỘP CỦA HỌC SINH (SUPABASE)
            ========================================================= */
-        const submissionFromRow = r => ({ username: r.username, studentName: r.student_name, classCode: r.class_code, testId: r.test_id, submittedAt: r.submitted_at, skill: r.skill, testTitle: r.test_title, deadlineStatus: r.deadline_status, timeSpent: r.time_spent, tabSwitches: r.tab_switches, scoreSummary: r.score_summary, bandScore: r.band_score, weaknessSummary: r.weakness_summary, details: r.details });
+        const submissionFromRow = r => ({ id: r.id, createdAt: r.created_at || "", essays: Array.isArray(r.essays) ? r.essays : null, teacherComment: r.teacher_comment || "", commentedAt: r.commented_at || null, username: r.username, studentName: r.student_name, classCode: r.class_code, testId: r.test_id, submittedAt: r.submitted_at, skill: r.skill, testTitle: r.test_title, deadlineStatus: r.deadline_status, timeSpent: r.time_spent, tabSwitches: r.tab_switches, scoreSummary: r.score_summary, bandScore: r.band_score, weaknessSummary: r.weakness_summary, details: r.details });
 
         async function loadSubmissions() {
             const rows = sbData(await sb.from("submissions").select("*").order("created_at").order("id"));
-            appState.sheetsSubmissions = rows.map(submissionFromRow);
-            appState.sheetsSubmissionsLoaded = true;
+            appState.allSubmissions = rows.map(submissionFromRow);
+            appState.submissionsLoaded = true;
         }
 
-        // Giữ tên cũ để khỏi sửa nơi gọi — giờ đọc điểm từ Supabase
-        async function fetchSubmissionsFromSheets(notifyUser = false) {
-            const badge = document.getElementById("sheets-sync-status-badge");
+        async function refreshSubmissions(notifyUser = false) {
+            const badge = document.getElementById("submissions-sync-badge");
             if (badge) badge.innerHTML = `<span class="text-red-600">⏳ Đang tải điểm...</span>`;
             try {
                 await loadSubmissions();
-                appState.sheetsSubmissionsError = "";
-                const n = appState.sheetsSubmissions.length;
+                appState.submissionsError = "";
+                const n = appState.allSubmissions.length;
                 if (badge) badge.innerHTML = `<span class="text-emerald-600">● ${n} lượt nộp bài</span>`;
                 if (notifyUser) showToast(`Đã tải ${n} lượt nộp bài!`, "success");
             } catch (err) {
-                appState.sheetsSubmissionsError = err.message;
+                appState.submissionsError = err.message;
                 if (badge) badge.innerHTML = `<span class="text-amber-700">⚠️ ${escapeHtml(err.message)}</span>`;
                 if (notifyUser) showToast("Chưa tải được điểm: " + err.message, "warning");
             }
             renderAdminAccountsTable();
+            renderAdminSubmissionsTab();
         }
 
         function getStudentSubmissionsCombined(studentUser) {
             const uName = String(studentUser.username || "").toLowerCase();
-            const remoteRows = (appState.sheetsSubmissions || [])
+            const remoteRows = (appState.allSubmissions || [])
                 .filter(r => String(r.username || "").toLowerCase() === uName)
                 .map((r, idx) => ({
-                    source: "sheets",
+                    ...r,
+                    source: "db",
                     submittedAt: r.submittedAt || "",
                     skill: String(r.skill || "").toUpperCase(),
                     testTitle: String(r.testTitle || "").trim(),
@@ -1399,7 +1450,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             document.getElementById("stat-reading-tests").textContent = appState.testsIndex.filter(t => t.skill === "reading").length;
             document.getElementById("stat-writing-tests").textContent = appState.testsIndex.filter(t => t.skill === "writing").length;
 
-            document.getElementById("stat-sheets-status").innerHTML = `<span class="text-emerald-600">● Supabase</span>`;
+            document.getElementById("stat-db-status").innerHTML = `<span class="text-emerald-600">● Supabase</span>`;
             const st = document.getElementById("settings-supabase-status");
             if (st) st.innerHTML = `<span class="text-emerald-700 font-bold">● Đã kết nối</span> <code class="font-mono">${escapeHtml(SUPABASE_URL)}</code> — đang đăng nhập: <strong>${escapeHtml(appState.currentUser ? appState.currentUser.name : "")}</strong>`;
 
@@ -1566,7 +1617,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
 
             const assignedTests = appState.testsIndex.filter(t => isTestAssignedToStudent(t, stu));
             const submissions = getStudentSubmissionsCombined(stu);
-            appState.activeStudentModalRecords = submissions;
 
             const submittedTitleSet = new Set(submissions.map(s => s.testTitle.toLowerCase()));
             const pendingTests = assignedTests.filter(t => !submittedTitleSet.has(String(t.title || "").trim().toLowerCase()));
@@ -1579,36 +1629,9 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 : "--";
 
             const completedHtml = submissions.length === 0
-                ? `<div class="p-6 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">Học sinh này chưa nộp bài tập nào${appState.sheetsSubmissionsError ? ` (lỗi tải điểm: ${escapeHtml(appState.sheetsSubmissionsError)})` : ""}.</div>`
+                ? `<div class="p-6 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">Học sinh này chưa nộp bài tập nào${appState.submissionsError ? ` (lỗi tải điểm: ${escapeHtml(appState.submissionsError)})` : ""}.</div>`
                 : `<div class="space-y-3">
-                    ${submissions.map((sub, idx) => {
-                        const isReading = sub.skill === "READING";
-                        return `
-                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white transition space-y-2">
-                                <div class="flex flex-wrap items-start justify-between gap-2">
-                                    <div>
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${isReading ? "bg-red-50 text-red-700 border-red-200" : "bg-purple-50 text-purple-700 border-purple-200"}">${escapeHtml(sub.skill || "TEST")}</span>
-                                            <span class="font-bold text-slate-900 text-sm">${escapeHtml(sub.testTitle)}</span>
-                                        </div>
-                                        <div class="text-[11px] text-slate-500 mt-1">
-                                            Nộp lúc: <strong>${escapeHtml(sub.submittedAt || "-")}</strong> • Thời gian làm: <strong>${escapeHtml(sub.timeSpent)}</strong> • Chuyển tab: <strong>${sub.tabSwitches} lần</strong>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <div class="text-right">
-                                            <div class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">${escapeHtml(sub.scoreSummary)}</div>
-                                            ${sub.bandScore && sub.bandScore !== "-" ? `<div class="text-[11px] font-bold text-emerald-700 mt-0.5">Band: ${escapeHtml(sub.bandScore)}</div>` : ""}
-                                        </div>
-                                        <button onclick="openSubmissionDetailModal(${idx})" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-                                            Xem bài làm
-                                        </button>
-                                    </div>
-                                </div>
-                                ${sub.weaknessSummary ? `<div class="text-[11px] text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200"><strong>Phân tích:</strong> ${escapeHtml(sub.weaknessSummary)}</div>` : ""}
-                            </div>
-                        `;
-                    }).join("")}
+                    ${submissions.map(sub => renderSubmissionCard(sub, { editable: !!sub.id })).join("")}
                 </div>`;
 
             const pendingHtml = pendingTests.length === 0
@@ -1645,7 +1668,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                                 ${escapeHtml(stu.name)} <span class="text-xs font-mono font-normal text-slate-500">(@${escapeHtml(stu.username)} • Lớp ${escapeHtml(stu.classCode)})</span>
                             </h3>
                         </div>
-                        <button onclick="fetchSubmissionsFromSheets(true)" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                        <button onclick="refreshSubmissions(true)" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
                             Làm mới dữ liệu
                         </button>
                     </div>
@@ -1687,29 +1710,149 @@ Sử dụng chính xác cấu trúc mẫu sau:
             `;
         }
 
-        function openSubmissionDetailModal(idx) {
-            const sub = appState.activeStudentModalRecords[idx];
-            if (!sub) return;
-            openModal({
-                title: `Chi tiết bài làm: ${sub.testTitle}`,
-                body: `
-                    <div class="space-y-3 text-xs sm:text-sm">
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap justify-between gap-2">
-                            <div><strong>Kết quả:</strong> ${escapeHtml(sub.scoreSummary)} (Band: ${escapeHtml(sub.bandScore)})</div>
-                            <div><strong>Hạn nộp:</strong> ${escapeHtml(sub.deadlineStatus)}</div>
-                        </div>
-                        ${sub.weaknessSummary ? `<div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900"><strong>Phân tích:</strong> ${escapeHtml(sub.weaknessSummary)}</div>` : ""}
-                        <div>
-                            <div class="font-bold text-slate-800 mb-1.5">Nội dung đáp án / Bài viết của học sinh:</div>
-                            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono whitespace-pre-wrap max-h-80 overflow-y-auto ielts-scroll">${escapeHtml(sub.details || "(Không có dữ liệu chi tiết)")}</pre>
+        /* ---------- Bài làm + nhận xét của giáo viên (dùng chung cho GV và HS) ---------- */
+        const isWritingSubmission = sub => String(sub.skill || "").toUpperCase() === "WRITING";
+
+        function renderSubmissionAnswers(sub) {
+            const weakness = sub.weaknessSummary ? `<div class="text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 whitespace-pre-wrap">${escapeHtml(sub.weaknessSummary)}</div>` : "";
+            if (Array.isArray(sub.essays) && sub.essays.length) {
+                return weakness + sub.essays.map(e => {
+                    const enough = e.words >= (e.minWords || 0);
+                    const img = /^https:\/\//.test(e.imageUrl || "") ? `<img src="${escapeAttr(e.imageUrl)}" alt="" class="mt-2 max-h-72 rounded-lg border border-slate-200">` : "";
+                    return `
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(e.title || "Bài viết")}</h4>
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${enough ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-800 border-amber-200"}">${e.words}/${e.minWords || 0}+ từ</span>
+                            </div>
+                            ${e.prompt || img ? `<details class="text-xs text-slate-600"><summary class="list-none cursor-pointer font-semibold text-slate-500 hover:text-slate-800">▸ Xem đề bài</summary><div class="mt-1.5 p-3 rounded-lg bg-slate-50 border border-slate-200 whitespace-pre-wrap leading-relaxed">${escapeHtml(e.prompt)}${img}</div></details>` : ""}
+                            <div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200 text-[15px] leading-7 text-slate-900 whitespace-pre-wrap">${e.text ? escapeHtml(e.text) : `<span class="italic text-slate-400">(Học sinh chưa viết phần này)</span>`}</div>
+                        </div>`;
+                }).join("");
+            }
+            if (isWritingSubmission(sub)) {
+                return weakness + `<div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200 text-[15px] leading-7 text-slate-900 whitespace-pre-wrap">${escapeHtml(sub.details || "(Không có nội dung bài viết)")}</div>`;
+            }
+            return weakness + (sub.details ? `<details class="text-xs"><summary class="list-none cursor-pointer font-semibold text-slate-600 hover:text-slate-900">▸ Xem đáp án từng câu</summary><pre class="mt-2 bg-slate-900 text-slate-100 p-4 rounded-xl font-mono whitespace-pre-wrap max-h-96 overflow-y-auto ielts-scroll">${escapeHtml(sub.details)}</pre></details>` : "");
+        }
+
+        function renderCommentReadonly(sub) {
+            const band = sub.bandScore && !/chờ/i.test(sub.bandScore) && sub.bandScore !== "-" ? sub.bandScore : "";
+            if (!sub.teacherComment) {
+                return `<div class="p-3.5 rounded-xl border border-dashed border-slate-300 text-xs text-slate-500">Giáo viên chưa nhận xét bài này.${band ? ` Band: <strong>${escapeHtml(band)}</strong>` : ""}</div>`;
+            }
+            return `
+                <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-emerald-800">💬 Nhận xét của giáo viên</span>
+                        ${band ? `<span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">Band ${escapeHtml(band)}</span>` : ""}
+                    </div>
+                    <div class="text-sm leading-relaxed text-slate-800 whitespace-pre-wrap">${escapeHtml(sub.teacherComment)}</div>
+                </div>`;
+        }
+
+        function renderCommentEditor(sub) {
+            const bandVal = /^\d(\.\d)?$/.test(String(sub.bandScore || "").trim()) ? sub.bandScore : "";
+            const showBand = isWritingSubmission(sub) || /chờ/i.test(sub.bandScore || "");
+            return `
+                <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+                    <label for="cmt-${sub.id}" class="block text-xs font-extrabold text-amber-900">💬 Nhận xét của giáo viên <span class="font-normal text-amber-800">(học sinh sẽ thấy ngay trên trang của mình)</span></label>
+                    <textarea id="cmt-${sub.id}" rows="5" placeholder="VD: Bố cục rõ ràng. Cần thêm ví dụ cụ thể ở đoạn thân bài 2, chú ý thì quá khứ..."
+                        class="w-full p-3 rounded-xl border border-amber-200 bg-white text-sm leading-relaxed outline-none focus:ring-2 focus:ring-amber-400">${escapeHtml(sub.teacherComment || "")}</textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        ${showBand ? `<label class="text-xs font-bold text-slate-700">Band: <input id="band-${sub.id}" value="${escapeAttr(bandVal)}" placeholder="6.5" inputmode="decimal" class="ml-1 w-16 px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-center outline-none focus:ring-2 focus:ring-amber-400"></label>` : "<span></span>"}
+                        <div class="flex items-center gap-2">
+                            ${sub.commentedAt ? `<span class="text-[11px] text-slate-500">Đã lưu ${escapeHtml(new Date(sub.commentedAt).toLocaleString("vi-VN"))}</span>` : ""}
+                            <button onclick="saveTeacherComment(${Number(sub.id)})" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">Lưu nhận xét</button>
                         </div>
                     </div>
-                `,
-                confirmText: "Copy bài làm",
-                confirmClass: "bg-rose-600 hover:bg-rose-700",
-                onConfirm: () => {
-                    copyToClipboard(sub.details || "", "Đã copy chi tiết bài làm!");
-                }
+                </div>`;
+        }
+
+        function renderSubmissionCard(sub, { editable = false, showStudent = false, open = false } = {}) {
+            const isReading = String(sub.skill || "").toUpperCase() === "READING";
+            const commented = !!sub.teacherComment;
+            return `
+                <details class="rounded-xl border ${commented ? "border-slate-200" : "border-amber-200"} bg-slate-50/70 open:bg-white transition" ${open ? "open" : ""}>
+                    <summary class="list-none cursor-pointer p-4 flex flex-wrap items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${isReading ? "bg-red-50 text-red-700 border-red-200" : "bg-purple-50 text-purple-700 border-purple-200"}">${escapeHtml(sub.skill || "TEST")}</span>
+                                <span class="font-bold text-slate-900 text-sm">${escapeHtml(sub.testTitle || "")}</span>
+                                ${showStudent ? `<span class="text-xs text-slate-600">— <strong>${escapeHtml(sub.studentName || sub.username)}</strong> <span class="font-mono text-slate-400">@${escapeHtml(sub.username)}</span>${sub.classCode ? ` • Lớp ${escapeHtml(sub.classCode)}` : ""}</span>` : ""}
+                            </div>
+                            <div class="text-[11px] text-slate-500 mt-1">Nộp lúc: <strong>${escapeHtml(sub.submittedAt || "-")}</strong> • Thời gian làm: <strong>${escapeHtml(sub.timeSpent || "-")}</strong> • Chuyển tab: <strong>${Number(sub.tabSwitches) || 0} lần</strong></div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${commented ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">💬 Đã nhận xét</span>` : (editable ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Chưa nhận xét</span>` : "")}
+                            <div class="text-right">
+                                <div class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">${escapeHtml(sub.scoreSummary || "-")}</div>
+                                ${sub.bandScore && sub.bandScore !== "-" ? `<div class="text-[11px] font-bold text-emerald-700 mt-0.5">Band: ${escapeHtml(sub.bandScore)}</div>` : ""}
+                            </div>
+                            <span class="text-xs font-bold text-slate-500">▾</span>
+                        </div>
+                    </summary>
+                    <div class="px-4 pb-4 pt-3 border-t border-slate-200 space-y-4">
+                        ${renderSubmissionAnswers(sub)}
+                        ${editable ? renderCommentEditor(sub) : renderCommentReadonly(sub)}
+                    </div>
+                </details>`;
+        }
+
+        async function saveTeacherComment(id) {
+            const sub = (appState.allSubmissions || []).find(s => s.id === id);
+            if (!sub) return;
+            const comment = document.getElementById(`cmt-${id}`).value.trim();
+            const bandEl = document.getElementById(`band-${id}`);
+            const band = bandEl ? bandEl.value.trim().replace(",", ".") : "";
+            if (band && !(/^\d(\.\d)?$/.test(band) && Number(band) <= 9)) return showToast("Band là số từ 0 đến 9, VD: 6.5", "warning");
+            const patch = { teacher_comment: comment, commented_at: comment ? new Date().toISOString() : null };
+            if (band) patch.band_score = band;
+            try { sbData(await sb.from("submissions").update(patch).eq("id", id)); }
+            catch (err) { return showToast("Chưa lưu được nhận xét: " + err.message, "error"); }
+            Object.assign(sub, { teacherComment: patch.teacher_comment, commentedAt: patch.commented_at }, band ? { bandScore: band } : {});
+            showToast(comment ? "Đã lưu nhận xét. Học sinh sẽ thấy ngay." : "Đã xóa nhận xét.", "success");
+            if (appState.adminTab === "submissions") renderAdminSubmissionsTab(); else renderAdminAccountsTable();
+        }
+
+        function setSubmissionsFilter(f) { appState.submissionsFilter = f; renderAdminSubmissionsTab(); }
+
+        function renderAdminSubmissionsTab() {
+            const list = document.getElementById("admin-submissions-list");
+            if (!list) return;
+            const f = appState.submissionsFilter || "pending";
+            const q = (document.getElementById("admin-submissions-search")?.value || "").trim().toLowerCase();
+            ["pending", "all"].forEach(k => {
+                const b = document.getElementById(`sub-filter-${k}`);
+                if (b) b.className = `px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${k === f ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`;
+            });
+            const all = (appState.allSubmissions || []).filter(s => s.id);
+            const pendingCount = all.filter(s => !s.teacherComment).length;
+            const navLabel = document.getElementById("admin-nav-submissions-count");
+            if (navLabel) navLabel.textContent = pendingCount ? String(pendingCount) : "";
+            const rows = all
+                .filter(s => f === "all" || !s.teacherComment)
+                .filter(s => !q || `${s.studentName} ${s.username} ${s.testTitle} ${s.classCode}`.toLowerCase().includes(q))
+                .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)) || b.id - a.id);
+            if (!appState.submissionsLoaded) { list.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">⏳ Đang tải bài nộp...</div>`; return; }
+            list.innerHTML = rows.length
+                ? rows.map(s => renderSubmissionCard(s, { editable: true, showStudent: true, open: !s.teacherComment && rows.length <= 5 })).join("")
+                : `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-xs sm:text-sm text-slate-500">${f === "pending" ? "🎉 Không còn bài nào chờ nhận xét." : "Chưa có bài nộp nào."}</div>`;
+        }
+
+        function openMySubmissionModal(id) {
+            const sub = (appState.allSubmissions || []).find(s => s.id === id);
+            if (!sub) return;
+            openModal({
+                title: `Bài làm: ${sub.testTitle}`,
+                wide: true,
+                body: `<div class="space-y-4 max-h-[70vh] overflow-y-auto ielts-scroll pr-1">
+                    <div class="text-[11px] text-slate-500">Nộp lúc: <strong>${escapeHtml(sub.submittedAt || "-")}</strong> • Kết quả: <strong>${escapeHtml(sub.scoreSummary || "-")}</strong></div>
+                    ${renderCommentReadonly(sub)}
+                    ${renderSubmissionAnswers(sub)}
+                </div>`,
+                confirmText: "Đóng",
+                confirmClass: "bg-slate-900 hover:bg-slate-800"
             });
         }
 
@@ -1948,7 +2091,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             renderAdminDashboard();
         }
 
-        /* --- Tab 5: Chuyển dữ liệu từ hệ thống cũ (file JSON trên GitHub + Google Sheets) --- */
+        /* --- Tab 5: Chuyển dữ liệu từ hệ thống cũ (file JSON trên GitHub) --- */
         function migrationLog(line) {
             const box = document.getElementById("migration-log");
             box.classList.remove("hidden");
@@ -2052,37 +2195,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
             });
         }
 
-        async function migrateLegacyScores() {
-            migrationLog("— 3. Điểm từ Google Sheets —");
-            try {
-                const res = await fetch(DEFAULT_SHEETS_WEBHOOK_URL, { cache: "no-store" });
-                const data = JSON.parse(await res.text());
-                if (!data || data.status !== "success" || !Array.isArray(data.records)) throw new Error("Apps Script không trả về dữ liệu điểm.");
-                const userIds = new Map(appState.accounts.map(a => [a.username, a.id]));
-                const testIds = new Map(appState.testsIndex.map(t => [String(t.title).trim().toLowerCase(), t.id]));
-                const rows = data.records.filter(r => r.username).map(r => {
-                    const username = String(r.username).trim().toLowerCase();
-                    const title = String(r.testTitle || "").trim();
-                    return {
-                        user_id: userIds.get(username) || null, username,
-                        student_name: String(r.studentName || ""), class_code: String(r.classCode || ""),
-                        test_id: testIds.get(title.toLowerCase()) || null, test_title: title, skill: String(r.skill || ""),
-                        deadline_status: String(r.deadlineStatus || ""), time_spent: String(r.timeSpent || ""),
-                        tab_switches: Number(r.tabSwitches) || 0, score_summary: String(r.scoreSummary ?? ""),
-                        band_score: String(r.bandScore ?? ""), weakness_summary: String(r.weaknessSummary || ""),
-                        details: String(r.details || ""), submitted_at: String(r.submittedAt || ""),
-                        legacy_key: `${username}|${r.submittedAt}|${title}`
-                    };
-                });
-                for (let i = 0; i < rows.length; i += 200) {
-                    sbData(await sb.from("submissions").upsert(rows.slice(i, i + 200), { onConflict: "legacy_key", ignoreDuplicates: true }));
-                }
-                const orphan = rows.filter(r => !r.user_id).length;
-                migrationLog(`✅ Đã chuyển ${rows.length} lượt nộp (bản đã có được bỏ qua).` + (orphan ? ` ${orphan} lượt thuộc username chưa có tài khoản — vẫn được lưu.` : ""));
-                await fetchSubmissionsFromSheets(false);
-            } catch (err) { migrationLog("❌ " + err.message); }
-        }
-
         /* =========================================================
            STUDENT PORTAL RENDERING
            ========================================================= */
@@ -2095,10 +2207,10 @@ Sử dụng chính xác cấu trúc mẫu sau:
             let hist = {};
             try { hist = JSON.parse(localStorage.getItem(`ielts_history_${appState.currentUser.username}`) || "{}"); } catch (e) {}
             // Bài đã nộp lưu trên Supabase: đúng trên mọi thiết bị
-            (appState.sheetsSubmissions || []).forEach(sub => {
-                if (!sub.testId || sub.username !== appState.currentUser.username || hist[sub.testId]) return;
+            (appState.allSubmissions || []).forEach(sub => { // xếp cũ → mới, bản mới nhất ghi đè
+                if (!sub.testId || sub.username !== appState.currentUser.username) return;
                 const band = sub.bandScore && sub.bandScore !== "-" && !/chờ/i.test(sub.bandScore) ? ` • Band ${sub.bandScore}` : "";
-                hist[sub.testId] = { badgeText: `${sub.scoreSummary}${band}`, submittedAt: sub.submittedAt };
+                hist[sub.testId] = { badgeText: `${sub.scoreSummary}${band}`, submittedAt: sub.submittedAt, subId: sub.id, commented: !!sub.teacherComment };
             });
             return hist;
         }
@@ -3025,17 +3137,17 @@ Sử dụng chính xác cấu trúc mẫu sau:
             const retryBtn = document.getElementById("btn-retry-submit");
             retryBtn.classList.add("hidden");
             statusEl.innerHTML = `<span class="text-red-700">⏳ Đang nộp bài cho giáo viên...</span>`;
-            const p = buildGoogleSheetsPayload();
+            const p = buildSubmissionPayload();
             const row = {
                 username: p.username, student_name: p.studentName || "", class_code: p.classCode || "",
                 test_id: appState.activeTest.id, test_title: p.testTitle, skill: p.skill,
                 deadline_status: p.deadlineStatus || "", time_spent: p.timeSpent || "", tab_switches: Number(p.tabSwitches) || 0,
                 score_summary: String(p.scoreSummary ?? ""), band_score: String(p.bandScore ?? ""),
-                weakness_summary: p.weaknessSummary || "", details: p.details || "", submitted_at: p.submittedAt
+                weakness_summary: p.weaknessSummary || "", details: p.details || "", submitted_at: p.submittedAt, essays: p.essays
             };
             try {
-                sbData(await sb.from("submissions").insert(row));
-                appState.sheetsSubmissions = [...(appState.sheetsSubmissions || []), submissionFromRow(row)];
+                const saved = sbData(await sb.from("submissions").insert(row).select().single());
+                appState.allSubmissions = [...(appState.allSubmissions || []), submissionFromRow(saved)];
                 statusEl.innerHTML = `<span class="text-emerald-700 font-semibold">✅ Đã nộp bài cho giáo viên</span>`;
             } catch (err) {
                 statusEl.innerHTML = `<span class="text-amber-700 font-semibold">❌ Chưa nộp được (${escapeHtml(err.message)}). Bấm "Gửi lại kết quả".</span>`;
@@ -3066,7 +3178,9 @@ Sử dụng chính xác cấu trúc mẫu sau:
         }
 
         let activeModalConfirmCallback = null;
-        function openModal({ title, body, confirmText = "Xác nhận", confirmClass = "bg-red-600 hover:bg-red-700", onConfirm }) {
+        function openModal({ title, body, confirmText = "Xác nhận", confirmClass = "bg-red-600 hover:bg-red-700", onConfirm, wide = false }) {
+            const box = document.getElementById("app-modal-box");
+            box.classList.toggle("max-w-lg", !wide); box.classList.toggle("max-w-3xl", wide);
             document.getElementById("app-modal-title").textContent = title;
             document.getElementById("app-modal-body").innerHTML = body;
             const confirmBtn = document.getElementById("app-modal-confirm");
@@ -3388,7 +3502,10 @@ Sử dụng chính xác cấu trúc mẫu sau:
                                     <span>${dl.isOverdue && !completedInfo ? "⚠️" : "📅"}</span>
                                     <span>Hạn nộp: ${escapeHtml(dl.vnDate)}${completedInfo ? "" : ` • ${escapeHtml(dl.shortText)}`}</span>
                                 </div>` : ""}
-                            ${completedInfo ? `<div class="mb-3 px-3 py-1.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-[11px] text-emerald-800 font-semibold">Lần nộp gần nhất: ${escapeHtml(completedInfo.badgeText)}</div>` : ""}
+                            ${completedInfo ? `<div class="mb-3 px-3 py-1.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-[11px] text-emerald-800 font-semibold flex flex-wrap items-center justify-between gap-2">
+                                <span>Lần nộp gần nhất: ${escapeHtml(completedInfo.badgeText)}</span>
+                                ${completedInfo.subId ? `<button onclick="openMySubmissionModal(${Number(completedInfo.subId)})" class="px-2 py-1 rounded-lg ${completedInfo.commented ? "bg-emerald-600 text-white hover:bg-emerald-700" : "bg-white text-emerald-800 border border-emerald-200 hover:bg-emerald-100"} font-bold">${completedInfo.commented ? "💬 Xem nhận xét của GV" : "Xem bài đã nộp"}</button>` : ""}
+                            </div>` : ""}
                         </div>
                         <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                             <span class="text-xs font-medium text-slate-600">⏱ ${test.durationMinutes || 60} phút</span>
@@ -3721,10 +3838,10 @@ Sử dụng chính xác cấu trúc mẫu sau:
             }
         }
 
-        function buildGoogleSheetsPayload() {
+        function buildSubmissionPayload() {
             const u = appState.currentUser || { name: "Học sinh", username: "", classCode: "" };
             const spent = appState.timerTotalSeconds - appState.timerSecondsLeft;
-            let scoreSummary = "", bandScore = "-", weaknessSummary = "", details = "";
+            let scoreSummary = "", bandScore = "-", weaknessSummary = "", details = "", essays = null;
             const isReadingLike = appState.activeTest.skill === "reading" || appState.activeTest.skill === "homework";
 
             if (isReadingLike && appState.readingResult) {
@@ -3762,6 +3879,10 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 const totalWords = appState.activeTest.tasks.reduce((s, t) => s + countWords(appState.writingEssays[t.id] || ""), 0);
                 scoreSummary = `${totalWords} từ`;
                 bandScore = "Chờ chấm tay";
+                essays = appState.activeTest.tasks.map(t => ({
+                    title: t.title || t.label || "", prompt: String(t.prompt || ""), imageUrl: String(t.imageUrl || ""),
+                    minWords: t.minWords || 150, words: countWords(appState.writingEssays[t.id] || ""), text: (appState.writingEssays[t.id] || "").trim()
+                }));
                 weaknessSummary = appState.pasteBlockedCount > 0 ? `⚠️ Chặn Paste: ${appState.pasteBlockedCount} lần` : "✅ Không phát hiện dán văn bản";
                 details = appState.activeTest.tasks.map(t => {
                     const essay = (appState.writingEssays[t.id] || "").trim() || "(Chưa viết)";
@@ -3777,7 +3898,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 deadlineStatus: evaluateDeadlineSubmissionStatus(appState.activeTest.deadline),
                 timeSpent: `${Math.floor(spent / 60)}p ${spent % 60}s`,
                 tabSwitches: appState.tabSwitchCount,
-                scoreSummary, bandScore, weaknessSummary, details
+                scoreSummary, bandScore, weaknessSummary, details, essays
             };
         }
 
@@ -3805,7 +3926,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
 
         function setAdminTab(tabName) {
             appState.adminTab = tabName;
-            ["overview", "students", "import", "writing-builder", "vocab", "handouts", "settings"].forEach(t => {
+            ["overview", "submissions", "students", "import", "writing-builder", "vocab", "handouts", "settings"].forEach(t => {
                 const sec = document.getElementById(`admin-tab-${t}`);
                 if (sec) sec.classList.toggle("hidden", t !== tabName);
                 const navBtn = document.getElementById(`admin-nav-${t}`);
@@ -3815,9 +3936,10 @@ Sử dụng chính xác cấu trúc mẫu sau:
                         : "admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white";
                 }
             });
-            if (tabName === "students" && !appState.sheetsSubmissionsLoaded) fetchSubmissionsFromSheets(false);
+            if (tabName === "students" && !appState.submissionsLoaded) refreshSubmissions(false);
             if (tabName === "vocab") loadTeacherVocabDecks().then(() => renderAdminVocabSection());
             if (tabName === "handouts") loadHandoutsFromServer().then(() => renderAdminHandoutsSection());
+            if (tabName === "submissions") { renderAdminSubmissionsTab(); if (!appState.submissionsLoaded) refreshSubmissions(false); }
             renderAdminDashboard();
         }
 
@@ -4640,8 +4762,8 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
             }
         }
 
-        const handoutFromRow = r => ({ id: r.id, title: r.title, content: r.content || "", note: r.note || "", createdAt: r.created_label || "", assignedStudents: r.assigned_students || [], classCodes: r.class_codes || [] });
-        const handoutToRow = h => ({ id: h.id, title: h.title, content: String(h.content || ""), note: String(h.note || "").trim(), created_label: String(h.createdAt || ""), class_codes: h.classCodes || [], assigned_students: h.assignedStudents || [] });
+        const handoutFromRow = r => ({ id: r.id, title: r.title, content: r.content || "", contentHtml: r.content_html || "", filePath: r.file_path || "", fileName: r.file_name || "", note: r.note || "", createdAt: r.created_label || "", assignedStudents: r.assigned_students || [], classCodes: r.class_codes || [] });
+        const handoutToRow = h => ({ id: h.id, title: h.title, content: String(h.content || ""), content_html: String(h.contentHtml || ""), file_path: String(h.filePath || ""), file_name: String(h.fileName || ""), note: String(h.note || "").trim(), created_label: String(h.createdAt || ""), class_codes: h.classCodes || [], assigned_students: h.assignedStudents || [] });
 
         async function loadHandoutsFromServer(forceReload = false) {
             if (handoutState.loaded && !forceReload) return;
@@ -4670,12 +4792,64 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
             renderStudentHandoutsWorkspace();
         }
 
-        function handleAdminAddHandout() {
+        const MAMMOTH_URL = "https://cdn.jsdelivr.net/npm/mammoth@1/mammoth.browser.min.js";
+        function loadScriptOnce(src) {
+            return new Promise((resolve, reject) => {
+                const old = document.querySelector(`script[src="${src}"]`);
+                if (old && old.dataset.loaded) return resolve();
+                const el = old || document.createElement("script");
+                el.src = src;
+                el.addEventListener("load", () => { el.dataset.loaded = "1"; resolve(); });
+                el.addEventListener("error", () => { el.remove(); reject(new Error("không tải được thư viện đọc Word, kiểm tra mạng")); });
+                if (!old) document.head.appendChild(el);
+            });
+        }
+
+        // Tên file trong Storage chỉ nên có chữ không dấu
+        const safeStorageName = name => String(name).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "") || "tai-lieu.docx";
+        const sanitizeHtml = html => window.DOMPurify ? DOMPurify.sanitize(html) : "";
+
+        function renderHandoutBody(h) {
+            return [
+                h.content ? `<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm leading-relaxed text-slate-800 whitespace-pre-wrap">${escapeHtml(h.content)}</div>` : "",
+                h.contentHtml ? `<div class="doc-content">${sanitizeHtml(h.contentHtml)}</div>` : ""
+            ].join("");
+        }
+
+        async function onHandoutFileChosen(input) {
+            const file = input.files && input.files[0];
+            const preview = document.getElementById("admin-ho-preview");
+            handoutState.pendingFile = null;
+            preview.innerHTML = ""; preview.classList.add("hidden");
+            if (!file) return;
+            if (!/\.docx$/i.test(file.name)) { input.value = ""; return showToast("Chỉ nhận file .docx (Word 2007 trở lên).", "warning"); }
+            if (file.size > 20 * 1024 * 1024) { input.value = ""; return showToast("File lớn hơn 20MB, hãy nén bớt hình trong Word.", "warning"); }
+            try {
+                await loadScriptOnce(MAMMOTH_URL);
+                const { value } = await mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+                const html = sanitizeHtml(value);
+                if (!html.trim()) throw new Error("file không có nội dung");
+                handoutState.pendingFile = { file, html };
+                const titleEl = document.getElementById("admin-ho-title");
+                if (!titleEl.value.trim()) titleEl.value = file.name.replace(/\.docx$/i, "");
+                preview.innerHTML = `<div class="text-xs font-bold text-slate-600 mb-2">Xem trước — học sinh sẽ thấy như sau:</div>
+                    <div class="doc-content p-4 sm:p-5 rounded-xl border border-slate-200 bg-white max-h-96 overflow-y-auto ielts-scroll">${html}</div>`;
+                preview.classList.remove("hidden");
+            } catch (err) {
+                input.value = "";
+                showToast("Không đọc được file Word: " + err.message, "error");
+            }
+        }
+
+        async function handleAdminAddHandout() {
             const titleEl = document.getElementById("admin-ho-title");
             const stuEl = document.getElementById("admin-ho-students");
             const clsEl = document.getElementById("admin-ho-classes");
             const noteEl = document.getElementById("admin-ho-note");
             const contentEl = document.getElementById("admin-ho-content");
+            const fileEl = document.getElementById("admin-ho-file");
+            const saveBtn = document.getElementById("admin-ho-save");
+            const pf = handoutState.pendingFile;
 
             const title = (titleEl.value || "").trim();
             const content = (contentEl.value || "").trim();
@@ -4683,15 +4857,28 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
             const classCodes = parseClassCodes(clsEl ? clsEl.value : "");
 
             if (!title) return showToast("Vui lòng nhập Tiêu đề tài liệu.", "warning");
-            if (!content) return showToast("Vui lòng dán nội dung từ file Word.", "warning");
+            if (!pf && !content) return showToast("Hãy chọn file Word hoặc viết lời nhắn cho học sinh.", "warning");
             if (assignedStudents.length === 0 && classCodes.length === 0) {
                 return showToast("Hãy nhập ít nhất 1 username học sinh hoặc mã lớp để giao tài liệu.", "warning");
             }
 
+            const id = `ho_${Date.now()}`;
+            let filePath = "";
+            if (pf) {
+                filePath = `${id}/${safeStorageName(pf.file.name)}`;
+                saveBtn.disabled = true; saveBtn.textContent = "⏳ Đang tải file lên...";
+                try {
+                    sbData(await sb.storage.from("handouts").upload(filePath, pf.file, { contentType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+                } catch (err) {
+                    return showToast("Chưa tải được file lên: " + err.message, "error");
+                } finally {
+                    saveBtn.disabled = false; saveBtn.textContent = "+ Lưu tài liệu vào danh sách";
+                }
+            }
+
             handoutState.items.unshift({
-                id: `ho_${Date.now()}`,
-                title,
-                content,
+                id, title, content,
+                contentHtml: pf ? pf.html : "", filePath, fileName: pf ? pf.file.name : "",
                 note: (noteEl ? noteEl.value : "").trim(),
                 createdAt: new Date().toLocaleDateString("vi-VN"),
                 assignedStudents,
@@ -4703,15 +4890,44 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
             if (clsEl) clsEl.value = "";
             if (noteEl) noteEl.value = "";
             contentEl.value = "";
+            if (fileEl) fileEl.value = "";
+            handoutState.pendingFile = null;
+            const preview = document.getElementById("admin-ho-preview");
+            preview.innerHTML = ""; preview.classList.add("hidden");
 
             renderAdminHandoutsSection();
             showToast(`Đã lưu tài liệu "${title}".`, "success");
         }
 
         function deleteAdminHandout(handoutId) {
-            handoutState.items = handoutState.items.filter(h => h.id !== handoutId);
-            renderAdminHandoutsSection();
-            showToast("Đã xóa tài liệu khỏi danh sách.", "info");
+            const item = handoutState.items.find(h => h.id === handoutId);
+            if (!item) return;
+            openModal({
+                title: "Xóa tài liệu?",
+                body: `<p class="text-sm text-slate-600">Xóa <strong>${escapeHtml(item.title)}</strong>${item.fileName ? " và file Word đính kèm" : ""}. Học sinh sẽ không xem được nữa. Không hoàn tác được.</p>`,
+                confirmText: "Xóa tài liệu",
+                onConfirm: async () => {
+                    handoutState.items = handoutState.items.filter(h => h.id !== handoutId);
+                    renderAdminHandoutsSection();
+                    if (item.filePath) {
+                        try { sbData(await sb.storage.from("handouts").remove([item.filePath])); }
+                        catch (err) { showToast("Đã xóa tài liệu nhưng file Word còn trong Storage: " + err.message, "warning"); return; }
+                    }
+                    showToast("Đã xóa tài liệu.", "info");
+                }
+            });
+        }
+
+        async function downloadHandout(handoutId) {
+            const item = handoutState.items.find(h => h.id === handoutId);
+            if (!item) return;
+            if (!item.filePath) return downloadHandoutAsTxt(handoutId);
+            try {
+                const { signedUrl } = sbData(await sb.storage.from("handouts").createSignedUrl(item.filePath, 120, { download: item.fileName || true }));
+                window.location.href = signedUrl;
+            } catch (err) {
+                showToast("Không tải được file: " + err.message, "error");
+            }
         }
 
         function openAssignHandoutModal(handoutId) {
@@ -4768,15 +4984,16 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
             if (!item) return;
             openModal({
                 title: item.title,
+                wide: true,
                 body: `
-                    <div class="space-y-3 text-xs sm:text-sm">
-                        ${item.note ? `<div class="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-900 font-semibold">${escapeHtml(item.note)}</div>` : ""}
-                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 whitespace-pre-wrap leading-relaxed text-slate-800 max-h-80 overflow-y-auto ielts-scroll">${escapeHtml(item.content)}</div>
+                    <div class="space-y-3 max-h-[70vh] overflow-y-auto ielts-scroll pr-1">
+                        ${item.note ? `<div class="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-900 text-xs font-semibold">${escapeHtml(item.note)}</div>` : ""}
+                        ${renderHandoutBody(item)}
                     </div>
                 `,
-                confirmText: "Copy nội dung",
-                confirmClass: "bg-red-600 hover:bg-red-700",
-                onConfirm: () => copyToClipboard(item.content, "Đã copy toàn bộ nội dung tài liệu!")
+                confirmText: item.filePath ? "⬇ Tải file Word" : "Đóng",
+                confirmClass: item.filePath ? "bg-red-600 hover:bg-red-700" : "bg-slate-900 hover:bg-slate-800",
+                onConfirm: () => { if (item.filePath) downloadHandout(item.id); }
             });
         }
 
@@ -4812,6 +5029,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                             <td class="px-5 py-3.5">
                                 <div class="font-bold text-slate-900">${escapeHtml(h.title)}</div>
                                 ${h.note ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(h.note)}</div>` : ""}
+                                ${h.fileName ? `<div class="text-[11px] text-slate-500 mt-0.5">📎 ${escapeHtml(h.fileName)}</div>` : ""}
                             </td>
                             <td class="px-5 py-3.5"><div class="flex flex-wrap gap-1">${stuBadges}${clsBadges || (!stuBadges ? `<span class="text-xs text-amber-600">Chưa giao ai</span>` : "")}</div></td>
                             <td class="px-5 py-3.5 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(h.createdAt || "-")}</td>
@@ -4874,13 +5092,16 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                                 ${h.note ? `<p class="text-xs text-slate-500 mt-0.5">${escapeHtml(h.note)}</p>` : ""}
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <button onclick="downloadHandoutAsTxt('${escapeAttr(h.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Tải về (.txt)</button>
+                                <button onclick="downloadHandout('${escapeAttr(h.id)}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">${h.filePath ? "⬇ Tải file Word" : "Tải về (.txt)"}</button>
                                 <button onclick="toggleHandoutReadStatus('${escapeAttr(h.id)}')" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${isRead ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100" : "bg-red-600 hover:bg-red-700 text-white border-red-600"}">
                                     ${isRead ? "Đánh dấu chưa đọc" : "Xác nhận đã đọc"}
                                 </button>
                             </div>
                         </div>
-                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 whitespace-pre-wrap leading-relaxed text-xs sm:text-sm text-slate-800 max-h-96 overflow-y-auto ielts-scroll">${escapeHtml(h.content)}</div>
+                        <details class="group" ${isRead ? "" : "open"}>
+                            <summary class="list-none cursor-pointer inline-flex items-center gap-1.5 text-xs font-bold text-red-700 hover:text-red-800"><span class="group-open:hidden">▸ Đọc tài liệu</span><span class="hidden group-open:inline">▾ Thu gọn</span></summary>
+                            <div class="mt-3 space-y-4">${renderHandoutBody(h)}</div>
+                        </details>
                     </div>
                 `;
             }).join("");
