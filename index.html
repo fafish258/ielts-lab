@@ -288,7 +288,7 @@
                 </button>
                 <button onclick="setAdminTab('settings')" id="admin-nav-settings"
                     class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white">
-                    <span>⚙️  &amp; Chuyển dữ liệu</span>
+                    <span>⚙️ Supabase &amp; Chuyển dữ liệu</span>
                 </button>
             </nav>
 
@@ -714,16 +714,16 @@ affordable : có giá cả phải chăng"
                         </div>
                     </div>
                 </section>
-                <!-- TAB 5:  & CHUYỂN DỮ LIỆU CŨ -->
+                <!-- TAB 5: SUPABASE & CHUYỂN DỮ LIỆU CŨ -->
                 <section id="admin-tab-settings" class="hidden space-y-6 animate-fade-in">
                     <div>
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900"> &amp; Chuyển dữ liệu cũ</h2>
-                        <p class="text-xs sm:text-sm text-slate-500">Tài khoản, kho đề, bài nộp, từ vựng và tài liệu đều lưu trên . Không cần tải file JSON lên GitHub nữa.</p>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Supabase &amp; Chuyển dữ liệu cũ</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Tài khoản, kho đề, bài nộp, từ vựng và tài liệu đều lưu trên Supabase. Không cần tải file JSON lên GitHub nữa.</p>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-2">
                         <h3 class="font-bold text-slate-900 text-base">Kết nối</h3>
-                        <div id="settings--status" class="text-xs sm:text-sm text-slate-600"></div>
+                        <div id="settings-supabase-status" class="text-xs sm:text-sm text-slate-600"></div>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
@@ -884,7 +884,7 @@ affordable : có giá cả phải chăng"
         /* =========================================================
            KẾT NỐI SUPABASE — dán 2 giá trị ở Project Settings → API (Data API / API Keys)
            ========================================================= */
-        const SUPABASE_URL = "https://yhgpzzaexebjwkuahtws.supabase.co";        // VD: https://abcdxyz.supabase.co
+        const SUPABASE_URL = " https://yhgpzzaexebjwkuahtws.supabase.co";        // VD: https://abcdxyz.supabase.co
         const SUPABASE_ANON_KEY = "sb_publishable_5-hj-JJpKIh0LddU70pkIA_C_xIkQO-";   // khóa "anon" hoặc "publishable" (công khai). KHÔNG dán service_role / secret key
         const LOGIN_EMAIL_DOMAIN = "ielts.local"; // phải khớp với supabase-setup.sql
         const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
@@ -1370,6 +1370,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
         async function loadSubmissions() {
             const rows = sbData(await sb.from("submissions").select("*").order("created_at").order("id"));
             appState.allSubmissions = rows.map(submissionFromRow);
+            if (appState.currentUser && appState.currentUser.role === "admin") await preloadSubmissionTests();
             appState.submissionsLoaded = true;
         }
 
@@ -1713,7 +1714,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
         /* ---------- Bài làm + nhận xét của giáo viên (dùng chung cho GV và HS) ---------- */
         const isWritingSubmission = sub => String(sub.skill || "").toUpperCase() === "WRITING";
 
-        function renderSubmissionAnswers(sub) {
+        function renderSubmissionAnswers(sub, { teacher = false } = {}) {
             const weakness = sub.weaknessSummary ? `<div class="text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 whitespace-pre-wrap">${escapeHtml(sub.weaknessSummary)}</div>` : "";
             if (Array.isArray(sub.essays) && sub.essays.length) {
                 return weakness + sub.essays.map(e => {
@@ -1733,7 +1734,90 @@ Sử dụng chính xác cấu trúc mẫu sau:
             if (isWritingSubmission(sub)) {
                 return weakness + `<div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200 text-[15px] leading-7 text-slate-900 whitespace-pre-wrap">${escapeHtml(sub.details || "(Không có nội dung bài viết)")}</div>`;
             }
-            return weakness + (sub.details ? `<details class="text-xs"><summary class="list-none cursor-pointer font-semibold text-slate-600 hover:text-slate-900">▸ Xem đáp án từng câu</summary><pre class="mt-2 bg-slate-900 text-slate-100 p-4 rounded-xl font-mono whitespace-pre-wrap max-h-96 overflow-y-auto ielts-scroll">${escapeHtml(sub.details)}</pre></details>` : "");
+            const openBtn = teacher && sub.testId && appState.testsIndex.some(t => t.id === sub.testId)
+                ? `<button onclick="openSubmissionInTest(${Number(sub.id)})" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">📖 Mở đề kèm bài làm của học sinh</button>`
+                : "";
+            return weakness + renderObjectiveAnswersInline(sub) + openBtn;
+        }
+
+        // Đọc lại đáp án từ phần chi tiết bài nộp: "✅ Q01: x   |   ❌ Q02: y (ĐA: z)" và "📝 Q03: bài tự luận"
+        function parseSubmissionAnswers(details) {
+            const text = String(details || "");
+            const marks = [...text.matchAll(/(✅|❌|📝) Q(\d+): /g)];
+            const out = {};
+            marks.forEach((m, i) => {
+                let ans = text.slice(m.index + m[0].length, i + 1 < marks.length ? marks[i + 1].index : text.length);
+                ans = ans.replace(/\n*─{4,}[\s\S]*$/, "").replace(/\s+\|\s*$/, "").trim();
+                if (m[1] === "❌") ans = ans.replace(/\s*\(ĐA: [\s\S]*\)$/, "");
+                if (/^\(?Bỏ trống\)?$/.test(ans)) ans = "";
+                out[Number(m[2])] = { answer: ans, mark: m[1] };
+            });
+            return out;
+        }
+
+        function getQuestionPrompts(testId) {
+            const t = appState.loadedTestsMap[testId];
+            const map = {};
+            (t && t.passages || []).forEach(p => (p.questionGroups || []).forEach(g => (g.questions || []).forEach(q => { map[q.number] = q.prompt || ""; })));
+            return map;
+        }
+
+        function renderObjectiveAnswersInline(sub) {
+            const ans = parseSubmissionAnswers(sub.details);
+            const nums = Object.keys(ans).map(Number).sort((a, b) => a - b);
+            if (!nums.length) return sub.details ? `<div class="p-4 rounded-xl bg-white border border-slate-200 text-sm whitespace-pre-wrap">${escapeHtml(sub.details)}</div>` : "";
+            const prompts = getQuestionPrompts(sub.testId);
+            const auto = nums.filter(n => ans[n].mark !== "📝");
+            const manual = nums.filter(n => ans[n].mark === "📝");
+            const autoHtml = auto.length ? `
+                <div>
+                    <div class="text-xs font-bold text-slate-700 mb-1.5">Phần tự chấm (${auto.filter(n => ans[n].mark === "✅").length}/${auto.length} đúng)</div>
+                    <div class="flex flex-wrap gap-1.5">${auto.map(n => {
+                        const ok = ans[n].mark === "✅";
+                        return `<span class="px-2 py-1 rounded-lg border text-xs ${ok ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-red-50 border-red-200 text-red-800"}"><strong>${n}.</strong> ${ans[n].answer ? escapeHtml(ans[n].answer) : `<em class="text-slate-400">bỏ trống</em>`} ${ok ? "✓" : "✗"}</span>`;
+                    }).join("")}</div>
+                </div>` : "";
+            const manualHtml = manual.length ? `
+                <div class="space-y-2">
+                    <div class="text-xs font-bold text-slate-700">Phần tự luận (${manual.length} câu, giáo viên chấm)</div>
+                    ${manual.map(n => `
+                        <div class="p-3 rounded-xl bg-white border border-slate-200">
+                            <div class="text-xs text-slate-500 mb-1"><strong class="text-slate-800">Câu ${n}.</strong> ${escapeHtml(prompts[n] || "")}</div>
+                            <div class="text-[15px] leading-7 text-slate-900 whitespace-pre-wrap">${ans[n].answer ? escapeHtml(ans[n].answer) : `<em class="text-slate-400">(bỏ trống)</em>`}</div>
+                        </div>`).join("")}
+                </div>` : "";
+            return autoHtml + manualHtml;
+        }
+
+        // Mở đúng đề trong phòng thi ở chế độ xem lại, điền sẵn đáp án của học sinh
+        async function openSubmissionInTest(id) {
+            const sub = (appState.allSubmissions || []).find(s => s.id === id);
+            if (!sub || !sub.testId) return;
+            const test = await resolveTestObject(sub.testId);
+            if (!test) return;
+            const ans = parseSubmissionAnswers(sub.details);
+            launchExamWithObject(test, true);
+            stopExamTimer();
+            appState.readingAnswers = Object.fromEntries(Object.entries(ans).map(([n, a]) => [n, a.answer]));
+            appState.readingMultiGroups = {};
+            (test.passages || []).forEach(p => (p.questionGroups || []).forEach((g, gIdx) => {
+                if (g.type === "mcq_multi") appState.readingMultiGroups[`${p.id}_g${gIdx}`] = getMultiQuestionNumbers(g).map(n => (ans[n] || {}).answer).filter(Boolean);
+            }));
+            appState.examSubmitted = true;
+            appState.readingResult = gradeReadingTest(test);
+            document.getElementById("exam-header-student").textContent = `Bài làm của ${sub.studentName || sub.username} (@${sub.username}) • Nộp lúc ${sub.submittedAt || "-"}`;
+            document.getElementById("btn-submit-exam").classList.add("hidden");
+            renderReadingExam();
+        }
+
+        // Tải sẵn nội dung các đề có bài nộp để hiện câu hỏi bên cạnh câu trả lời
+        async function preloadSubmissionTests() {
+            const ids = [...new Set((appState.allSubmissions || []).map(s => s.testId).filter(id => id && !appState.loadedTestsMap[id] && appState.testsIndex.some(t => t.id === id)))];
+            if (!ids.length) return;
+            try {
+                const rows = sbData(await sb.from("tests").select("id, content").in("id", ids));
+                rows.forEach(r => { appState.loadedTestsMap[r.id] = { ...r.content, id: r.id }; });
+            } catch (e) { /* thiếu câu hỏi thì vẫn hiện câu trả lời */ }
         }
 
         function renderCommentReadonly(sub) {
@@ -1787,13 +1871,13 @@ Sử dụng chính xác cấu trúc mẫu sau:
                             ${commented ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">💬 Đã nhận xét</span>` : (editable ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Chưa nhận xét</span>` : "")}
                             <div class="text-right">
                                 <div class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">${escapeHtml(sub.scoreSummary || "-")}</div>
-                                ${sub.bandScore && sub.bandScore !== "-" ? `<div class="text-[11px] font-bold text-emerald-700 mt-0.5">Band: ${escapeHtml(sub.bandScore)}</div>` : ""}
+                                ${sub.bandScore && sub.bandScore !== "-" && sub.bandScore.length <= 14 ? `<div class="text-[11px] font-bold text-emerald-700 mt-0.5">Band: ${escapeHtml(sub.bandScore)}</div>` : ""}
                             </div>
                             <span class="text-xs font-bold text-slate-500">▾</span>
                         </div>
                     </summary>
                     <div class="px-4 pb-4 pt-3 border-t border-slate-200 space-y-4">
-                        ${renderSubmissionAnswers(sub)}
+                        ${renderSubmissionAnswers(sub, { teacher: editable })}
                         ${editable ? renderCommentEditor(sub) : renderCommentReadonly(sub)}
                     </div>
                 </details>`;
