@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IELTS Practice - Cổng Học sinh &amp; Giáo viên</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -68,6 +69,9 @@
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-fade-in { animation: fadeIn 0.2s ease-out; }
+        .filter-bar { scrollbar-width: none; }
+        .filter-bar::-webkit-scrollbar { display: none; }
+        .filter-bar > button { white-space: nowrap; flex-shrink: 0; }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
@@ -94,7 +98,7 @@
                 <p class="text-xs sm:text-sm text-slate-500 text-center mt-1">Nhập tên đăng nhập và mật khẩu của bạn để bắt đầu.</p>
             </div>
 
-            <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+            <form onsubmit="handleLoginSubmit(event)" oninput="document.getElementById('login-error-box').classList.add('hidden')" class="space-y-4">
                 <div>
                     <label for="login-username" class="block text-xs font-bold text-slate-700 mb-1.5">Tên đăng nhập</label>
                     <input id="login-username" type="text" required autocomplete="username" placeholder="Nhập tên đăng nhập..."
@@ -197,7 +201,7 @@
                     <p id="data-source-status" class="text-xs text-slate-500 mt-0.5">Đang tải danh sách bài tập...</p>
                 </div>
 
-                <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
+                <div class="filter-bar inline-flex max-w-full overflow-x-auto bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
                     <button id="filter-btn-all" onclick="setHomeFilter('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white">Tất cả</button>
                     <button id="filter-btn-reading" onclick="setHomeFilter('reading')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-slate-100">Reading</button>
                     <button id="filter-btn-writing" onclick="setHomeFilter('writing')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-slate-100">Writing</button>
@@ -223,7 +227,7 @@
          ========================================================= -->
     <div id="view-admin" class="hidden flex-1 flex flex-col lg:flex-row bg-slate-100">
         <!-- Admin Sidebar -->
-        <aside class="lg:w-64 bg-slate-900 text-slate-200 shrink-0 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800">
+        <aside class="lg:w-64 lg:sticky lg:top-0 lg:h-screen bg-slate-900 text-slate-200 shrink-0 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800">
             <div class="p-5 border-b border-slate-800 flex items-center gap-3">
                 <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0">AD</div>
                 <div class="min-w-0">
@@ -259,7 +263,7 @@
                 </button>
                 <button onclick="setAdminTab('settings')" id="admin-nav-settings"
                     class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white">
-                    <span>⚙️ Google Sheets &amp; Cài đặt</span>
+                    <span>⚙️ Supabase &amp; Chuyển dữ liệu</span>
                 </button>
             </nav>
 
@@ -280,7 +284,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Kho đề thi &amp; Giao bài theo Học sinh</h2>
-                            <p class="text-xs sm:text-sm text-slate-500">Giao bài tập riêng, đặt hạn nộp và tự sinh file <code class="font-mono text-rose-700">tests/danh-sach-de.json</code>.</p>
+                            <p class="text-xs sm:text-sm text-slate-500">Giao bài tập riêng, đặt hạn nộp. Mọi thay đổi được lưu ngay, học sinh thấy liền.</p>
                         </div>
                         <div class="flex gap-2">
                             <button onclick="setAdminTab('students')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-bold transition">
@@ -306,7 +310,7 @@
                             <div id="stat-writing-tests" class="text-2xl font-extrabold text-purple-600 mt-1">0</div>
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-                            <div class="text-xs font-semibold text-slate-500">Google Sheets thu bài</div>
+                            <div class="text-xs font-semibold text-slate-500">Lưu trữ dữ liệu</div>
                             <div id="stat-sheets-status" class="text-sm font-extrabold mt-2">Chưa cài đặt</div>
                         </div>
                     </div>
@@ -331,20 +335,6 @@
                             </table>
                         </div>
                     </div>
-
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h3 class="font-bold text-slate-900 text-sm">File Mục lục tự sinh: <code class="font-mono text-rose-700">tests/danh-sach-de.json</code></h3>
-                                <p class="text-xs text-slate-500">Sau khi thêm đề hoặc đổi người được giao/hạn nộp, copy hoặc tải file này lên thư mục <code class="font-mono">tests/</code> trên GitHub.</p>
-                            </div>
-                            <div class="flex gap-2">
-                                <button onclick="copyCatalogJson()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition">Copy JSON</button>
-                                <button onclick="downloadCatalogJson()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Tải danh-sach-de.json</button>
-                            </div>
-                        </div>
-                        <pre id="admin-catalog-json-preview" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono overflow-x-auto max-h-64 ielts-scroll"></pre>
-                    </div>
                 </section>
 
                 <!-- TAB 2: STUDENT ACCOUNTS & PROGRESS TRACKING -->
@@ -356,22 +346,30 @@
                         </div>
                         <button onclick="fetchSubmissionsFromSheets(true)"
                             class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
-                            🔄 Đồng bộ điểm từ Google Sheets
+                            🔄 Tải lại điểm
                         </button>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
                         <h3 class="font-bold text-slate-900 text-sm">+ Tạo tài khoản Học sinh mới</h3>
-                        <form onsubmit="handleAddStudentAccount(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                            <input id="new-stu-name" type="text" required placeholder="Họ và tên (VD: Nguyễn Văn A)"
-                                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-rose-500 outline-none">
-                            <input id="new-stu-username" type="text" required placeholder="Tên đăng nhập (VD: hocsinh01)"
-                                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono lowercase focus:ring-2 focus:ring-rose-500 outline-none">
-                            <input id="new-stu-password" type="text" required placeholder="Mật khẩu (VD: 123456)"
-                                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono focus:ring-2 focus:ring-rose-500 outline-none">
-                            <input id="new-stu-class" type="text" required placeholder="Mã lớp (VD: K1-PRE)"
-                                class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold uppercase focus:ring-2 focus:ring-rose-500 outline-none">
-                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                        <form onsubmit="handleAddStudentAccount(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] items-end gap-3">
+                            <label class="block text-xs font-bold text-slate-700">Họ và tên
+                                <input id="new-stu-name" type="text" required placeholder="Nguyễn Văn A"
+                                    class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-normal focus:ring-2 focus:ring-rose-500 outline-none">
+                            </label>
+                            <label class="block text-xs font-bold text-slate-700">Tên đăng nhập
+                                <input id="new-stu-username" type="text" required placeholder="hocsinh01"
+                                    class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono font-normal lowercase focus:ring-2 focus:ring-rose-500 outline-none">
+                            </label>
+                            <label class="block text-xs font-bold text-slate-700">Mật khẩu
+                                <input id="new-stu-password" type="text" minlength="6" autocomplete="new-password" placeholder="Để trống = tự tạo"
+                                    class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono font-normal focus:ring-2 focus:ring-rose-500 outline-none">
+                            </label>
+                            <label class="block text-xs font-bold text-slate-700">Mã lớp
+                                <input id="new-stu-class" type="text" required placeholder="K1-PRE"
+                                    class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold uppercase focus:ring-2 focus:ring-rose-500 outline-none">
+                            </label>
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition whitespace-nowrap">
                                 + Thêm học sinh
                             </button>
                         </form>
@@ -380,7 +378,7 @@
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                         <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                             <h3 class="font-bold text-slate-800 text-sm">Danh sách tài khoản (Bấm vào học sinh để xem bài làm &amp; điểm)</h3>
-                            <span id="sheets-sync-status-badge" class="text-xs font-semibold text-slate-500">Chưa đồng bộ Google Sheets</span>
+                            <span id="sheets-sync-status-badge" class="text-xs font-semibold text-slate-500">Đang tải điểm...</span>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse text-sm">
@@ -400,27 +398,13 @@
 
                     <!-- STUDENT DETAIL PROGRESS & SCORES PANEL -->
                     <div id="admin-student-detail-panel"></div>
-
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h3 class="font-bold text-slate-900 text-sm">File Tài khoản tự sinh: <code class="font-mono text-rose-700">tests/tai-khoan.json</code></h3>
-                                <p class="text-xs text-slate-500">Copy hoặc tải file này đẩy vào thư mục <code class="font-mono">tests/</code> trên GitHub để áp dụng cho toàn bộ lớp.</p>
-                            </div>
-                            <div class="flex gap-2">
-                                <button onclick="copyAccountsJson()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition">Copy JSON</button>
-                                <button onclick="downloadAccountsJson()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Tải tai-khoan.json</button>
-                            </div>
-                        </div>
-                        <pre id="admin-accounts-json-preview" class="bg-slate-900 text-sky-300 p-4 rounded-xl text-xs font-mono overflow-x-auto max-h-64 ielts-scroll"></pre>
-                    </div>
                 </section>
 
                 <!-- TAB 3: IMPORT JSON FROM AI -->
                 <section id="admin-tab-import" class="hidden space-y-6 animate-fade-in">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Nạp đề thi từ Word/PDF qua Gemini (JSON)</h2>
-                        <p class="text-xs sm:text-sm text-slate-500">Bước 1: Copy Prompt mẫu gửi kèm đề Word/PDF cho Gemini &rarr; Bước 2: Dán JSON vào bên dưới để kiểm tra &amp; xuất file.</p>
+                        <p class="text-xs sm:text-sm text-slate-500">Bước 1: Copy Prompt mẫu gửi kèm đề Word/PDF cho Gemini &rarr; Bước 2: Dán JSON vào bên dưới để kiểm tra &amp; lưu vào kho đề.</p>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
@@ -441,12 +425,12 @@
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
-                        <h3 class="font-bold text-slate-900 text-sm">2. Dán mã JSON để kiểm tra, đặt hạn nộp &amp; tải file</h3>
+                        <h3 class="font-bold text-slate-900 text-sm">2. Dán mã JSON để kiểm tra, đặt hạn nộp &amp; lưu</h3>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Tên file khi tải về:</label>
-                                <input id="admin-json-filename" type="text" value="reading-01.json" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none focus:ring-2 focus:ring-rose-500">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Mã đề (không dấu, không trùng):</label>
+                                <input id="admin-json-filename" type="text" value="" placeholder="VD: reading-01 (trống = lấy id trong JSON)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Giao cho Lớp (ALL / K1-PRE):</label>
@@ -471,7 +455,7 @@
                             <button onclick="validateAdminJson()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition">Kiểm tra JSON</button>
                             <div class="flex flex-wrap gap-2">
                                 <button onclick="previewAdminJsonDirectly()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">Xem thử giao diện thi</button>
-                                <button onclick="saveAndDownloadAdminJson()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Thêm vào kho &amp; Tải .json</button>
+                                <button onclick="saveAndDownloadAdminJson()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Lưu vào kho đề</button>
                             </div>
                         </div>
                     </div>
@@ -481,7 +465,7 @@
                 <section id="admin-tab-writing-builder" class="hidden space-y-6 animate-fade-in">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Tạo đề Writing nhanh (Không cần đụng JSON)</h2>
-                        <p class="text-xs sm:text-sm text-slate-500">Nhập trực tiếp đề Task 1 &amp; Task 2, web tự xuất file <code class="font-mono">.json</code> để tải lên GitHub.</p>
+                        <p class="text-xs sm:text-sm text-slate-500">Nhập trực tiếp đề Task 1 &amp; Task 2 rồi lưu thẳng vào kho đề.</p>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
@@ -491,8 +475,8 @@
                                 <input id="wb-title" type="text" placeholder="VD: Writing Test 01" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-purple-500">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Tên file GitHub:</label>
-                                <input id="wb-filename" type="text" value="writing-01.json" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono outline-none focus:ring-2 focus:ring-purple-500">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Mã đề (không dấu):</label>
+                                <input id="wb-filename" type="text" value="" placeholder="VD: writing-01 (trống = tự đặt)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono outline-none focus:ring-2 focus:ring-purple-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Giao theo Lớp:</label>
@@ -513,11 +497,11 @@
                             <textarea id="wb-t1-prompt" rows="3" placeholder="The chart below shows..." class="w-full p-3 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-purple-500"></textarea>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Đường dẫn ảnh biểu đồ trên GitHub:</label>
-                                    <input id="wb-t1-imgpath" type="text" placeholder="images/chart-01.png" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono outline-none focus:ring-2 focus:ring-purple-500">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Link ảnh biểu đồ (nếu ảnh đã có trên mạng):</label>
+                                    <input id="wb-t1-imgpath" type="text" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono outline-none focus:ring-2 focus:ring-purple-500">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Chọn ảnh từ máy để xem thử ngay:</label>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Hoặc chọn ảnh từ máy (tự tải lên khi lưu):</label>
                                     <input id="wb-t1-imgfile" type="file" accept="image/*" onchange="handleWritingBuilderImagePreview(event)"
                                         class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-purple-600 file:text-white file:font-semibold">
                                 </div>
@@ -532,7 +516,7 @@
 
                         <div class="flex flex-wrap justify-end gap-2.5">
                             <button onclick="previewWritingBuilder()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold border border-slate-300 transition">Xem thử đề Writing</button>
-                            <button onclick="exportWritingBuilder()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">Lưu vào kho &amp; Tải .json</button>
+                            <button onclick="exportWritingBuilder()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">Lưu vào kho đề</button>
                         </div>
                     </div>
                 </section>
@@ -541,7 +525,7 @@
                 <section id="admin-tab-vocab" class="hidden space-y-6 animate-fade-in">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Quản lý Kho Từ vựng Giáo viên</h2>
-                        <p class="text-xs sm:text-sm text-slate-500">Tạo bộ từ theo mẫu <code>tiếng anh : định nghĩa</code> (hoặc thêm <code>: ví dụ</code>), xuất file <code class="font-mono text-rose-700">tests/tu-vung-mau.json</code> đẩy lên GitHub để học sinh học trực tiếp.</p>
+                        <p class="text-xs sm:text-sm text-slate-500">Tạo bộ từ theo mẫu <code>tiếng anh : định nghĩa</code> (hoặc thêm <code>: ví dụ</code>), lưu lại là học sinh học được ngay.</p>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
@@ -612,26 +596,12 @@ affordable : có giá cả phải chăng"
                             </table>
                         </div>
                     </div>
-
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h3 class="font-bold text-slate-900 text-sm">File Từ vựng tự sinh: <code class="font-mono text-rose-700">tests/tu-vung-mau.json</code></h3>
-                                <p class="text-xs text-slate-500">Copy hoặc tải file này đẩy vào thư mục <code class="font-mono">tests/</code> trên GitHub để tất cả học sinh thấy ngay trong mục Từ vựng.</p>
-                            </div>
-                            <div class="flex gap-2">
-                                <button onclick="copyTeacherVocabJson()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition">Copy JSON</button>
-                                <button onclick="downloadTeacherVocabJson()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Tải tu-vung-mau.json</button>
-                            </div>
-                        </div>
-                        <pre id="admin-vocab-json-preview" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono overflow-x-auto max-h-64 ielts-scroll"></pre>
-                    </div>
                 </section>
                 <!-- TAB 4.8: ADMIN STUDENT HANDOUTS / WORD NOTES -->
                 <section id="admin-tab-handouts" class="hidden space-y-6 animate-fade-in">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Tài liệu sau buổi học cho riêng từng Học sinh</h2>
-                        <p class="text-xs sm:text-sm text-slate-500">Dán nội dung từ file Word sau buổi học, chọn đúng học sinh nhận tài liệu và xuất file <code class="font-mono text-red-700">tests/tai-lieu-rieng.json</code> đẩy lên GitHub.</p>
+                        <p class="text-xs sm:text-sm text-slate-500">Dán nội dung từ file Word sau buổi học, chọn đúng học sinh nhận tài liệu rồi lưu.</p>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
@@ -690,67 +660,31 @@ affordable : có giá cả phải chăng"
                             </table>
                         </div>
                     </div>
-
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h3 class="font-bold text-slate-900 text-sm">File dữ liệu tự sinh: <code class="font-mono text-red-700">tests/tai-lieu-rieng.json</code></h3>
-                                <p class="text-xs text-slate-500">Copy hoặc tải file này đẩy vào thư mục <code class="font-mono">tests/</code> trên GitHub để học sinh nhận tài liệu.</p>
-                            </div>
-                            <div class="flex gap-2">
-                                <button onclick="copyHandoutsJson()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition">Copy JSON</button>
-                                <button onclick="downloadHandoutsJson()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">Tải tai-lieu-rieng.json</button>
-                            </div>
-                        </div>
-                        <pre id="admin-handouts-json-preview" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono overflow-x-auto max-h-64 ielts-scroll"></pre>
-                    </div>
                 </section>
                 <!-- TAB 5: GOOGLE SHEETS & PUBLISHING SETTINGS -->
                 <section id="admin-tab-settings" class="hidden space-y-6 animate-fade-in">
                     <div>
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Google Sheets thu bài &amp; Cài đặt GitHub Pages</h2>
-                        <p class="text-xs sm:text-sm text-slate-500">Kết nối Google Sheets (có <code>doPost</code> + <code>doGet</code>) để thu bài tập trung và đồng bộ điểm về trang Quản lý Học sinh.</p>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Supabase &amp; Chuyển dữ liệu cũ</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Tài khoản, kho đề, bài nộp, từ vựng và tài liệu đều lưu trên Supabase. Không cần tải file JSON lên GitHub hay dùng Google Sheets nữa.</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-2">
+                        <h3 class="font-bold text-slate-900 text-base">Kết nối</h3>
+                        <div id="settings-supabase-status" class="text-xs sm:text-sm text-slate-600"></div>
                     </div>
 
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="font-bold text-slate-900 text-base">1. Kết nối Google Sheets (Miễn phí, không giới hạn)</h3>
-                            <span id="settings-sheets-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Chưa gắn Link</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">Chuyển dữ liệu từ hệ thống cũ (làm 1 lần)</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Mở trang này từ đúng địa chỉ GitHub Pages cũ (nơi vẫn còn thư mục <code>tests/</code>), rồi bấm <strong>lần lượt 1 → 2 → 3</strong>. Bấm lại không tạo bản trùng.</p>
                         </div>
-
-                        <div class="flex flex-col sm:flex-row gap-2.5">
-                            <input id="admin-sheets-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-                                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono outline-none focus:ring-2 focus:ring-emerald-500">
-                            <button onclick="saveAdminSheetsUrl()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition shrink-0">Lưu Link Sheets</button>
-                            <button onclick="sendTestRowToSheets()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition shrink-0">Gửi dòng test thử</button>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button onclick="migrateLegacyContent()" class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">1. Kho đề, từ vựng, tài liệu</button>
+                            <button onclick="migrateLegacyAccounts()" class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">2. Tài khoản học sinh</button>
+                            <button onclick="migrateLegacyScores()" class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">3. Điểm từ Google Sheets</button>
                         </div>
-
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
-                                <div class="font-bold text-slate-800 text-xs sm:text-sm">Mã Google Apps Script (13 cột + LockService + doGet đọc điểm):</div>
-                                <button onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Copy mã Apps Script</button>
-                            </div>
-                            <pre id="apps-script-code-box" class="bg-slate-900 text-sky-300 p-3.5 rounded-xl text-[11px] font-mono overflow-x-auto max-h-52 ielts-scroll"></pre>
-                        </div>
-                    </div>
-
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-3">
-                        <h3 class="font-bold text-slate-900 text-base">2. Gắn cố định Link Google Sheets trên GitHub Pages</h3>
-                        <p class="text-xs sm:text-sm text-slate-600">Link Google Apps Script của bạn đã được gắn sẵn trực tiếp vào dòng <code>DEFAULT_SHEETS_WEBHOOK_URL</code> trong mã nguồn <code>index.html</code>.</p>
-                        <pre class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono overflow-x-auto">const DEFAULT_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzTsV_CIA58le5YG-Wp3MQ90exxRs_o5RTDpHmzQzKyjNRZorPUfVKyJsEtWLfz6glr/exec";</pre>
-                    </div>
-
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">3. Bản sao Email qua Web3Forms (Tùy chọn)</h3>
-                            <span id="settings-key-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Không bắt buộc</span>
-                        </div>
-                        <div class="flex flex-col sm:flex-row gap-2.5">
-                            <input id="admin-web3forms-input" type="text" placeholder="Web3Forms Access Key (tùy chọn)..."
-                                class="flex-1 px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono outline-none focus:ring-2 focus:ring-rose-500">
-                            <button onclick="saveAdminWeb3FormsKey()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shrink-0">Lưu Key Mail</button>
-                            <button onclick="sendTestEmailFromAdmin()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 transition shrink-0">Test Mail</button>
-                        </div>
+                        <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Bước 2 tạo <strong>mật khẩu mới</strong> cho từng học sinh (mật khẩu cũ đã bị lộ công khai). Danh sách mật khẩu mới hiện ra một lần để bạn tải về và gửi học sinh.</p>
+                        <div id="migration-log" class="hidden bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono whitespace-pre-wrap max-h-64 overflow-y-auto ielts-scroll"></div>
                     </div>
                 </section>
             </div>
@@ -895,87 +829,19 @@ affordable : có giá cả phải chăng"
         /* =========================================================
            CÀI ĐẶT KẾT NỐI KHI ĐƯA LÊN GITHUB PAGES
            ========================================================= */
+        /* =========================================================
+           KẾT NỐI SUPABASE — dán 2 giá trị ở Project Settings → API (Data API / API Keys)
+           ========================================================= */
+        const SUPABASE_URL = "";        // VD: https://abcdxyz.supabase.co
+        const SUPABASE_ANON_KEY = "";   // khóa "anon" hoặc "publishable" (công khai). KHÔNG dán service_role / secret key
+        const LOGIN_EMAIL_DOMAIN = "ielts.local"; // phải khớp với supabase-setup.sql
+        const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+        const usernameToEmail = u => `${String(u).trim().toLowerCase()}@${LOGIN_EMAIL_DOMAIN}`;
+        function sbData({ data, error }) { if (error) throw new Error(error.message); return data; }
+
+        // Hệ thống cũ — chỉ còn dùng để chuyển điểm sang Supabase (Cài đặt → bước 3)
         const DEFAULT_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzTsV_CIA58le5YG-Wp3MQ90exxRs_o5RTDpHmzQzKyjNRZorPUfVKyJsEtWLfz6glr/exec";
-        const DEFAULT_WEB3FORMS_KEY = "";      // Tùy chọn: Key Web3Forms nếu muốn nhận thêm bản sao mail
 
-        /* =========================================================
-           TÀI KHOẢN ADMIN KHỞI TẠO BAN ĐẦU
-           ========================================================= */
-        const DEFAULT_ADMIN_ACCOUNTS = [
-            { username: "admin", password: "1234", role: "admin", name: "Giáo viên IELTS", classCode: "ADMIN" }
-        ];
-
-        /* =========================================================
-           MÃ GOOGLE APPS SCRIPT (LOCKSERVICE + 13 CỘT + doGet)
-           ========================================================= */
-        const GOOGLE_APPS_SCRIPT_CODE = [
-            "function doPost(e) {",
-            "  var lock = LockService.getScriptLock();",
-            "  try {",
-            "    lock.waitLock(15000);",
-            "    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();",
-            "    var data = JSON.parse(e.postData.contents);",
-            "",
-            "    if (sheet.getLastRow() === 0) {",
-            "      sheet.appendRow([",
-            '        "Thời gian nộp", "Tài khoản", "Mã lớp", "Họ và tên",',
-            '        "Kỹ năng", "Tên đề thi", "Trạng thái hạn nộp", "Thời gian làm",',
-            '        "Số lần chuyển tab", "Điểm / Số từ", "Band ước tính",',
-            '        "Phân tích dạng bài", "Chi tiết bài làm"',
-            "      ]);",
-            '      sheet.getRange(1, 1, 1, 13).setFontWeight("bold").setBackground("#e2e8f0");',
-            "    }",
-            "",
-            "    sheet.appendRow([",
-            '      data.submittedAt || new Date().toLocaleString("vi-VN"),',
-            '      data.username || "", data.classCode || "", data.studentName || "",',
-            '      data.skill || "", data.testTitle || "", data.deadlineStatus || "Không giới hạn",',
-            '      data.timeSpent || "", data.tabSwitches !== undefined ? data.tabSwitches : 0,',
-            '      data.scoreSummary || "", data.bandScore || "",',
-            '      data.weaknessSummary || "", data.details || ""',
-            "    ]);",
-            "",
-            '    return ContentService.createTextOutput(JSON.stringify({ status: "success" })).setMimeType(ContentService.MimeType.JSON);',
-            "  } catch (err) {",
-            '    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);',
-            "  } finally {",
-            "    lock.releaseLock();",
-            "  }",
-            "}",
-            "",
-            "function doGet(e) {",
-            "  try {",
-            "    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();",
-            "    var lastRow = sheet.getLastRow();",
-            "    if (lastRow <= 1) {",
-            '      return ContentService.createTextOutput(JSON.stringify({ status: "success", records: [] })).setMimeType(ContentService.MimeType.JSON);',
-            "    }",
-            "    var values = sheet.getRange(2, 1, lastRow - 1, 13).getValues();",
-            "    var tz = Session.getScriptTimeZone();",
-            "    var records = values.map(function(r) {",
-            '      var submittedAt = (r[0] instanceof Date) ? Utilities.formatDate(r[0], tz, "dd/MM/yyyy HH:mm:ss") : String(r[0] || "");',
-            "      return {",
-            "        submittedAt: submittedAt,",
-            '        username: r[1] ? String(r[1]).trim().toLowerCase() : "",',
-            '        classCode: r[2] ? String(r[2]).trim() : "",',
-            '        studentName: r[3] ? String(r[3]).trim() : "",',
-            '        skill: r[4] ? String(r[4]).trim() : "",',
-            '        testTitle: r[5] ? String(r[5]).trim() : "",',
-            '        deadlineStatus: r[6] ? String(r[6]).trim() : "",',
-            '        timeSpent: r[7] ? String(r[7]).trim() : "",',
-            '        tabSwitches: r[8] !== "" ? Number(r[8]) : 0,',
-            '        scoreSummary: r[9] ? String(r[9]).trim() : "",',
-            '        bandScore: r[10] ? String(r[10]).trim() : "",',
-            '        weaknessSummary: r[11] ? String(r[11]).trim() : "",',
-            '        details: r[12] ? String(r[12]) : ""',
-            "      };",
-            "    });",
-            '    return ContentService.createTextOutput(JSON.stringify({ status: "success", records: records })).setMimeType(ContentService.MimeType.JSON);',
-            "  } catch (err) {",
-            '    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);',
-            "  }",
-            "}"
-        ].join("\n");
 
         /* =========================================================
            NHÃN DẠNG BÀI READING
@@ -1177,8 +1043,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
             testsIndex: [],
             loadedTestsMap: {},
             homeFilter: "all",
-            sheetsWebhookUrl: DEFAULT_SHEETS_WEBHOOK_URL,
-            web3formsKey: DEFAULT_WEB3FORMS_KEY,
             wbPreviewImageUrl: "",
             activePromptSkill: "reading",
 
@@ -1218,30 +1082,25 @@ Sử dụng chính xác cấu trúc mẫu sau:
            INITIALIZATION
            ========================================================= */
         window.addEventListener("DOMContentLoaded", async () => {
-            const savedSheetsUrl = localStorage.getItem("ielts_sheets_webhook_url");
-            if (savedSheetsUrl) appState.sheetsWebhookUrl = savedSheetsUrl;
-
-            const savedKey = localStorage.getItem("ielts_web3forms_key");
-            if (savedKey) appState.web3formsKey = savedKey;
-
-            document.getElementById("admin-sheets-url-input").value = appState.sheetsWebhookUrl;
-            document.getElementById("admin-web3forms-input").value = appState.web3formsKey;
-            document.getElementById("apps-script-code-box").textContent = GOOGLE_APPS_SCRIPT_CODE;
             switchPromptTemplate("reading");
 
             initSplitResizer();
             initHighlightListeners();
             initFocusMonitorListeners();
 
-            await Promise.all([loadAccounts(), loadTestCatalog()]);
-
-            const savedUsername = sessionStorage.getItem("ielts_logged_in_user");
-            if (savedUsername) {
-                const found = appState.accounts.find(a => a.username.toLowerCase() === savedUsername.toLowerCase());
-                if (found) {
-                    enterAppForUser(found, true);
-                    return;
-                }
+            if (!sb) {
+                showView("login");
+                const box = document.getElementById("login-error-box");
+                box.textContent = "Trang chưa được kết nối Supabase. Giáo viên cần điền SUPABASE_URL và SUPABASE_ANON_KEY trong index.html.";
+                box.classList.remove("hidden");
+                return;
+            }
+            try {
+                // Phiên đăng nhập Supabase được giữ lại giữa các lần mở trang
+                const me = await loadSessionData();
+                if (me) { enterAppForUser(me, true); return; }
+            } catch (err) {
+                showToast("Lỗi kết nối Supabase: " + err.message, "error");
             }
             showView("login");
         });
@@ -1249,40 +1108,27 @@ Sử dụng chính xác cấu trúc mẫu sau:
         /* =========================================================
            ACCOUNTS, LOGIN & LOGOUT
            ========================================================= */
-        async function loadAccounts() {
-            let remoteAccounts = null;
-            try {
-                const res = await fetch("tests/tai-khoan.json", { cache: "no-store" });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (Array.isArray(data) && data.length > 0) remoteAccounts = data;
-                }
-            } catch (e) { /* Chưa có file tests/tai-khoan.json */ }
+        const profileToAccount = p => ({ id: p.id, username: p.username, name: p.name, classCode: p.class_code || "", role: p.role, passwordHash: "supabase" });
 
-            if (remoteAccounts) {
-                appState.accounts = remoteAccounts.map(normalizeAccountObj);
-            } else {
-                try {
-                    const localAcc = JSON.parse(localStorage.getItem("ielts_local_accounts") || "null");
-                    appState.accounts = (Array.isArray(localAcc) && localAcc.length > 0 ? localAcc : DEFAULT_ADMIN_ACCOUNTS).map(normalizeAccountObj);
-                } catch (e) {
-                    appState.accounts = DEFAULT_ADMIN_ACCOUNTS.map(normalizeAccountObj);
-                }
-            }
+        // Tải dữ liệu cho người đang đăng nhập; trả về tài khoản của họ (null nếu chưa đăng nhập)
+        async function loadSessionData() {
+            const { data: { session } } = await sb.auth.getSession();
+            if (!session) return null;
+            const me = sbData(await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle());
+            if (!me) { await sb.auth.signOut(); return null; }
+            await Promise.all([loadAccounts(me), loadTestCatalog(), me.role === "student" ? loadSubmissions() : null]);
+            return appState.accounts.find(a => a.id === me.id);
         }
 
-        function normalizeAccountObj(acc) {
-            return {
-                username: String(acc.username || "").trim().toLowerCase(),
-                password: String(acc.password || ""),
-                role: acc.role === "admin" ? "admin" : "student",
-                name: String(acc.name || acc.username || "Người dùng").trim(),
-                classCode: String(acc.classCode || (acc.role === "admin" ? "ADMIN" : "K1")).trim().toUpperCase()
-            };
+        // Giáo viên thấy mọi tài khoản; học sinh chỉ thấy chính mình (RLS chặn phần còn lại)
+        async function loadAccounts(me) {
+            const rows = me.role === "admin" ? sbData(await sb.from("profiles").select("*").order("created_at")) : [me];
+            appState.accounts = rows.map(profileToAccount);
         }
 
-        function persistLocalAccounts() {
-            try { localStorage.setItem("ielts_local_accounts", JSON.stringify(appState.accounts)); } catch (e) {}
+        function generateRandomPassword(len = 8) {
+            const chars = "abcdefghjkmnpqrstuvwxyz23456789"; // bỏ ký tự dễ nhầm: l, i, o, 0, 1
+            return Array.from(crypto.getRandomValues(new Uint8Array(len)), b => chars[b % chars.length]).join("");
         }
 
         function toggleLoginPasswordVisibility() {
@@ -1300,20 +1146,34 @@ Sử dụng chính xác cấu trúc mẫu sau:
             );
         }
 
-        function attemptLogin(username, password) {
+        async function attemptLogin(username, password) {
             const errorBox = document.getElementById("login-error-box");
-            const matched = appState.accounts.find(a => a.username.toLowerCase() === username.toLowerCase() && a.password === password);
-            if (!matched) {
-                errorBox.classList.remove("hidden");
-                return;
+            const showError = msg => { errorBox.textContent = msg; errorBox.classList.remove("hidden"); };
+            if (!sb) return showError("Trang chưa được kết nối Supabase.");
+            const btn = document.querySelector('#view-login button[type="submit"]');
+            btn.disabled = true;
+            btn.textContent = "Đang đăng nhập...";
+            try {
+                const { error } = await sb.auth.signInWithPassword({ email: usernameToEmail(username), password });
+                if (error) {
+                    return showError(/invalid login credentials/i.test(error.message)
+                        ? "Tên đăng nhập hoặc mật khẩu chưa chính xác. Vui lòng kiểm tra lại!"
+                        : "Không đăng nhập được: " + error.message);
+                }
+                const me = await loadSessionData();
+                if (!me) return showError("Tài khoản chưa có hồ sơ trên hệ thống. Hãy báo giáo viên.");
+                errorBox.classList.add("hidden");
+                enterAppForUser(me, false);
+            } catch (err) {
+                showError("Lỗi kết nối: " + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Đăng nhập";
             }
-            errorBox.classList.add("hidden");
-            enterAppForUser(matched, false);
         }
 
         function enterAppForUser(user, silent = false) {
             appState.currentUser = user;
-            sessionStorage.setItem("ielts_logged_in_user", user.username);
             if (user.role === "admin") {
                 document.getElementById("admin-sidebar-name").textContent = user.name;
                 showView("admin");
@@ -1333,8 +1193,11 @@ Sử dụng chính xác cấu trúc mẫu sau:
         }
 
         function handleLogout() {
-            appState.currentUser = null;
-            sessionStorage.removeItem("ielts_logged_in_user");
+            if (sb) sb.auth.signOut();
+            // Xóa dữ liệu của người vừa thoát để người sau (cùng máy) không thấy
+            Object.assign(appState, { currentUser: null, accounts: [], testsIndex: [], loadedTestsMap: {}, sheetsSubmissions: [], sheetsSubmissionsLoaded: false, selectedStudentUsername: "" });
+            vocabState.teacherDecks = []; vocabState.teacherDecksLoaded = false;
+            handoutState.items = []; handoutState.loaded = false;
             document.getElementById("login-username").value = "";
             document.getElementById("login-password").value = "";
             document.getElementById("login-error-box").classList.add("hidden");
@@ -1406,66 +1269,74 @@ Sử dụng chính xác cấu trúc mẫu sau:
         /* =========================================================
            CATALOG LOADING (READS FROM tests/danh-sach-de.json)
            ========================================================= */
+        const testFromRow = r => ({ id: r.id, title: r.title, skill: r.skill, subtitle: r.subtitle || "", durationMinutes: r.duration_minutes || 60, level: r.level || "Academic", classCodes: r.class_codes || [], assignedStudents: r.assigned_students || [], deadline: r.deadline || "" });
+        const testToRow = t => ({ id: t.id, title: t.title || t.id, skill: t.skill, subtitle: t.subtitle || "", duration_minutes: t.durationMinutes || 60, level: t.level || "Academic", class_codes: t.classCodes || [], assigned_students: t.assignedStudents || [], deadline: t.deadline || "" });
+
         async function loadTestCatalog() {
             const statusEl = document.getElementById("data-source-status");
-            let remoteTests = null;
             try {
-                const res = await fetch("tests/danh-sach-de.json", { cache: "no-store" });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (Array.isArray(data)) remoteTests = data;
-                }
-            } catch (e) { /* Chưa có file tests/danh-sach-de.json */ }
-
-            if (remoteTests) {
-                appState.testsIndex = remoteTests.map(item => ({
-                    ...item,
-                    classCodes: Array.isArray(item.classCodes) ? item.classCodes.map(c => String(c).toUpperCase()) : [],
-                    assignedStudents: Array.isArray(item.assignedStudents) ? item.assignedStudents.map(u => String(u).toLowerCase()) : [],
-                    deadline: item.deadline || ""
-                }));
-                statusEl.innerHTML = `<span class="text-emerald-600 font-semibold">● Đã đồng bộ kho bài tập</span>`;
-            } else {
+                const rows = sbData(await sb.from("tests").select("id,title,skill,subtitle,duration_minutes,level,class_codes,assigned_students,deadline").order("created_at", { ascending: false }));
+                appState.testsIndex = rows.map(testFromRow);
+                rememberSynced("tests", appState.testsIndex.map(testToRow));
+                statusEl.innerHTML = rows.length ? `<span class="text-emerald-600 font-semibold">● Đã đồng bộ kho bài tập</span>` : "Giáo viên chưa đăng bài tập nào. Hãy quay lại sau nhé.";
+            } catch (err) {
                 appState.testsIndex = [];
-                statusEl.textContent = "Chưa có dữ liệu kho đề thi (tests/danh-sach-de.json).";
+                statusEl.textContent = "Không tải được danh sách bài tập: " + err.message;
+            }
+        }
+
+        /* Lưu thay đổi của giáo viên: so với lần đồng bộ trước, chỉ gửi dòng mới/đổi và xóa dòng đã bị gỡ */
+        const syncedRows = { tests: new Map(), vocab_decks: new Map(), handouts: new Map() };
+        function rememberSynced(table, rows) { syncedRows[table] = new Map(rows.map(r => [r.id, JSON.stringify(r)])); }
+        async function syncTable(table, rows, extraForNewRow = () => ({})) {
+            if (!sb || !appState.currentUser || appState.currentUser.role !== "admin") return;
+            const known = syncedRows[table];
+            try {
+                for (const row of rows) {
+                    const json = JSON.stringify(row);
+                    if (known.get(row.id) === json) continue;
+                    // Dòng đã có: update (upsert thiếu cột NOT NULL như content sẽ bị Postgres từ chối)
+                    sbData(await (known.has(row.id)
+                        ? sb.from(table).update(row).eq("id", row.id)
+                        : sb.from(table).upsert({ ...row, ...extraForNewRow(row) })));
+                    known.set(row.id, json);
+                }
+                const ids = new Set(rows.map(r => r.id));
+                for (const id of [...known.keys()]) {
+                    if (ids.has(id)) continue;
+                    sbData(await sb.from(table).delete().eq("id", id));
+                    known.delete(id);
+                }
+            } catch (err) {
+                showToast(`Chưa lưu được lên Supabase: ${err.message}`, "error");
             }
         }
 
         /* =========================================================
            FETCH SUBMISSIONS FROM GOOGLE SHEETS (ADMIN ANALYTICS)
            ========================================================= */
+        const submissionFromRow = r => ({ username: r.username, studentName: r.student_name, classCode: r.class_code, testId: r.test_id, submittedAt: r.submitted_at, skill: r.skill, testTitle: r.test_title, deadlineStatus: r.deadline_status, timeSpent: r.time_spent, tabSwitches: r.tab_switches, scoreSummary: r.score_summary, bandScore: r.band_score, weaknessSummary: r.weakness_summary, details: r.details });
+
+        async function loadSubmissions() {
+            const rows = sbData(await sb.from("submissions").select("*").order("created_at").order("id"));
+            appState.sheetsSubmissions = rows.map(submissionFromRow);
+            appState.sheetsSubmissionsLoaded = true;
+        }
+
+        // Giữ tên cũ để khỏi sửa nơi gọi — giờ đọc điểm từ Supabase
         async function fetchSubmissionsFromSheets(notifyUser = false) {
-            const url = (appState.sheetsWebhookUrl || "").trim();
             const badge = document.getElementById("sheets-sync-status-badge");
-            if (!url) {
-                appState.sheetsSubmissionsError = "Chưa gắn Link Google Sheets.";
-                if (badge) badge.textContent = "Chưa gắn Link Google Sheets";
-                renderAdminAccountsTable();
-                return;
-            }
-            if (badge) badge.innerHTML = `<span class="text-red-600">⏳ Đang tải điểm từ Google Sheets...</span>`;
+            if (badge) badge.innerHTML = `<span class="text-red-600">⏳ Đang tải điểm...</span>`;
             try {
-                const res = await fetch(url, { cache: "no-store" });
-                const text = await res.text();
-                let data;
-                try {
-                    data = JSON.parse(text);
-                } catch (parseErr) {
-                    throw new Error("Apps Script chưa bật hàm doGet(e) hoặc chưa cập nhật phiên bản mới.");
-                }
-                if (data && data.status === "success" && Array.isArray(data.records)) {
-                    appState.sheetsSubmissions = data.records;
-                    appState.sheetsSubmissionsLoaded = true;
-                    appState.sheetsSubmissionsError = "";
-                    if (badge) badge.innerHTML = `<span class="text-emerald-600">● Đã đồng bộ ${data.records.length} lượt nộp từ Google Sheets</span>`;
-                    if (notifyUser) showToast(`Đã đồng bộ ${data.records.length} lượt nộp bài từ Google Sheets!`, "success");
-                } else {
-                    throw new Error((data && data.message) || "Không đọc được dữ liệu từ Google Sheets.");
-                }
+                await loadSubmissions();
+                appState.sheetsSubmissionsError = "";
+                const n = appState.sheetsSubmissions.length;
+                if (badge) badge.innerHTML = `<span class="text-emerald-600">● ${n} lượt nộp bài</span>`;
+                if (notifyUser) showToast(`Đã tải ${n} lượt nộp bài!`, "success");
             } catch (err) {
                 appState.sheetsSubmissionsError = err.message;
                 if (badge) badge.innerHTML = `<span class="text-amber-700">⚠️ ${escapeHtml(err.message)}</span>`;
-                if (notifyUser) showToast("Chưa đồng bộ được Sheets: " + err.message, "warning");
+                if (notifyUser) showToast("Chưa tải được điểm: " + err.message, "warning");
             }
             renderAdminAccountsTable();
         }
@@ -1521,22 +1392,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
         /* =========================================================
            ADMIN DASHBOARD
            ========================================================= */
-        function setAdminTab(tabName) {
-            appState.adminTab = tabName;
-            ["overview", "students", "import", "writing-builder", "settings"].forEach(t => {
-                document.getElementById(`admin-tab-${t}`).classList.toggle("hidden", t !== tabName);
-                const navBtn = document.getElementById(`admin-nav-${t}`);
-                if (navBtn) {
-                    navBtn.className = t === tabName
-                        ? "admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-rose-600 text-white"
-                        : "admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white";
-                }
-            });
-            if (tabName === "students" && !appState.sheetsSubmissionsLoaded) {
-                fetchSubmissionsFromSheets(false);
-            }
-            renderAdminDashboard();
-        }
 
         function renderAdminDashboard() {
             const studentsOnly = appState.accounts.filter(a => a.role === "student");
@@ -1544,84 +1399,14 @@ Sử dụng chính xác cấu trúc mẫu sau:
             document.getElementById("stat-reading-tests").textContent = appState.testsIndex.filter(t => t.skill === "reading").length;
             document.getElementById("stat-writing-tests").textContent = appState.testsIndex.filter(t => t.skill === "writing").length;
 
-            const hasSheets = !!(appState.sheetsWebhookUrl || "").trim();
-            const hasKey = !!(appState.web3formsKey || "").trim();
-
-            document.getElementById("stat-sheets-status").innerHTML = hasSheets
-                ? `<span class="text-emerald-600">● Đã kết nối</span>`
-                : `<span class="text-amber-600">● Chưa gắn Link</span>`;
-
-            const sheetsBadge = document.getElementById("settings-sheets-badge");
-            sheetsBadge.textContent = hasSheets ? "Đã lưu Link Sheets" : "Chưa gắn Link";
-            sheetsBadge.className = hasSheets ? "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800" : "px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
-
-            const keyBadge = document.getElementById("settings-key-badge");
-            keyBadge.textContent = hasKey ? "Đã bật bản sao Mail" : "Không bắt buộc";
-            keyBadge.className = hasKey ? "px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800" : "px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600";
+            document.getElementById("stat-sheets-status").innerHTML = `<span class="text-emerald-600">● Supabase</span>`;
+            const st = document.getElementById("settings-supabase-status");
+            if (st) st.innerHTML = `<span class="text-emerald-700 font-bold">● Đã kết nối</span> <code class="font-mono">${escapeHtml(SUPABASE_URL)}</code> — đang đăng nhập: <strong>${escapeHtml(appState.currentUser ? appState.currentUser.name : "")}</strong>`;
 
             renderAdminTestsTable();
             renderAdminAccountsTable();
         }
 
-        function renderAdminTestsTable() {
-            const tbody = document.getElementById("admin-tests-table-body");
-            if (appState.testsIndex.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400">Kho đề đang trống. Hãy vào mục <strong>Nạp đề từ AI (JSON)</strong> hoặc <strong>Tạo đề Writing nhanh</strong> để thêm đề đầu tiên.</td></tr>`;
-            } else {
-                tbody.innerHTML = appState.testsIndex.map(t => {
-                    const isReading = t.skill === "reading";
-                    const fileName = t.file || `${t.id}.json`;
-                    const classes = Array.isArray(t.classCodes) ? t.classCodes : [];
-                    const students = Array.isArray(t.assignedStudents) ? t.assignedStudents : [];
-                    const dl = getDeadlineInfo(t.deadline);
-
-                    let targetBadges = "";
-                    if (classes.includes("ALL")) {
-                        targetBadges = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">Tất cả (ALL)</span>`;
-                    } else {
-                        const clsHtml = classes.map(c => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Lớp: ${escapeHtml(c)}</span>`).join("");
-                        const stuHtml = students.map(u => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">HS: ${escapeHtml(getStudentNameByUsername(u))}</span>`).join("");
-                        targetBadges = clsHtml + stuHtml || `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Chưa giao ai</span>`;
-                    }
-
-                    const deadlineBadge = dl.hasDeadline
-                        ? `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold border ${dl.badgeClass}">${escapeHtml(dl.label)}</span>`
-                        : `<span class="text-xs text-slate-400">Không giới hạn</span>`;
-
-                    return `
-                        <tr class="hover:bg-slate-50/80 transition">
-                            <td class="px-5 py-3.5">
-                                <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase border ${isReading ? "bg-red-50 text-red-700 border-red-200" : "bg-purple-50 text-purple-700 border-purple-200"}">${isReading ? "Reading" : "Writing"}</span>
-                            </td>
-                            <td class="px-5 py-3.5">
-                                <div class="font-bold text-slate-900">${escapeHtml(t.title)}</div>
-                                <div class="text-xs text-slate-500 font-mono mt-0.5">tests/${escapeHtml(fileName)}</div>
-                            </td>
-                            <td class="px-5 py-3.5"><div class="flex flex-wrap gap-1">${targetBadges}</div></td>
-                            <td class="px-5 py-3.5 whitespace-nowrap">${deadlineBadge}</td>
-                            <td class="px-5 py-3.5 text-right">
-                                <div class="inline-flex flex-wrap justify-end items-center gap-1.5">
-                                    <button onclick="openAssignTestModal('${escapeAttr(t.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">Giao bài</button>
-                                    <button onclick="startTestById('${escapeAttr(t.id)}', true)" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition">Xem thử</button>
-                                    <button onclick="downloadSingleTestJson('${escapeAttr(t.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Tải .json</button>
-                                    <button onclick="removeTestFromList('${escapeAttr(t.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">Xóa</button>
-                                </div>
-                            </td>
-                        </tr>
-                    `;
-                }).join("");
-            }
-
-            const cleanCatalog = appState.testsIndex.map(t => ({
-                id: t.id, file: t.file || `${t.id}.json`, skill: t.skill,
-                classCodes: Array.isArray(t.classCodes) ? t.classCodes : [],
-                assignedStudents: Array.isArray(t.assignedStudents) ? t.assignedStudents : [],
-                deadline: t.deadline || "",
-                title: t.title, subtitle: t.subtitle || "",
-                durationMinutes: t.durationMinutes || 60, level: t.level || "Academic"
-            }));
-            document.getElementById("admin-catalog-json-preview").textContent = JSON.stringify(cleanCatalog, null, 2);
-        }
 
         function openAssignTestModal(testId) {
             const target = appState.testsIndex.find(t => t.id === testId);
@@ -1746,7 +1531,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                         <td class="px-5 py-3.5 font-mono text-xs">
                             <span class="text-slate-900 font-bold">${escapeHtml(acc.username)}</span>
                             <span class="text-slate-400 mx-1">/</span>
-                            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(acc.password)}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-sans">${acc.passwordHash ? "🔒 đã mã hóa" : "⚠️ chưa đặt"}</span>
                         </td>
                         <td class="px-5 py-3.5 text-xs">
                             ${isAdmin
@@ -1767,7 +1552,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
             }).join("");
 
             renderStudentDetailPanel();
-            document.getElementById("admin-accounts-json-preview").textContent = JSON.stringify(appState.accounts, null, 2);
         }
 
         function renderStudentDetailPanel() {
@@ -1795,7 +1579,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 : "--";
 
             const completedHtml = submissions.length === 0
-                ? `<div class="p-6 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">Học sinh này chưa nộp bài tập nào${appState.sheetsSubmissionsError ? " (hoặc chưa bật hàm doGet trên Google Apps Script để đồng bộ dữ liệu)" : ""}.</div>`
+                ? `<div class="p-6 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500">Học sinh này chưa nộp bài tập nào${appState.sheetsSubmissionsError ? ` (lỗi tải điểm: ${escapeHtml(appState.sheetsSubmissionsError)})` : ""}.</div>`
                 : `<div class="space-y-3">
                     ${submissions.map((sub, idx) => {
                         const isReading = sub.skill === "READING";
@@ -1929,21 +1713,41 @@ Sử dụng chính xác cấu trúc mẫu sau:
             });
         }
 
-        function handleAddStudentAccount(event) {
+        async function handleAddStudentAccount(event) {
             event.preventDefault();
             const name = document.getElementById("new-stu-name").value.trim();
             const username = document.getElementById("new-stu-username").value.trim().toLowerCase().replace(/\s+/g, "");
-            const password = document.getElementById("new-stu-password").value.trim();
+            const password = document.getElementById("new-stu-password").value.trim() || generateRandomPassword();
             const classCode = document.getElementById("new-stu-class").value.trim().toUpperCase();
-            if (!name || !username || !password || !classCode) return showToast("Vui lòng nhập đầy đủ thông tin.", "warning");
+            if (!name || !username || !classCode) return showToast("Vui lòng nhập đầy đủ thông tin.", "warning");
+            if (password.length < 6) return showToast("Mật khẩu cần ít nhất 6 ký tự (hoặc để trống để tự tạo).", "warning");
+            if (!/^[a-z0-9._-]{2,40}$/.test(username)) return showToast("Tên đăng nhập chỉ gồm chữ không dấu, số, dấu . _ - (2–40 ký tự).", "warning");
             if (appState.accounts.some(a => a.username === username)) return showToast(`Tên đăng nhập "${username}" đã tồn tại!`, "error");
 
-            appState.accounts.push({ username, password, role: "student", name, classCode });
+            try {
+                const id = sbData(await sb.rpc("admin_create_user", { p_username: username, p_password: password, p_name: name, p_class_code: classCode, p_role: "student" }));
+                appState.accounts.push({ id, username, name, classCode, role: "student", passwordHash: "supabase" });
+            } catch (err) {
+                return showToast("Không tạo được tài khoản: " + err.message, "error");
+            }
             appState.selectedStudentUsername = username;
-            persistLocalAccounts();
             ["new-stu-name", "new-stu-username", "new-stu-password", "new-stu-class"].forEach(id => { document.getElementById(id).value = ""; });
             renderAdminDashboard();
-            showToast(`Đã tạo tài khoản cho ${name} (@${username})!`, "success");
+            showCredentialsOnce(name, username, password);
+        }
+
+        // Mật khẩu chỉ hiện đúng 1 lần (sau đó chỉ còn bản băm) — giáo viên ghi lại để gửi học sinh
+        function showCredentialsOnce(name, username, password) {
+            const text = `Tài khoản IELTS Practice của ${name}\nTên đăng nhập: ${username}\nMật khẩu: ${password}`;
+            openModal({
+                title: "Ghi lại thông tin đăng nhập",
+                body: `
+                    <p class="text-sm text-slate-600 mb-3">Mật khẩu được mã hóa nên <strong>chỉ hiện một lần này</strong>. Hãy copy gửi cho học sinh. Quên thì dùng nút <strong>Sửa</strong> để đặt mật khẩu mới.</p>
+                    <pre class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl text-sm font-mono whitespace-pre-wrap">${escapeHtml(text)}</pre>`,
+                confirmText: "Copy & đóng",
+                confirmClass: "bg-rose-600 hover:bg-rose-700",
+                onConfirm: () => copyToClipboard(text, "Đã copy thông tin đăng nhập!")
+            });
         }
 
         function openEditAccountModal(username) {
@@ -1955,23 +1759,27 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 body: `
                     <div class="space-y-3 text-sm">
                         <div><label class="block text-xs font-bold text-slate-700 mb-1">Họ và tên:</label><input id="edit-acc-name" type="text" value="${escapeAttr(acc.name)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu mới:</label><input id="edit-acc-pw" type="text" value="${escapeAttr(acc.password)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono outline-none"></div>
+                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu mới (${isAdmin ? "ít nhất 8" : "ít nhất 6"} ký tự):</label><input id="edit-acc-pw" type="text" value="" placeholder="Để trống nếu giữ mật khẩu cũ" autocomplete="new-password" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono outline-none"></div>
                         ${!isAdmin ? `<div><label class="block text-xs font-bold text-slate-700 mb-1">Mã lớp:</label><input id="edit-acc-class" type="text" value="${escapeAttr(acc.classCode)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-bold uppercase outline-none"></div>` : ""}
                     </div>
                 `,
                 confirmText: "Lưu thay đổi",
                 confirmClass: "bg-rose-600 hover:bg-rose-700",
-                onConfirm: () => {
+                onConfirm: async () => {
                     const newName = document.getElementById("edit-acc-name").value.trim();
                     const newPw = document.getElementById("edit-acc-pw").value.trim();
-                    if (!newName || !newPw) return showToast("Tên và mật khẩu không được để trống.", "warning");
-                    acc.name = newName;
-                    acc.password = newPw;
-                    if (!isAdmin) {
-                        const c = document.getElementById("edit-acc-class");
-                        if (c && c.value.trim()) acc.classCode = c.value.trim().toUpperCase();
+                    if (!newName) return showToast("Tên không được để trống.", "warning");
+                    if (newPw && newPw.length < (isAdmin ? 8 : 6)) return showToast(`Mật khẩu cần ít nhất ${isAdmin ? 8 : 6} ký tự. Chưa lưu thay đổi.`, "warning");
+                    const c = document.getElementById("edit-acc-class");
+                    const newClass = (!isAdmin && c && c.value.trim()) ? c.value.trim().toUpperCase() : acc.classCode;
+                    try {
+                        sbData(await sb.from("profiles").update({ name: newName, class_code: newClass }).eq("id", acc.id));
+                        if (newPw) sbData(await sb.rpc("admin_set_password", { p_user: acc.id, p_password: newPw }));
+                    } catch (err) {
+                        return showToast("Chưa lưu được: " + err.message, "error");
                     }
-                    persistLocalAccounts();
+                    acc.name = newName;
+                    acc.classCode = newClass;
                     renderAdminDashboard();
                     showToast(`Đã cập nhật tài khoản @${acc.username}.`, "success");
                 }
@@ -1986,10 +1794,11 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 body: `<p class="text-sm text-slate-600">Bạn có chắc muốn xóa tài khoản <strong>${escapeHtml(acc.name)}</strong> (<code>@${escapeHtml(acc.username)}</code>)?</p>`,
                 confirmText: "Xóa tài khoản",
                 confirmClass: "bg-red-600 hover:bg-red-700",
-                onConfirm: () => {
+                onConfirm: async () => {
+                    try { sbData(await sb.rpc("admin_delete_user", { p_user: acc.id })); }
+                    catch (err) { return showToast("Không xóa được: " + err.message, "error"); }
                     appState.accounts = appState.accounts.filter(a => a.username !== username);
                     if (appState.selectedStudentUsername === username) appState.selectedStudentUsername = "";
-                    persistLocalAccounts();
                     renderAdminDashboard();
                     showToast(`Đã xóa tài khoản @${username}.`, "info");
                 }
@@ -2021,46 +1830,11 @@ Sử dụng chính xác cấu trúc mẫu sau:
             showToast(`Đã tải xuống ${fileName}`, "success");
         }
 
-        function copyCatalogJson() { copyToClipboard(document.getElementById("admin-catalog-json-preview").textContent, "Đã copy danh-sach-de.json!"); }
-        function downloadCatalogJson() { downloadTextFile("danh-sach-de.json", document.getElementById("admin-catalog-json-preview").textContent); showToast("Đã tải danh-sach-de.json!", "success"); }
-        function copyAccountsJson() { copyToClipboard(document.getElementById("admin-accounts-json-preview").textContent, "Đã copy tai-khoan.json!"); }
-        function downloadAccountsJson() { downloadTextFile("tai-khoan.json", document.getElementById("admin-accounts-json-preview").textContent); showToast("Đã tải tai-khoan.json!", "success"); }
 
         /* --- Tab 3: Prompt & JSON Import --- */
-        function switchPromptTemplate(skill) {
-            appState.activePromptSkill = skill;
-            document.getElementById("prompt-template-box").textContent = PROMPT_TEMPLATES[skill];
-            document.getElementById("prompt-tab-reading").className = skill === "reading" ? "px-3 py-1 rounded-lg text-xs font-bold bg-red-600 text-white transition" : "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition";
-            document.getElementById("prompt-tab-writing").className = skill === "writing" ? "px-3 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white transition" : "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition";
-        }
 
         function copyActivePrompt() { copyToClipboard(PROMPT_TEMPLATES[appState.activePromptSkill], `Đã copy Prompt ${appState.activePromptSkill.toUpperCase()}!`); }
 
-        function validateAdminJson() {
-            const raw = document.getElementById("admin-json-textarea").value.trim();
-            const statusBox = document.getElementById("admin-json-status");
-            statusBox.classList.remove("hidden");
-            if (!raw) {
-                statusBox.className = "p-3 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200";
-                statusBox.textContent = "Vui lòng dán nội dung JSON vào khung trên trước.";
-                return null;
-            }
-            try {
-                const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-                const parsed = JSON.parse(cleaned);
-                if (!parsed || typeof parsed !== "object") throw new Error("JSON phải là một đối tượng { ... }.");
-                if (parsed.skill !== "reading" && parsed.skill !== "writing") throw new Error('Trường "skill" phải là "reading" hoặc "writing".');
-                if (parsed.skill === "reading" && (!Array.isArray(parsed.passages) || parsed.passages.length === 0)) throw new Error('Đề Reading cần mảng "passages".');
-                if (parsed.skill === "writing" && (!Array.isArray(parsed.tasks) || parsed.tasks.length === 0)) throw new Error('Đề Writing cần mảng "tasks".');
-                statusBox.className = "p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
-                statusBox.textContent = `✅ JSON hợp lệ! Kỹ năng: ${parsed.skill.toUpperCase()} • Tên đề: "${parsed.title || "Chưa đặt tên"}"`;
-                return parsed;
-            } catch (err) {
-                statusBox.className = "p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200";
-                statusBox.textContent = `❌ Lỗi JSON: ${err.message}`;
-                return null;
-            }
-        }
 
         function previewAdminJsonDirectly() {
             const parsed = validateAdminJson();
@@ -2073,13 +1847,13 @@ Sử dụng chính xác cấu trúc mẫu sau:
         function saveAndDownloadAdminJson() {
             const parsed = validateAdminJson();
             if (!parsed) return;
-            let fileName = document.getElementById("admin-json-filename").value.trim() || `${parsed.skill}-${Date.now()}.json`;
-            if (!fileName.endsWith(".json")) fileName += ".json";
+            const fileName = (document.getElementById("admin-json-filename").value.trim() || parsed.id || `${parsed.skill}-${Date.now()}`).replace(/\.json$/i, "");
+            if (appState.testsIndex.some(t => t.id === fileName)) return showToast(`Mã đề "${fileName}" đã có trong kho. Hãy đổi mã đề (hoặc xóa đề cũ trước).`, "warning");
             const classCodes = parseClassCodes(document.getElementById("admin-json-classes").value);
             const assignedStudents = parseStudentUsernames(document.getElementById("admin-json-students").value);
             const deadline = document.getElementById("admin-json-deadline").value.trim();
 
-            parsed.id = parsed.id || fileName.replace(/\.json$/i, "");
+            parsed.id = fileName;
             parsed.title = parsed.title || fileName;
             parsed.file = fileName;
             parsed.classCodes = classCodes;
@@ -2087,8 +1861,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             parsed.deadline = deadline;
 
             registerNewTestInMemory(parsed, fileName, classCodes, assignedStudents, deadline);
-            downloadTextFile(fileName, JSON.stringify(parsed, null, 2));
-            showToast(`Đã thêm "${parsed.title}" & tải file ${fileName}!`, "success");
+            showToast(`Đã lưu "${parsed.title}" vào kho đề!`, "success");
             setAdminTab("overview");
         }
 
@@ -2104,8 +1877,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
 
         function buildWritingObjectFromForm(useLocalPreviewImg = false) {
             const title = document.getElementById("wb-title").value.trim();
-            let fileName = document.getElementById("wb-filename").value.trim() || `writing-${Date.now()}.json`;
-            if (!fileName.endsWith(".json")) fileName += ".json";
+            const fileName = (document.getElementById("wb-filename").value.trim() || `writing-${Date.now()}`).replace(/\.json$/i, "");
             const t1Prompt = document.getElementById("wb-t1-prompt").value.trim();
             const t1ImgPath = document.getElementById("wb-t1-imgpath").value.trim();
             const t2Prompt = document.getElementById("wb-t2-prompt").value.trim();
@@ -2144,13 +1916,23 @@ Sử dụng chính xác cấu trúc mẫu sau:
             if (obj) launchExamWithObject(obj, true);
         }
 
-        function exportWritingBuilder() {
-            const objForExport = buildWritingObjectFromForm(false);
-            if (!objForExport) return;
-            const objForPreview = buildWritingObjectFromForm(true);
-            registerNewTestInMemory(objForPreview, objForExport.file, objForExport.classCodes, objForExport.assignedStudents, objForExport.deadline);
-            downloadTextFile(objForExport.file, JSON.stringify(objForExport, null, 2));
-            showToast(`Đã tạo đề Writing & tải file ${objForExport.file}!`, "success");
+        async function exportWritingBuilder() {
+            const obj = buildWritingObjectFromForm(false);
+            if (!obj) return;
+            if (appState.testsIndex.some(t => t.id === obj.id)) return showToast(`Mã đề "${obj.id}" đã có trong kho. Hãy đổi mã đề.`, "warning");
+            const file = document.getElementById("wb-t1-imgfile").files[0];
+            const task1 = obj.tasks.find(t => t.id === "task1");
+            if (file && task1) {
+                try {
+                    const path = `${obj.id}-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+                    sbData(await sb.storage.from("images").upload(path, file));
+                    task1.imageUrl = sb.storage.from("images").getPublicUrl(path).data.publicUrl;
+                } catch (err) {
+                    return showToast("Không tải được ảnh lên: " + err.message, "error");
+                }
+            }
+            registerNewTestInMemory(obj, obj.id, obj.classCodes, obj.assignedStudents, obj.deadline);
+            showToast(`Đã lưu đề Writing "${obj.title}" vào kho!`, "success");
             setAdminTab("overview");
         }
 
@@ -2166,76 +1948,139 @@ Sử dụng chính xác cấu trúc mẫu sau:
             renderAdminDashboard();
         }
 
-        /* --- Tab 5: Google Sheets & Email Settings --- */
-        function copyAppsScriptCode() { copyToClipboard(GOOGLE_APPS_SCRIPT_CODE, "Đã copy mã Google Apps Script!"); }
-
-        function saveAdminSheetsUrl() {
-            const val = document.getElementById("admin-sheets-url-input").value.trim();
-            if (val && !val.startsWith("https://script.google.com/macros/s/")) return showToast("Link chưa đúng định dạng Google Apps Script.", "warning");
-            appState.sheetsWebhookUrl = val;
-            localStorage.setItem("ielts_sheets_webhook_url", val);
-            renderAdminDashboard();
-            showToast(val ? "Đã lưu đường dẫn Google Sheets!" : "Đã xóa đường dẫn Google Sheets.", "success");
+        /* --- Tab 5: Chuyển dữ liệu từ hệ thống cũ (file JSON trên GitHub + Google Sheets) --- */
+        function migrationLog(line) {
+            const box = document.getElementById("migration-log");
+            box.classList.remove("hidden");
+            box.textContent += line + "\n";
+            box.scrollTop = box.scrollHeight;
         }
 
-        async function sendTestRowToSheets() {
-            const url = document.getElementById("admin-sheets-url-input").value.trim();
-            if (!url || !url.startsWith("https://script.google.com/macros/s/")) return showToast("Hãy dán đúng Link Google Apps Script trước.", "warning");
-            appState.sheetsWebhookUrl = url;
-            localStorage.setItem("ielts_sheets_webhook_url", url);
-            renderAdminDashboard();
-            showToast("Đang gửi dòng dữ liệu kiểm tra vào Google Sheets...", "info");
+        async function fetchLegacyJson(path) {
+            const res = await fetch(path, { cache: "no-store" });
+            if (!res.ok) throw new Error(`Không thấy ${path} (HTTP ${res.status})`);
+            return res.json();
+        }
+
+        const upperList = a => Array.isArray(a) ? a.map(x => String(x).trim().toUpperCase()).filter(Boolean) : [];
+        const lowerList = a => Array.isArray(a) ? a.map(x => String(x).trim().toLowerCase()).filter(Boolean) : [];
+        const legacyClasses = (classes, students) => (classes.length || students.length) ? classes : ["ALL"];
+
+        async function migrateLegacyContent() {
+            migrationLog("— 1. Kho đề, từ vựng, tài liệu —");
             try {
-                await postPayloadToGoogleSheets(url, {
-                    submittedAt: new Date().toLocaleString("vi-VN"),
-                    username: "admin", classCode: "TEST-CLASS", studentName: "Giáo viên kiểm tra",
-                    skill: "TEST", testTitle: "Kiểm tra kết nối Google Sheets thành công!",
-                    deadlineStatus: "Đúng hạn", timeSpent: "00:00", tabSwitches: 0,
-                    scoreSummary: "OK", bandScore: "-", weaknessSummary: "TFNG: 100% | Fill: 100%",
-                    details: "Kết nối Google Sheets đã hoạt động ổn định."
+                const catalog = await fetchLegacyJson("tests/danh-sach-de.json");
+                let ok = 0;
+                for (const meta of catalog) {
+                    try {
+                        const content = await fetchLegacyJson(`tests/${meta.file || meta.id + ".json"}`);
+                        const id = String(meta.id || content.id || (meta.file || "").replace(/\.json$/i, ""));
+                        const row = testToRow({
+                            id, title: meta.title || content.title, skill: meta.skill || content.skill,
+                            subtitle: meta.subtitle || content.subtitle, durationMinutes: meta.durationMinutes || content.durationMinutes,
+                            level: meta.level || content.level, classCodes: upperList(meta.classCodes),
+                            assignedStudents: lowerList(meta.assignedStudents), deadline: meta.deadline || ""
+                        });
+                        sbData(await sb.from("tests").upsert({ ...row, content: { ...content, id } }, { onConflict: "id", ignoreDuplicates: true }));
+                        ok++;
+                    } catch (err) { migrationLog(`❌ Đề ${meta.title || meta.id}: ${err.message}`); }
+                }
+                migrationLog(`✅ Kho đề: ${ok}/${catalog.length} đề (đề đã có sẵn được giữ nguyên)`);
+                await loadTestCatalog();
+            } catch (err) { migrationLog("⚠️ Kho đề: " + err.message); }
+
+            try {
+                const decks = await fetchLegacyJson("tests/tu-vung-mau.json");
+                const rows = decks.map((d, i) => {
+                    const students = lowerList(d.assignedStudents);
+                    return vocabToRow({ id: d.id || `gv_deck_${i}`, title: d.title || "Bộ từ vựng", description: d.description,
+                        classCodes: legacyClasses(upperList(d.classCodes), students), assignedStudents: students,
+                        cards: (d.cards || []).map((c, j) => ({ id: c.id || `w${j + 1}`, term: c.term, meaning: c.meaning, example: c.example })) });
                 });
-                showToast("Đã gửi xong! Hãy kiểm tra file Google Sheets của bạn.", "success");
-            } catch (err) {
-                showToast("Không thể gửi tới Google Sheets: " + err.message, "error");
-            }
+                if (rows.length) sbData(await sb.from("vocab_decks").upsert(rows, { onConflict: "id", ignoreDuplicates: true }));
+                migrationLog(`✅ Từ vựng: ${rows.length} bộ`);
+                await loadTeacherVocabDecks(true);
+            } catch (err) { migrationLog("⚠️ Từ vựng: " + err.message); }
+
+            try {
+                const items = await fetchLegacyJson("tests/tai-lieu-rieng.json");
+                const rows = items.map((h, i) => handoutToRow({ id: h.id || `ho_${i}`, title: h.title || "Tài liệu buổi học", content: h.content,
+                    note: h.note, createdAt: h.createdAt, classCodes: upperList(h.classCodes), assignedStudents: lowerList(h.assignedStudents) }));
+                if (rows.length) sbData(await sb.from("handouts").upsert(rows, { onConflict: "id", ignoreDuplicates: true }));
+                migrationLog(`✅ Tài liệu riêng: ${rows.length} tài liệu`);
+                await loadHandoutsFromServer(true);
+            } catch (err) { migrationLog("⚠️ Tài liệu riêng: " + err.message); }
+            renderAdminDashboard();
         }
 
-        async function postPayloadToGoogleSheets(url, payload) {
-            await fetch(url, {
-                method: "POST",
-                mode: "no-cors",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify(payload)
+        async function migrateLegacyAccounts() {
+            migrationLog("— 2. Tài khoản học sinh —");
+            let list;
+            try { list = await fetchLegacyJson("tests/tai-khoan.json"); }
+            catch (err) { return migrationLog("❌ " + err.message); }
+            const created = [];
+            for (const a of list) {
+                const username = String(a.username || "").trim().toLowerCase();
+                if (!username || a.role === "admin") continue;
+                if (appState.accounts.some(x => x.username === username)) { migrationLog(`• @${username}: đã có, bỏ qua`); continue; }
+                const name = String(a.name || username).trim();
+                const classCode = String(a.classCode || "").trim().toUpperCase();
+                const password = generateRandomPassword();
+                try {
+                    const id = sbData(await sb.rpc("admin_create_user", { p_username: username, p_password: password, p_name: name, p_class_code: classCode, p_role: "student" }));
+                    appState.accounts.push({ id, username, name, classCode, role: "student", passwordHash: "supabase" });
+                    created.push({ name, username, classCode, password });
+                    migrationLog(`✅ @${username}`);
+                } catch (err) { migrationLog(`❌ @${username}: ${err.message}`); }
+            }
+            migrationLog(`Xong: tạo ${created.length} tài khoản.`);
+            renderAdminDashboard();
+            if (created.length) showNewPasswordsList(created);
+        }
+
+        // Mật khẩu mới chỉ hiện một lần — giáo viên tải CSV để gửi cho học sinh
+        function showNewPasswordsList(list) {
+            const csv = "\ufeffHọ tên,Lớp,Tên đăng nhập,Mật khẩu mới\n" + list.map(r => [r.name, r.classCode, r.username, r.password].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+            openModal({
+                title: `Mật khẩu mới của ${list.length} học sinh`,
+                body: `
+                    <p class="text-sm text-slate-600 mb-3"><strong>Chỉ hiện một lần.</strong> Bấm tải file CSV (mở bằng Excel) rồi gửi riêng cho từng học sinh.</p>
+                    <pre class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl text-xs font-mono whitespace-pre-wrap max-h-60 overflow-y-auto ielts-scroll">${escapeHtml(list.map(r => `${r.username}  ${r.password}  (${r.name})`).join("\n"))}</pre>`,
+                confirmText: "Tải file CSV",
+                confirmClass: "bg-rose-600 hover:bg-rose-700",
+                onConfirm: () => downloadTextFile("mat-khau-moi-hoc-sinh.csv", csv)
             });
         }
 
-        function saveAdminWeb3FormsKey() {
-            const val = document.getElementById("admin-web3forms-input").value.trim();
-            appState.web3formsKey = val;
-            localStorage.setItem("ielts_web3forms_key", val);
-            renderAdminDashboard();
-            showToast(val ? "Đã lưu Web3Forms Access Key!" : "Đã tắt bản sao Email.", "success");
-        }
-
-        async function sendTestEmailFromAdmin() {
-            const key = document.getElementById("admin-web3forms-input").value.trim();
-            if (!key) return showToast("Vui lòng nhập Web3Forms Access Key trước.", "warning");
-            appState.web3formsKey = key;
-            localStorage.setItem("ielts_web3forms_key", key);
-            renderAdminDashboard();
-            showToast("Đang gửi email kiểm tra...", "info");
+        async function migrateLegacyScores() {
+            migrationLog("— 3. Điểm từ Google Sheets —");
             try {
-                const res = await fetch("https://api.web3forms.com/submit", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                    body: JSON.stringify({ access_key: key, subject: "[IELTS Practice] Kiểm tra kết nối Email", from_name: "IELTS Practice", message: "Email thử nghiệm đã gửi thành công!" })
+                const res = await fetch(DEFAULT_SHEETS_WEBHOOK_URL, { cache: "no-store" });
+                const data = JSON.parse(await res.text());
+                if (!data || data.status !== "success" || !Array.isArray(data.records)) throw new Error("Apps Script không trả về dữ liệu điểm.");
+                const userIds = new Map(appState.accounts.map(a => [a.username, a.id]));
+                const testIds = new Map(appState.testsIndex.map(t => [String(t.title).trim().toLowerCase(), t.id]));
+                const rows = data.records.filter(r => r.username).map(r => {
+                    const username = String(r.username).trim().toLowerCase();
+                    const title = String(r.testTitle || "").trim();
+                    return {
+                        user_id: userIds.get(username) || null, username,
+                        student_name: String(r.studentName || ""), class_code: String(r.classCode || ""),
+                        test_id: testIds.get(title.toLowerCase()) || null, test_title: title, skill: String(r.skill || ""),
+                        deadline_status: String(r.deadlineStatus || ""), time_spent: String(r.timeSpent || ""),
+                        tab_switches: Number(r.tabSwitches) || 0, score_summary: String(r.scoreSummary ?? ""),
+                        band_score: String(r.bandScore ?? ""), weakness_summary: String(r.weaknessSummary || ""),
+                        details: String(r.details || ""), submitted_at: String(r.submittedAt || ""),
+                        legacy_key: `${username}|${r.submittedAt}|${title}`
+                    };
                 });
-                const data = await res.json();
-                if (res.ok && data.success) showToast("Đã gửi email test thành công!", "success");
-                else throw new Error(data.message || "Key không hợp lệ");
-            } catch (err) {
-                showToast("Lỗi gửi mail: " + err.message, "error");
-            }
+                for (let i = 0; i < rows.length; i += 200) {
+                    sbData(await sb.from("submissions").upsert(rows.slice(i, i + 200), { onConflict: "legacy_key", ignoreDuplicates: true }));
+                }
+                const orphan = rows.filter(r => !r.user_id).length;
+                migrationLog(`✅ Đã chuyển ${rows.length} lượt nộp (bản đã có được bỏ qua).` + (orphan ? ` ${orphan} lượt thuộc username chưa có tài khoản — vẫn được lưu.` : ""));
+                await fetchSubmissionsFromSheets(false);
+            } catch (err) { migrationLog("❌ " + err.message); }
         }
 
         /* =========================================================
@@ -2247,8 +2092,15 @@ Sử dụng chính xác cấu trúc mẫu sau:
 
         function getStudentHistoryMap() {
             if (!appState.currentUser) return {};
-            try { return JSON.parse(localStorage.getItem(`ielts_history_${appState.currentUser.username}`) || "{}"); }
-            catch (e) { return {}; }
+            let hist = {};
+            try { hist = JSON.parse(localStorage.getItem(`ielts_history_${appState.currentUser.username}`) || "{}"); } catch (e) {}
+            // Bài đã nộp lưu trên Supabase: đúng trên mọi thiết bị
+            (appState.sheetsSubmissions || []).forEach(sub => {
+                if (!sub.testId || sub.username !== appState.currentUser.username || hist[sub.testId]) return;
+                const band = sub.bandScore && sub.bandScore !== "-" && !/chờ/i.test(sub.bandScore) ? ` • Band ${sub.bandScore}` : "";
+                hist[sub.testId] = { badgeText: `${sub.scoreSummary}${band}`, submittedAt: sub.submittedAt };
+            });
+            return hist;
         }
 
         function saveStudentCompletionHistory(testId, badgeText) {
@@ -2258,98 +2110,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             try { localStorage.setItem(`ielts_history_${appState.currentUser.username}`, JSON.stringify(hist)); } catch (e) {}
         }
 
-        function setHomeFilter(skill) {
-            appState.homeFilter = skill;
-            ["all", "reading", "writing"].forEach(k => {
-                document.getElementById(`filter-btn-${k}`).className = k === skill
-                    ? "px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white"
-                    : "px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-slate-100";
-            });
-            renderHomeTestList();
-        }
 
-        function renderHomeTestList() {
-            const user = appState.currentUser;
-            if (!user || user.role !== "student") return;
-
-            const grid = document.getElementById("test-list-grid");
-            const myAssignedTests = appState.testsIndex.filter(t => isTestAssignedToStudent(t, user));
-            const historyMap = getStudentHistoryMap();
-
-            document.getElementById("student-stat-assigned").textContent = myAssignedTests.length;
-            document.getElementById("student-stat-inprogress").textContent = myAssignedTests.filter(t => !!localStorage.getItem(getStudentProgressKey(t.id))).length;
-            document.getElementById("student-stat-completed").textContent = myAssignedTests.filter(t => !!historyMap[t.id]).length;
-
-            // Deadline Reminder Banner
-            const reminderBox = document.getElementById("student-deadline-reminder");
-            const pendingUrgent = myAssignedTests
-                .filter(t => !historyMap[t.id])
-                .map(t => ({ test: t, dl: getDeadlineInfo(t.deadline) }))
-                .filter(item => item.dl.hasDeadline && item.dl.isUrgent);
-
-            if (pendingUrgent.length > 0) {
-                const hasOverdue = pendingUrgent.some(i => i.dl.isOverdue);
-                reminderBox.classList.remove("hidden");
-                reminderBox.innerHTML = `
-                    <div class="rounded-2xl border p-4 ${hasOverdue ? "bg-red-50 border-red-200 text-red-900" : "bg-amber-50 border-amber-200 text-amber-900"}">
-                        <div class="font-extrabold text-xs sm:text-sm mb-1">${hasOverdue ? "⚠️ Nhắc việc: Bạn có bài tập đã quá hạn nộp!" : "⏰ Nhắc việc: Bạn có bài tập sắp đến hạn nộp!"}</div>
-                        <div class="text-xs opacity-90">${pendingUrgent.map(i => `<span class="inline-block mr-3">• <strong>${escapeHtml(i.test.title)}</strong> (${escapeHtml(i.dl.shortText)})</span>`).join("")}</div>
-                    </div>
-                `;
-            } else {
-                reminderBox.classList.add("hidden");
-                reminderBox.innerHTML = "";
-            }
-
-            const filtered = myAssignedTests.filter(t => appState.homeFilter === "all" || t.skill === appState.homeFilter);
-            document.getElementById("test-count-badge").textContent = `${filtered.length} đề`;
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">Hiện chưa có bài tập nào thuộc mục này được giao cho bạn.</div>`;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(test => {
-                const isReading = test.skill === "reading";
-                const hasSaved = !!localStorage.getItem(getStudentProgressKey(test.id));
-                const completedInfo = historyMap[test.id];
-                const isPersonal = (test.assignedStudents || []).includes(user.username);
-                const dl = getDeadlineInfo(test.deadline);
-
-                return `
-                    <div class="bg-white rounded-2xl border ${dl.isOverdue && !completedInfo ? "border-red-300" : "border-slate-200"} shadow-xs hover:shadow-md transition p-5 flex flex-col justify-between">
-                        <div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                                <span class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase border ${isReading ? "bg-red-50 text-red-700 border-red-200" : "bg-purple-50 text-purple-700 border-purple-200"}">${isReading ? "Reading" : "Writing"}</span>
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    ${isPersonal ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Giao riêng</span>` : ""}
-                                    ${hasSaved ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Đang làm dở</span>` : ""}
-                                    ${completedInfo ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Đã nộp</span>` : ""}
-                                </div>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base mb-1.5 leading-snug">${escapeHtml(test.title)}</h3>
-                            <p class="text-xs text-slate-500 mb-3 leading-relaxed">${escapeHtml(test.subtitle || "Bài luyện tập chuẩn IELTS Academic")}</p>
-
-                            ${dl.hasDeadline ? `
-                                <div class="mb-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold ${completedInfo ? "bg-slate-50 text-slate-600 border-slate-200" : dl.badgeClass}">
-                                    <span>${dl.isOverdue && !completedInfo ? "⚠️" : "📅"}</span>
-                                    <span>Hạn nộp: ${escapeHtml(dl.vnDate)}${completedInfo ? "" : ` • ${escapeHtml(dl.shortText)}`}</span>
-                                </div>
-                            ` : ""}
-
-                            ${completedInfo ? `<div class="mb-3 px-3 py-1.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-[11px] text-emerald-800 font-semibold">Lần nộp gần nhất: ${escapeHtml(completedInfo.badgeText)}</div>` : ""}
-                        </div>
-
-                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                            <span class="text-xs font-medium text-slate-600">⏱ ${test.durationMinutes || 60} phút</span>
-                            <button onclick="startTestById('${escapeAttr(test.id)}', false)" class="px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold shadow-sm transition ${isReading ? "bg-red-600 hover:bg-red-700" : "bg-purple-600 hover:bg-purple-700"}">
-                                ${hasSaved ? "Tiếp tục làm bài" : (completedInfo ? "Làm lại bài" : "Bắt đầu làm bài")}
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-        }
 
         /* =========================================================
            EXAM ENGINE: LAUNCH, PROGRESS, FOCUS MONITOR, TIMER
@@ -2357,11 +2118,10 @@ Sử dụng chính xác cấu trúc mẫu sau:
         async function resolveTestObject(testId) {
             if (appState.loadedTestsMap[testId]) return appState.loadedTestsMap[testId];
             const meta = appState.testsIndex.find(t => t.id === testId);
-            if (!meta || !meta.file) return null;
+            if (!meta) return null;
             try {
-                const res = await fetch(`tests/${meta.file}`, { cache: "no-store" });
-                if (!res.ok) throw new Error("Không tìm thấy file đề");
-                const obj = await res.json();
+                const row = sbData(await sb.from("tests").select("content").eq("id", testId).single());
+                const obj = { ...row.content, id: testId };
                 appState.loadedTestsMap[testId] = obj;
                 return obj;
             } catch (err) {
@@ -2375,57 +2135,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
             if (testObj) launchExamWithObject(testObj, fromAdmin);
         }
 
-        function launchExamWithObject(testObj, fromAdmin = false) {
-            appState.isExamPreviewFromAdmin = fromAdmin;
-            const catalogMeta = appState.testsIndex.find(t => t.id === testObj.id);
-            if (catalogMeta && catalogMeta.deadline !== undefined) testObj.deadline = catalogMeta.deadline;
-
-            appState.activeTest = testObj;
-            appState.activePassageIdx = 0;
-            appState.activeWritingTaskIdx = 0;
-            appState.examSubmitted = false;
-            appState.readingAnswers = {};
-            appState.readingMultiGroups = {};
-            appState.readingFlags = {};
-            appState.readingResult = null;
-            appState.writingEssays = {};
-            appState.passageHighlightsHtml = {};
-            appState.notesList = [];
-            appState.selectedDragItem = null;
-            appState.tabSwitchCount = 0;
-            appState.pasteBlockedCount = 0;
-            appState.lastTabSwitchAt = 0;
-
-            const durationMins = testObj.durationMinutes || 60;
-            appState.timerTotalSeconds = durationMins * 60;
-            appState.timerSecondsLeft = durationMins * 60;
-
-            if (!fromAdmin) restoreExamProgress(testObj.id);
-
-            const isReading = testObj.skill === "reading";
-            const u = appState.currentUser;
-            document.getElementById("exam-header-title").textContent = testObj.title;
-            document.getElementById("exam-header-student").textContent = fromAdmin
-                ? "Chế độ Giáo viên kiểm tra đề"
-                : `Thí sinh: ${u ? u.name : "Học sinh"} • Lớp: ${u ? u.classCode : "--"} (@${u ? u.username : ""})`;
-
-            document.getElementById("btn-notes-drawer").classList.toggle("hidden", !isReading);
-            document.getElementById("notes-drawer").classList.add("hidden");
-            document.getElementById("exam-result-banner").classList.add("hidden");
-            document.getElementById("reading-weakness-breakdown").classList.add("hidden");
-            document.getElementById("reading-weakness-breakdown").innerHTML = "";
-            document.getElementById("btn-submit-exam").classList.remove("hidden");
-            document.getElementById("view-exam").classList.remove("hidden");
-
-            updateFocusMonitorUI();
-            applyExamTypographyAndTheme();
-            renderNotesDrawer();
-
-            if (isReading) renderReadingExam();
-            else renderWritingExam();
-
-            startExamTimer();
-        }
 
         function saveExamProgress() {
             if (!appState.activeTest || appState.isExamPreviewFromAdmin || appState.examSubmitted) return;
@@ -2622,13 +2331,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
             return nums;
         }
 
-        function renderReadingExam() {
-            const passage = appState.activeTest.passages[appState.activePassageIdx];
-            if (!passage) return;
-            renderReadingPassagePane(passage);
-            renderReadingQuestionsPane(passage);
-            renderReadingBottomNav();
-        }
 
         function renderReadingPassagePane(passage) {
             const leftPane = document.getElementById("exam-left-pane");
@@ -2653,20 +2355,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
             leftPane.scrollTop = 0;
         }
 
-        function renderReadingQuestionsPane(passage) {
-            const rightPane = document.getElementById("exam-right-pane");
-            const groupsHtml = (passage.questionGroups || []).map((group, gIdx) => `
-                <div class="exam-card rounded-2xl border p-4 sm:p-5 space-y-4">
-                    <div class="border-b pb-3" style="border-color: var(--exam-border);">
-                        <div class="font-extrabold text-sm sm:text-base text-red-600">${escapeHtml(group.title || "Questions")}</div>
-                        <p class="text-xs sm:text-sm exam-muted mt-1 leading-relaxed">${escapeHtml(group.instruction || "")}</p>
-                    </div>
-                    <div class="space-y-4">${renderQuestionGroupContent(group, passage.id, gIdx)}</div>
-                </div>
-            `).join("");
-            rightPane.innerHTML = `<div class="max-w-3xl mx-auto space-y-6 pb-8">${groupsHtml}</div>`;
-            rightPane.scrollTop = 0;
-        }
 
         function renderQuestionFlagCheckbox(qNum) {
             const flagged = !!appState.readingFlags[qNum];
@@ -2976,38 +2664,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
         function handleBankChipClick(code) { if (appState.examSubmitted) return; appState.selectedDragItem = (appState.selectedDragItem === code) ? null : code; renderReadingQuestionsPaneKeepScroll(); }
         function handleDropZoneClick(qNum) { if (appState.examSubmitted || !appState.selectedDragItem) return; appState.readingAnswers[qNum] = appState.selectedDragItem; appState.selectedDragItem = null; saveExamProgress(); renderReadingQuestionsPaneKeepScroll(); renderReadingBottomNav(); }
 
-        function renderReadingBottomNav() {
-            const bar = document.getElementById("exam-bottom-bar");
-            const test = appState.activeTest;
-            const allQuestions = getAllReadingQuestionNumbers(test);
-
-            const passageTabsHtml = (test.passages || []).map((p, idx) => `
-                <button onclick="switchReadingPassage(${idx})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition shrink-0 ${idx === appState.activePassageIdx ? "bg-slate-900 text-white shadow-xs" : "bg-white hover:bg-slate-200 text-slate-700 border border-slate-300"}">
-                    ${escapeHtml(p.label || `Passage ${idx + 1}`)}
-                </button>
-            `).join("");
-
-            const pillsHtml = allQuestions.map(item => {
-                const qNum = item.number;
-                const answered = !!(appState.readingAnswers[qNum] && String(appState.readingAnswers[qNum]).trim());
-                const flagged = !!appState.readingFlags[qNum];
-                let pillStyle = "bg-white text-slate-700 border-slate-300 hover:border-red-500";
-                if (appState.examSubmitted && appState.readingResult) {
-                    const detail = appState.readingResult.details.find(d => d.number === qNum);
-                    pillStyle = detail && detail.isCorrect ? "bg-emerald-600 text-white border-emerald-600" : "bg-red-600 text-white border-red-600";
-                } else if (answered) {
-                    pillStyle = "bg-red-600 text-white border-red-600";
-                }
-                return `
-                    <button onclick="jumpToReadingQuestion(${qNum}, ${item.passageIdx})" class="relative w-7 h-7 rounded-lg border text-xs font-bold transition shrink-0 flex items-center justify-center ${pillStyle}">
-                        ${qNum}
-                        ${flagged ? `<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-white"></span>` : ""}
-                    </button>
-                `;
-            }).join("");
-
-            bar.innerHTML = `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"><div class="flex items-center gap-1.5 overflow-x-auto ielts-scroll">${passageTabsHtml}</div><div class="flex items-center gap-1 overflow-x-auto ielts-scroll">${pillsHtml}</div></div>`;
-        }
 
         function switchReadingPassage(idx) { saveCurrentPassageHighlights(); appState.activePassageIdx = idx; hideHighlightToolbar(); renderReadingExam(); }
 
@@ -3271,7 +2927,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     </button>
                 `;
             }).join("");
-            bar.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2">${tabsHtml}</div><div class="text-xs text-slate-500 hidden sm:block">Bài viết tự động gửi về Google Sheets của giáo viên.</div></div>`;
+            bar.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2">${tabsHtml}</div><div class="text-xs text-slate-500 hidden sm:block">Bài viết tự động gửi cho giáo viên khi nộp.</div></div>`;
         }
 
         function switchWritingTask(idx) { appState.activeWritingTaskIdx = idx; renderWritingExam(); }
@@ -3280,113 +2936,8 @@ Sử dụng chính xác cấu trúc mẫu sau:
         /* =========================================================
            SUBMISSION, WEAKNESS BREAKDOWN & DELIVERY
            ========================================================= */
-        function confirmSubmitExam() {
-            if (appState.examSubmitted) return;
-            let msg = "";
-            if (appState.activeTest.skill === "reading") {
-                const allQ = getAllReadingQuestionNumbers(appState.activeTest);
-                const answered = allQ.filter(q => appState.readingAnswers[q.number] && String(appState.readingAnswers[q.number]).trim()).length;
-                msg = `Bạn đã trả lời <strong>${answered}/${allQ.length}</strong> câu hỏi Reading.`;
-            } else {
-                msg = `Thống kê bài viết: ${(appState.activeTest.tasks || []).map(t => `${t.title}: <strong>${countWords(appState.writingEssays[t.id] || "")} từ</strong>`).join(" • ")}.`;
-            }
 
-            openModal({
-                title: "Xác nhận nộp bài?",
-                body: `<div class="space-y-2 text-sm text-slate-600"><div>${msg}</div><p>Hệ thống sẽ chốt bài làm${appState.activeTest.skill === "reading" ? ", tự động chấm điểm kèm phân tích điểm yếu & giải thích" : ""} và gửi kết quả về giáo viên.</p></div>`,
-                confirmText: "Nộp bài ngay",
-                confirmClass: "bg-emerald-600 hover:bg-emerald-700",
-                onConfirm: () => submitExamNow()
-            });
-        }
 
-        function submitExamNow() {
-            if (appState.examSubmitted) return;
-            appState.examSubmitted = true;
-            stopExamTimer();
-            localStorage.removeItem(getStudentProgressKey(appState.activeTest.id));
-
-            document.getElementById("btn-submit-exam").classList.add("hidden");
-            document.getElementById("exam-result-banner").classList.remove("hidden");
-
-            if (appState.activeTest.skill === "reading") {
-                const result = gradeReadingTest(appState.activeTest);
-                appState.readingResult = result;
-                const badgeText = `Đúng ${result.correctCount}/${result.totalCount} • Band ${result.band.toFixed(1)}`;
-                document.getElementById("result-score-badge").textContent = badgeText;
-                document.getElementById("result-headline").textContent = "Đã chấm xong! Xem báo cáo điểm yếu bên dưới & giải thích ở từng câu.";
-                renderReadingWeaknessBreakdown(result.breakdown);
-                saveStudentCompletionHistory(appState.activeTest.id, badgeText);
-                renderReadingExam();
-            } else {
-                const totalWords = (appState.activeTest.tasks || []).reduce((s, t) => s + countWords(appState.writingEssays[t.id] || ""), 0);
-                const badgeText = `${totalWords} từ • Chờ giáo viên chấm`;
-                document.getElementById("result-score-badge").textContent = badgeText;
-                document.getElementById("result-headline").textContent = "Đã hoàn thành bài thi Writing!";
-                document.getElementById("reading-weakness-breakdown").classList.add("hidden");
-                saveStudentCompletionHistory(appState.activeTest.id, badgeText);
-                renderWritingExam();
-            }
-
-            if (appState.isExamPreviewFromAdmin) {
-                document.getElementById("result-email-status").innerHTML = `<span class="text-rose-700 font-semibold">Đang ở chế độ Xem thử Admin (không gửi vào Google Sheets).</span>`;
-            } else {
-                deliverExamResults();
-            }
-        }
-
-        function gradeReadingTest(testObj) {
-            const details = [];
-            const typeStatsMap = {};
-
-            const recordTypeStat = (groupType, isCorrect) => {
-                const key = groupType || "other";
-                if (!typeStatsMap[key]) typeStatsMap[key] = { type: key, label: QUESTION_TYPE_LABELS[key] || key.toUpperCase(), correct: 0, total: 0 };
-                typeStatsMap[key].total += 1;
-                if (isCorrect) typeStatsMap[key].correct += 1;
-            };
-
-            (testObj.passages || []).forEach(p => {
-                (p.questionGroups || []).forEach((g, gIdx) => {
-                    if (g.type === "mcq_multi") {
-                        const groupKey = `${p.id}_g${gIdx}`;
-                        const firstQ = (g.questions && g.questions[0]) || {};
-                        const qNums = getMultiQuestionNumbers(g);
-                        const userPicked = (appState.readingMultiGroups[groupKey] || []).map(x => x.toUpperCase());
-                        const correctSet = (g.answers || firstQ.answers || []).map(x => String(x).trim().toUpperCase());
-                        const explanationText = g.explanation || firstQ.explanation || "";
-                        const matchedCorrect = userPicked.filter(x => correctSet.includes(x));
-                        qNums.forEach((qNum, idx) => {
-                            const isCorrect = idx < matchedCorrect.length;
-                            recordTypeStat(g.type, isCorrect);
-                            details.push({ number: qNum, groupType: g.type, userAnswer: userPicked[idx] || "", correctAnswers: correctSet, isCorrect, explanation: idx === 0 ? explanationText : "" });
-                        });
-                    } else if (Array.isArray(g.questions)) {
-                        g.questions.forEach(q => {
-                            const rawUser = (appState.readingAnswers[q.number] || "").trim();
-                            const normUser = normalizeAnswer(rawUser);
-                            const correctList = (q.answers || []).map(a => String(a).trim());
-                            const isCorrect = normUser !== "" && correctList.some(ans => {
-                                const normAns = normalizeAnswer(ans);
-                                const ansCode = normalizeAnswer(extractSelectOptionValue(ans));
-                                return normAns === normUser || (ansCode !== "" && ansCode === normUser);
-                            });
-                            recordTypeStat(g.type, isCorrect);
-                            details.push({ number: q.number, groupType: g.type, userAnswer: rawUser, correctAnswers: correctList, isCorrect, explanation: q.explanation || "" });
-                        });
-                    }
-                });
-            });
-
-            details.sort((a, b) => a.number - b.number);
-            const breakdown = Object.values(typeStatsMap)
-                .map(item => ({ ...item, percent: Math.round((item.correct / Math.max(1, item.total)) * 100) }))
-                .sort((a, b) => a.percent - b.percent);
-
-            const correctCount = details.filter(d => d.isCorrect).length;
-            const totalCount = details.length || 1;
-            return { correctCount, totalCount, band: estimateReadingBand(correctCount, totalCount), details, breakdown };
-        }
 
         function renderReadingWeaknessBreakdown(breakdown) {
             const box = document.getElementById("reading-weakness-breakdown");
@@ -3468,95 +3019,28 @@ Sử dụng chính xác cấu trúc mẫu sau:
             return lines.join("\n");
         }
 
-        function buildGoogleSheetsPayload() {
-            const u = appState.currentUser || { name: "Học sinh", username: "", classCode: "" };
-            const spent = appState.timerTotalSeconds - appState.timerSecondsLeft;
-            let scoreSummary = "", bandScore = "-", weaknessSummary = "", details = "";
-
-            if (appState.activeTest.skill === "reading" && appState.readingResult) {
-                const r = appState.readingResult;
-                scoreSummary = `${r.correctCount}/${r.totalCount}`;
-                bandScore = r.band.toFixed(1);
-                weaknessSummary = (r.breakdown || [])
-                    .map(b => `• ${b.label}: ${b.percent}% (${b.correct}/${b.total})`)
-                    .join("\n");
-
-                const formattedItems = r.details.map(d => {
-                    const qCode = `Q${String(d.number).padStart(2, "0")}`;
-                    const ansText = d.userAnswer || "Bỏ trống";
-                    if (d.isCorrect) return `✅ ${qCode}: ${ansText}`;
-                    const rightAns = (d.correctAnswers || []).join("/");
-                    return `❌ ${qCode}: ${ansText} (ĐA: ${rightAns})`;
-                });
-                const lines = [];
-                for (let i = 0; i < formattedItems.length; i += 3) {
-                    lines.push(formattedItems.slice(i, i + 3).join("   |   "));
-                }
-                details = lines.join("\n");
-            } else {
-                const totalWords = appState.activeTest.tasks.reduce((s, t) => s + countWords(appState.writingEssays[t.id] || ""), 0);
-                scoreSummary = `${totalWords} từ`;
-                bandScore = "Chờ chấm tay";
-                weaknessSummary = appState.pasteBlockedCount > 0 ? `⚠️ Chặn Paste: ${appState.pasteBlockedCount} lần` : "✅ Không phát hiện dán văn bản";
-                details = appState.activeTest.tasks.map(t => {
-                    const essay = (appState.writingEssays[t.id] || "").trim() || "(Chưa viết)";
-                    const wc = countWords(appState.writingEssays[t.id] || "");
-                    const minW = t.minWords || 150;
-                    return `【${t.title.toUpperCase()} — ${wc}/${minW}+ từ】\n${essay}`;
-                }).join("\n\n────────────────────────\n\n");
-            }
-
-            return {
-                submittedAt: new Date().toLocaleString("vi-VN"),
-                username: u.username, classCode: u.classCode, studentName: u.name,
-                skill: appState.activeTest.skill.toUpperCase(), testTitle: appState.activeTest.title,
-                deadlineStatus: evaluateDeadlineSubmissionStatus(appState.activeTest.deadline),
-                timeSpent: `${Math.floor(spent / 60)}p ${spent % 60}s`,
-                tabSwitches: appState.tabSwitchCount,
-                scoreSummary, bandScore, weaknessSummary, details
-            };
-        }
 
         async function deliverExamResults() {
             const statusEl = document.getElementById("result-email-status");
             const retryBtn = document.getElementById("btn-retry-submit");
             retryBtn.classList.add("hidden");
-
-            const sheetsUrl = (appState.sheetsWebhookUrl || "").trim();
-            const mailKey = (appState.web3formsKey || "").trim();
-            if (!sheetsUrl && !mailKey) {
-                statusEl.innerHTML = `<span class="text-amber-700">⚠️ Giáo viên chưa gắn Link Google Sheets ở trang Admin. Bấm <strong>Copy kết quả</strong> để gửi giáo viên.</span>`;
-                return;
+            statusEl.innerHTML = `<span class="text-red-700">⏳ Đang nộp bài cho giáo viên...</span>`;
+            const p = buildGoogleSheetsPayload();
+            const row = {
+                username: p.username, student_name: p.studentName || "", class_code: p.classCode || "",
+                test_id: appState.activeTest.id, test_title: p.testTitle, skill: p.skill,
+                deadline_status: p.deadlineStatus || "", time_spent: p.timeSpent || "", tab_switches: Number(p.tabSwitches) || 0,
+                score_summary: String(p.scoreSummary ?? ""), band_score: String(p.bandScore ?? ""),
+                weakness_summary: p.weaknessSummary || "", details: p.details || "", submitted_at: p.submittedAt
+            };
+            try {
+                sbData(await sb.from("submissions").insert(row));
+                appState.sheetsSubmissions = [...(appState.sheetsSubmissions || []), submissionFromRow(row)];
+                statusEl.innerHTML = `<span class="text-emerald-700 font-semibold">✅ Đã nộp bài cho giáo viên</span>`;
+            } catch (err) {
+                statusEl.innerHTML = `<span class="text-amber-700 font-semibold">❌ Chưa nộp được (${escapeHtml(err.message)}). Bấm "Gửi lại kết quả".</span>`;
+                retryBtn.classList.remove("hidden");
             }
-
-            statusEl.innerHTML = `<span class="text-red-700">⏳ Đang nộp bài làm vào hệ thống của giáo viên...</span>`;
-            const statuses = [];
-            let hasError = false;
-
-            if (sheetsUrl) {
-                try { await postPayloadToGoogleSheets(sheetsUrl, buildGoogleSheetsPayload()); statuses.push("✅ Đã ghi vào Google Sheets"); }
-                catch (err) { hasError = true; statuses.push("❌ Lỗi gửi Google Sheets"); }
-            }
-
-            if (mailKey) {
-                try {
-                    const u = appState.currentUser || { name: "Học sinh", classCode: "" };
-                    const subject = appState.activeTest.skill === "reading"
-                        ? `[IELTS Reading][${u.classCode}] ${u.name} - ${appState.readingResult.correctCount}/${appState.readingResult.totalCount}`
-                        : `[IELTS Writing][${u.classCode}] ${u.name} - ${appState.activeTest.title}`;
-                    const res = await fetch("https://api.web3forms.com/submit", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                        body: JSON.stringify({ access_key: mailKey, subject, from_name: "IELTS Practice", message: buildPlainTextReport() })
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) statuses.push("✅ Đã gửi bản sao Email");
-                    else throw new Error(data.message || "Lỗi gửi mail");
-                } catch (err) { hasError = true; statuses.push("❌ Lỗi gửi Email"); }
-            }
-
-            statusEl.innerHTML = `<span class="${hasError ? "text-amber-700" : "text-emerald-700"} font-semibold">${statuses.join(" • ")}</span>`;
-            if (hasError) retryBtn.classList.remove("hidden");
         }
 
         function copyResultReport() { copyToClipboard(buildPlainTextReport(), "Đã sao chép kết quả bài làm!"); }
@@ -3636,7 +3120,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
         PROMPT_TEMPLATES.homework = `Hãy chuyển toàn bộ file bài tập đính kèm (Ngữ pháp / Viết câu / Đục lỗ / Dịch câu / Sửa lỗi) sang ĐÚNG 1 khối JSON hợp lệ duy nhất (tuyệt đối không viết thêm giải thích hay văn bản nào ngoài khối JSON).
 
 Thông tin chung:
-- "id": "btvn-01" (đặt trùng tên file .json sẽ lưu trên GitHub)
+- "id": "btvn-01" (mã đề, viết không dấu)
 - "skill": "homework"
 - "title": "Tên bài tập (ví dụ: BTVN Buổi 4: Câu đơn, câu ghép, câu phức)"
 
@@ -3735,7 +3219,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
 }`;
 
         // Cập nhật chuyển tab Prompt (thêm homework)
-        switchPromptTemplate = function(skill) {
+        function switchPromptTemplate(skill) {
             appState.activePromptSkill = skill;
             const box = document.getElementById("prompt-template-box");
             if (box) box.textContent = PROMPT_TEMPLATES[skill] || "";
@@ -3751,10 +3235,10 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     ? `px-3 py-1 rounded-lg text-xs font-bold transition ${styles[k]}`
                     : "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200 transition";
             });
-        };
+        }
 
         // Cập nhật kiểm tra JSON (chấp nhận skill: "homework")
-        validateAdminJson = function() {
+        function validateAdminJson() {
             const raw = document.getElementById("admin-json-textarea").value.trim();
             const statusBox = document.getElementById("admin-json-status");
             statusBox.classList.remove("hidden");
@@ -3784,7 +3268,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 statusBox.textContent = `❌ Lỗi JSON: ${err.message}`;
                 return null;
             }
-        };
+        }
 
         function getSkillVisualMeta(skill) {
             if (skill === "reading") return { label: "Reading", badge: "bg-red-50 text-red-700 border-red-200", btn: "bg-red-600 hover:bg-red-700" };
@@ -3792,9 +3276,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             return { label: "Bài tập", badge: "bg-teal-50 text-teal-700 border-teal-200", btn: "bg-teal-600 hover:bg-teal-700" };
         }
 
-        // Cập nhật bảng kho đề Admin để hiển thị nhãn Bài tập
-        const _origRenderAdminTestsTable = renderAdminTestsTable;
-        renderAdminTestsTable = function() {
+        function renderAdminTestsTable() {
             const tbody = document.getElementById("admin-tests-table-body");
             if (appState.testsIndex.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400">Kho đề đang trống. Hãy vào mục <strong>Nạp đề từ AI (JSON)</strong> hoặc <strong>Tạo đề Writing nhanh</strong> để thêm đề.</td></tr>`;
@@ -3821,7 +3303,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                             <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase border ${sm.badge}">${sm.label}</span></td>
                             <td class="px-5 py-3.5">
                                 <div class="font-bold text-slate-900">${escapeHtml(t.title)}</div>
-                                <div class="text-xs text-slate-500 font-mono mt-0.5">tests/${escapeHtml(fileName)}</div>
+                                <div class="text-xs text-slate-500 font-mono mt-0.5">Mã đề: ${escapeHtml(t.id)}</div>
                             </td>
                             <td class="px-5 py-3.5"><div class="flex flex-wrap gap-1">${targetBadges}</div></td>
                             <td class="px-5 py-3.5 whitespace-nowrap">${deadlineBadge}</td>
@@ -3836,19 +3318,11 @@ Sử dụng chính xác cấu trúc mẫu sau:
                         </tr>`;
                 }).join("");
             }
-            const cleanCatalog = appState.testsIndex.map(t => ({
-                id: t.id, file: t.file || `${t.id}.json`, skill: t.skill,
-                classCodes: Array.isArray(t.classCodes) ? t.classCodes : [],
-                assignedStudents: Array.isArray(t.assignedStudents) ? t.assignedStudents : [],
-                deadline: t.deadline || "",
-                title: t.title, subtitle: t.subtitle || "",
-                durationMinutes: t.durationMinutes || 60, level: t.level || "Academic"
-            }));
-            document.getElementById("admin-catalog-json-preview").textContent = JSON.stringify(cleanCatalog, null, 2);
-        };
+            syncTable("tests", appState.testsIndex.map(testToRow), row => ({ content: appState.loadedTestsMap[row.id] }));
+        }
 
         // Cập nhật danh sách bài tập Học sinh để hiện nhãn Bài tập (teal)
-        renderHomeTestList = function() {
+        function renderHomeTestList() {
             const user = appState.currentUser;
             if (!user || user.role !== "student") return;
             const grid = document.getElementById("test-list-grid");
@@ -3880,6 +3354,9 @@ Sử dụng chính xác cấu trúc mẫu sau:
 
             if (appState.homeFilter === "vocab") return;
             const filtered = myAssignedTests.filter(t => appState.homeFilter === "all" || t.skill === appState.homeFilter);
+            // Việc cần làm lên đầu: đang làm dở → chưa làm (hạn gần trước) → đã nộp
+            const rank = t => historyMap[t.id] ? 2 : (localStorage.getItem(getStudentProgressKey(t.id)) ? 0 : 1);
+            filtered.sort((a, b) => rank(a) - rank(b) || String(a.deadline || "9999").localeCompare(String(b.deadline || "9999")));
             document.getElementById("test-count-badge").textContent = `${filtered.length} đề`;
 
             if (filtered.length === 0) {
@@ -3921,10 +3398,10 @@ Sử dụng chính xác cấu trúc mẫu sau:
                         </div>
                     </div>`;
             }).join("");
-        };
+        }
 
         // Mở phòng thi hỗ trợ cả skill: "homework"
-        launchExamWithObject = function(testObj, fromAdmin = false) {
+        function launchExamWithObject(testObj, fromAdmin = false) {
             appState.isExamPreviewFromAdmin = fromAdmin;
             const catalogMeta = appState.testsIndex.find(t => t.id === testObj.id);
             if (catalogMeta && catalogMeta.deadline !== undefined) testObj.deadline = catalogMeta.deadline;
@@ -3984,10 +3461,10 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 renderWritingExam();
             }
             startExamTimer();
-        };
+        }
 
         // Tự động chuyển giao diện 1 cột rộng khi phần bài tập không có đoạn văn đọc (paragraphs rỗng)
-        renderReadingExam = function() {
+        function renderReadingExam() {
             const passage = appState.activeTest.passages[appState.activePassageIdx];
             if (!passage) return;
             const hasParagraphs = Array.isArray(passage.paragraphs) && passage.paragraphs.length > 0;
@@ -4013,9 +3490,9 @@ Sử dụng chính xác cấu trúc mẫu sau:
 
             renderReadingQuestionsPane(passage);
             renderReadingBottomNav();
-        };
+        }
 
-        renderReadingQuestionsPane = function(passage) {
+        function renderReadingQuestionsPane(passage) {
             const rightPane = document.getElementById("exam-right-pane");
             const hasParagraphs = Array.isArray(passage.paragraphs) && passage.paragraphs.length > 0;
             const headerHtml = !hasParagraphs && passage.title
@@ -4032,7 +3509,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             `).join("");
             rightPane.innerHTML = `<div class="${hasParagraphs ? "max-w-3xl" : "max-w-4xl"} mx-auto space-y-6 pb-8">${headerHtml}${groupsHtml}</div>`;
             rightPane.scrollTop = 0;
-        };
+        }
 
         // Hiển thị phản hồi riêng cho câu Tự luận (open_text)
         const _origRenderQuestionFeedbackBlock = renderQuestionFeedbackBlock;
@@ -4108,46 +3585,9 @@ Sử dụng chính xác cấu trúc mẫu sau:
             return _origRenderQuestionGroupContent(group, passageId, gIdx);
         };
 
-        // Cập nhật màu ô số câu ở thanh điều hướng bên dưới cho câu tự luận
-        renderReadingBottomNav = function() {
-            const bar = document.getElementById("exam-bottom-bar");
-            const test = appState.activeTest;
-            const allQuestions = getAllReadingQuestionNumbers(test);
-
-            const passageTabsHtml = (test.passages || []).map((p, idx) => `
-                <button onclick="switchReadingPassage(${idx})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition shrink-0 ${idx === appState.activePassageIdx ? "bg-slate-900 text-white shadow-xs" : "bg-white hover:bg-slate-200 text-slate-700 border border-slate-300"}">
-                    ${escapeHtml(p.label || `Phần ${idx + 1}`)}
-                </button>
-            `).join("");
-
-            const pillsHtml = allQuestions.map(item => {
-                const qNum = item.number;
-                const answered = !!(appState.readingAnswers[qNum] && String(appState.readingAnswers[qNum]).trim());
-                const flagged = !!appState.readingFlags[qNum];
-                let pillStyle = "bg-white text-slate-700 border-slate-300 hover:border-red-500";
-                if (appState.examSubmitted && appState.readingResult) {
-                    const detail = appState.readingResult.details.find(d => d.number === qNum);
-                    if (detail && detail.isManual) {
-                        pillStyle = answered ? "bg-rose-600 text-white border-rose-600" : "bg-amber-500 text-white border-amber-500";
-                    } else {
-                        pillStyle = detail && detail.isCorrect ? "bg-emerald-600 text-white border-emerald-600" : "bg-red-600 text-white border-red-600";
-                    }
-                } else if (answered) {
-                    pillStyle = "bg-red-600 text-white border-red-600";
-                }
-                return `
-                    <button onclick="jumpToReadingQuestion(${qNum}, ${item.passageIdx})" class="relative w-7 h-7 rounded-lg border text-xs font-bold transition shrink-0 flex items-center justify-center ${pillStyle}">
-                        ${qNum}
-                        ${flagged ? `<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-white"></span>` : ""}
-                    </button>
-                `;
-            }).join("");
-
-            bar.innerHTML = `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"><div class="flex items-center gap-1.5 overflow-x-auto ielts-scroll">${passageTabsHtml}</div><div class="flex items-center gap-1 overflow-x-auto ielts-scroll">${pillsHtml}</div></div>`;
-        };
 
         // Chấm điểm tách biệt: Phần tự chấm (fill, mcq...) và Phần tự luận (open_text)
-        gradeReadingTest = function(testObj) {
+        function gradeReadingTest(testObj) {
             const details = [];
             const typeStatsMap = {};
             const recordTypeStat = (groupType, isCorrect) => {
@@ -4211,9 +3651,9 @@ Sử dụng chính xác cấu trúc mẫu sau:
             const totalCount = details.length || 1;
             const band = autoTotalCount > 0 ? estimateReadingBand(correctCount, autoTotalCount) : 0;
             return { correctCount, autoTotalCount, manualCount, totalCount, band, details, breakdown };
-        };
+        }
 
-        confirmSubmitExam = function() {
+        function confirmSubmitExam() {
             if (appState.examSubmitted) return;
             const isReadingLike = appState.activeTest.skill === "reading" || appState.activeTest.skill === "homework";
             let msg = "";
@@ -4231,9 +3671,9 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 confirmClass: "bg-emerald-600 hover:bg-emerald-700",
                 onConfirm: () => submitExamNow()
             });
-        };
+        }
 
-        submitExamNow = function() {
+        function submitExamNow() {
             if (appState.examSubmitted) return;
             appState.examSubmitted = true;
             stopExamTimer();
@@ -4275,13 +3715,13 @@ Sử dụng chính xác cấu trúc mẫu sau:
             }
 
             if (appState.isExamPreviewFromAdmin) {
-                document.getElementById("result-email-status").innerHTML = `<span class="text-rose-700 font-semibold">Đang ở chế độ Xem thử Admin (không gửi vào Google Sheets).</span>`;
+                document.getElementById("result-email-status").innerHTML = `<span class="text-rose-700 font-semibold">Đang ở chế độ Xem thử Admin (không nộp bài).</span>`;
             } else {
                 deliverExamResults();
             }
-        };
+        }
 
-        buildGoogleSheetsPayload = function() {
+        function buildGoogleSheetsPayload() {
             const u = appState.currentUser || { name: "Học sinh", username: "", classCode: "" };
             const spent = appState.timerTotalSeconds - appState.timerSecondsLeft;
             let scoreSummary = "", bandScore = "-", weaknessSummary = "", details = "";
@@ -4339,7 +3779,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 tabSwitches: appState.tabSwitchCount,
                 scoreSummary, bandScore, weaknessSummary, details
             };
-        };
+        }
 
         /* =========================================================
            PHẦN B: KHO TỪ VỰNG (ADMIN UP BỘ TỪ + HỌC SINH HỌC TRỰC TIẾP)
@@ -4363,10 +3803,9 @@ Sử dụng chính xác cấu trúc mẫu sau:
             matchStartTime: 0
         };
 
-        // Ghi đè setAdminTab để hỗ trợ tab "vocab"
-        setAdminTab = function(tabName) {
+        function setAdminTab(tabName) {
             appState.adminTab = tabName;
-            ["overview", "students", "import", "writing-builder", "vocab", "settings"].forEach(t => {
+            ["overview", "students", "import", "writing-builder", "vocab", "handouts", "settings"].forEach(t => {
                 const sec = document.getElementById(`admin-tab-${t}`);
                 if (sec) sec.classList.toggle("hidden", t !== tabName);
                 const navBtn = document.getElementById(`admin-nav-${t}`);
@@ -4378,57 +3817,11 @@ Sử dụng chính xác cấu trúc mẫu sau:
             });
             if (tabName === "students" && !appState.sheetsSubmissionsLoaded) fetchSubmissionsFromSheets(false);
             if (tabName === "vocab") loadTeacherVocabDecks().then(() => renderAdminVocabSection());
+            if (tabName === "handouts") loadHandoutsFromServer().then(() => renderAdminHandoutsSection());
             renderAdminDashboard();
-        };
-
-        // Ghi đè setHomeFilter hỗ trợ cả homework và vocab
-        setHomeFilter = function(skill) {
-            appState.homeFilter = skill;
-            ["all", "reading", "writing", "homework", "vocab"].forEach(k => {
-                const btn = document.getElementById(`filter-btn-${k}`);
-                if (!btn) return;
-                btn.className = k === skill
-                    ? "px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-slate-900 text-white"
-                    : "px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-slate-100";
-            });
-            const grid = document.getElementById("test-list-grid");
-            const vocabBox = document.getElementById("student-vocab-workspace");
-            if (skill === "vocab") {
-                grid.classList.add("hidden");
-                vocabBox.classList.remove("hidden");
-                initStudentVocabData().then(() => renderVocabWorkspace());
-            } else {
-                vocabBox.classList.add("hidden");
-                grid.classList.remove("hidden");
-                renderHomeTestList();
-            }
-        };
-
-        async function loadTeacherVocabDecks(forceReload = false) {
-            if (vocabState.teacherDecksLoaded && !forceReload) return;
-            try {
-                const res = await fetch("tests/tu-vung-mau.json", { cache: "no-store" });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (Array.isArray(data)) {
-                        vocabState.teacherDecks = data.map((d, dIdx) => ({
-                            id: d.id || `gv_deck_${dIdx}`,
-                            title: String(d.title || "Bộ từ vựng").trim(),
-                            description: String(d.description || "").trim(),
-                            classCodes: Array.isArray(d.classCodes) && d.classCodes.length ? d.classCodes.map(c => String(c).toUpperCase()) : ["ALL"],
-                            isTeacher: true,
-                            cards: (d.cards || []).map((c, cIdx) => ({
-                                id: c.id || `${d.id || dIdx}_c${cIdx}`,
-                                term: String(c.term || "").trim(),
-                                meaning: String(c.meaning || "").trim(),
-                                example: String(c.example || "").trim()
-                            })).filter(c => c.term && c.meaning)
-                        }));
-                    }
-                }
-            } catch (e) { /* Chưa có tests/tu-vung-mau.json trên GitHub */ }
-            vocabState.teacherDecksLoaded = true;
         }
+
+
 
         function parseVocabLinesByColon(rawText) {
             const lines = String(rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
@@ -4451,33 +3844,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
         }
 
         /* --- ADMIN: QUẢN LÝ KHO TỪ VỰNG --- */
-        function handleAdminAddVocabDeck() {
-            const titleEl = document.getElementById("admin-vocab-title");
-            const clsEl = document.getElementById("admin-vocab-classes");
-            const descEl = document.getElementById("admin-vocab-desc");
-            const rawEl = document.getElementById("admin-vocab-raw");
-
-            const title = (titleEl.value || "").trim();
-            const cards = parseVocabLinesByColon(rawEl.value);
-            if (!title) return showToast("Vui lòng nhập Tên bộ từ vựng.", "warning");
-            if (cards.length === 0) return showToast("Chưa nhận diện được từ nào. Nhập đúng dạng: tiếng anh : định nghĩa", "warning");
-
-            const classCodes = parseClassCodes(clsEl.value);
-            const newDeck = {
-                id: `vocab-${Date.now()}`,
-                title,
-                description: (descEl.value || "").trim(),
-                classCodes: classCodes.length ? classCodes : ["ALL"],
-                isTeacher: true,
-                cards: cards.map((c, i) => ({ id: `w${i + 1}`, term: c.term, meaning: c.meaning, example: c.example }))
-            };
-            vocabState.teacherDecks.unshift(newDeck);
-            titleEl.value = "";
-            descEl.value = "";
-            rawEl.value = "";
-            renderAdminVocabSection();
-            showToast(`Đã thêm bộ "${title}" (${cards.length} từ). Hãy copy/tải file tu-vung-mau.json lên GitHub!`, "success");
-        }
 
         function deleteAdminVocabDeck(deckId) {
             vocabState.teacherDecks = vocabState.teacherDecks.filter(d => d.id !== deckId);
@@ -4485,50 +3851,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             showToast("Đã gỡ bộ từ khỏi danh sách.", "info");
         }
 
-        function renderAdminVocabSection() {
-            const tbody = document.getElementById("admin-vocab-table-body");
-            const preview = document.getElementById("admin-vocab-json-preview");
-            if (!tbody || !preview) return;
 
-            if (vocabState.teacherDecks.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-6 text-center text-slate-400">Chưa có bộ từ vựng nào của giáo viên.</td></tr>`;
-            } else {
-                tbody.innerHTML = vocabState.teacherDecks.map(d => `
-                    <tr class="hover:bg-slate-50/80">
-                        <td class="px-5 py-3.5">
-                            <div class="font-bold text-slate-900">${escapeHtml(d.title)}</div>
-                            ${d.description ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(d.description)}</div>` : ""}
-                        </td>
-                        <td class="px-5 py-3.5 font-bold text-rose-700">${d.cards.length} từ</td>
-                        <td class="px-5 py-3.5">
-                            <div class="flex flex-wrap gap-1">
-                                ${(d.classCodes || ["ALL"]).map(c => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">${escapeHtml(c)}</span>`).join("")}
-                            </div>
-                        </td>
-                        <td class="px-5 py-3.5 text-right space-x-1.5">
-                            <button onclick="openVocabDeckPreviewModal('${escapeAttr(d.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Xem từ</button>
-                            <button onclick="deleteAdminVocabDeck('${escapeAttr(d.id)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">Xóa</button>
-                        </td>
-                    </tr>
-                `).join("");
-            }
-
-            const exportData = vocabState.teacherDecks.map(d => ({
-                id: d.id, title: d.title, description: d.description || "",
-                classCodes: d.classCodes || ["ALL"],
-                cards: d.cards.map(c => ({ id: c.id, term: c.term, meaning: c.meaning, example: c.example || "" }))
-            }));
-            preview.textContent = JSON.stringify(exportData, null, 2);
-        }
-
-        function copyTeacherVocabJson() {
-            const el = document.getElementById("admin-vocab-json-preview");
-            if (el) copyToClipboard(el.textContent, "Đã copy tu-vung-mau.json!");
-        }
-        function downloadTeacherVocabJson() {
-            const el = document.getElementById("admin-vocab-json-preview");
-            if (el) { downloadTextFile("tu-vung-mau.json", el.textContent); showToast("Đã tải tu-vung-mau.json!", "success"); }
-        }
 
         /* --- STUDENT: HỌC TỪ VỰNG (BỘ CỦA GIÁO VIÊN + BỘ CÁ NHÂN) --- */
         function getStudentVocabStorageKey() {
@@ -4568,14 +3891,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
             saveStudentMasteredMap();
         }
 
-        function getTeacherDecksForCurrentStudent() {
-            const u = appState.currentUser;
-            const uClass = u ? String(u.classCode || "").toUpperCase() : "";
-            return vocabState.teacherDecks.filter(d => {
-                const classes = Array.isArray(d.classCodes) ? d.classCodes.map(c => String(c).toUpperCase()) : ["ALL"];
-                return !u || u.role === "admin" || classes.includes("ALL") || (!!uClass && classes.includes(uClass));
-            });
-        }
 
         function findAnyVocabDeck(deckId) {
             return vocabState.teacherDecks.find(d => d.id === deckId) || vocabState.decks.find(d => d.id === deckId) || null;
@@ -5059,43 +4374,21 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
     /* =========================================================
            NÂNG CẤP: GIAO BỘ TỪ VỰNG CHO RIÊNG TỪNG HỌC SINH
            ========================================================= */
-        loadTeacherVocabDecks = async function(forceReload = false) {
+        const vocabFromRow = r => ({ id: r.id, title: r.title, description: r.description || "", classCodes: r.class_codes || [], assignedStudents: r.assigned_students || [], isTeacher: true, cards: r.cards || [] });
+        const vocabToRow = d => ({ id: d.id, title: d.title, description: d.description || "", class_codes: d.classCodes || [], assigned_students: d.assignedStudents || [],
+            cards: (d.cards || []).map(c => ({ id: c.id, term: String(c.term || "").trim(), meaning: String(c.meaning || "").trim(), example: String(c.example || "").trim() })).filter(c => c.term && c.meaning) });
+
+        async function loadTeacherVocabDecks(forceReload = false) {
             if (vocabState.teacherDecksLoaded && !forceReload) return;
             try {
-                const res = await fetch("tests/tu-vung-mau.json", { cache: "no-store" });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (Array.isArray(data)) {
-                        vocabState.teacherDecks = data.map((d, dIdx) => {
-                            const assignedStudents = Array.isArray(d.assignedStudents)
-                                ? d.assignedStudents.map(u => String(u).trim().toLowerCase()).filter(Boolean)
-                                : [];
-                            const rawClasses = Array.isArray(d.classCodes)
-                                ? d.classCodes.map(c => String(c).trim().toUpperCase()).filter(Boolean)
-                                : [];
-                            const classCodes = (rawClasses.length === 0 && assignedStudents.length === 0) ? ["ALL"] : rawClasses;
-                            return {
-                                id: d.id || `gv_deck_${dIdx}`,
-                                title: String(d.title || "Bộ từ vựng").trim(),
-                                description: String(d.description || "").trim(),
-                                classCodes,
-                                assignedStudents,
-                                isTeacher: true,
-                                cards: (d.cards || []).map((c, cIdx) => ({
-                                    id: c.id || `${d.id || dIdx}_c${cIdx}`,
-                                    term: String(c.term || "").trim(),
-                                    meaning: String(c.meaning || "").trim(),
-                                    example: String(c.example || "").trim()
-                                })).filter(c => c.term && c.meaning)
-                            };
-                        });
-                    }
-                }
-            } catch (e) {}
+                const rows = sbData(await sb.from("vocab_decks").select("*").order("created_at", { ascending: false }));
+                vocabState.teacherDecks = rows.map(vocabFromRow);
+                rememberSynced("vocab_decks", vocabState.teacherDecks.map(vocabToRow));
+            } catch (err) { showToast("Không tải được bộ từ vựng: " + err.message, "error"); }
             vocabState.teacherDecksLoaded = true;
-        };
+        }
 
-        handleAdminAddVocabDeck = function() {
+        function handleAdminAddVocabDeck() {
             const titleEl = document.getElementById("admin-vocab-title");
             const clsEl = document.getElementById("admin-vocab-classes");
             const stuEl = document.getElementById("admin-vocab-students");
@@ -5129,8 +4422,8 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
             descEl.value = "";
             rawEl.value = "";
             renderAdminVocabSection();
-            showToast(`Đã thêm bộ "${title}" (${cards.length} từ). Nhớ tải/copy tu-vung-mau.json lên GitHub!`, "success");
-        };
+            showToast(`Đã thêm bộ "${title}" (${cards.length} từ).`, "success");
+        }
 
         function openAssignVocabModal(deckId) {
             const target = vocabState.teacherDecks.find(d => d.id === deckId);
@@ -5189,7 +4482,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                         target.classCodes = parseClassCodes(document.getElementById("assign-vocab-classes-input").value);
                     }
                     renderAdminVocabSection();
-                    showToast("Đã cập nhật đối tượng nhận bộ từ! Nhớ cập nhật file tu-vung-mau.json lên GitHub.", "success");
+                    showToast("Đã cập nhật đối tượng nhận bộ từ!", "success");
                 }
             });
         }
@@ -5200,10 +4493,9 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
             if (wrapper) wrapper.className = isAll ? "space-y-4 opacity-45 pointer-events-none" : "space-y-4";
         }
 
-        renderAdminVocabSection = function() {
+        function renderAdminVocabSection() {
             const tbody = document.getElementById("admin-vocab-table-body");
-            const preview = document.getElementById("admin-vocab-json-preview");
-            if (!tbody || !preview) return;
+            if (!tbody) return;
 
             if (vocabState.teacherDecks.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-6 text-center text-slate-400">Chưa có bộ từ vựng nào của giáo viên.</td></tr>`;
@@ -5237,18 +4529,10 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                 }).join("");
             }
 
-            const exportData = vocabState.teacherDecks.map(d => ({
-                id: d.id,
-                title: d.title,
-                description: d.description || "",
-                classCodes: Array.isArray(d.classCodes) ? d.classCodes : [],
-                assignedStudents: Array.isArray(d.assignedStudents) ? d.assignedStudents : [],
-                cards: d.cards.map(c => ({ id: c.id, term: c.term, meaning: c.meaning, example: c.example || "" }))
-            }));
-            preview.textContent = JSON.stringify(exportData, null, 2);
-        };
+            syncTable("vocab_decks", vocabState.teacherDecks.map(vocabToRow));
+        }
 
-        getTeacherDecksForCurrentStudent = function() {
+        function getTeacherDecksForCurrentStudent() {
             const u = appState.currentUser;
             if (!u || u.role === "admin") return vocabState.teacherDecks;
             const uName = String(u.username || "").toLowerCase();
@@ -5258,7 +4542,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                 const students = Array.isArray(d.assignedStudents) ? d.assignedStudents.map(s => String(s).toLowerCase()) : [];
                 return classes.includes("ALL") || students.includes(uName) || (!!uClass && classes.includes(uClass));
             });
-        };
+        }
 
         const _origRenderVocabDeckCardHtml = renderVocabDeckCardHtml;
         renderVocabDeckCardHtml = function(deck, isTeacher) {
@@ -5281,7 +4565,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
             return "bg-white hover:bg-slate-200 text-slate-700 border-slate-300";
         }
 
-        renderReadingBottomNav = function() {
+        function renderReadingBottomNav() {
             const bar = document.getElementById("exam-bottom-bar");
             const test = appState.activeTest;
             const allQuestions = getAllReadingQuestionNumbers(test);
@@ -5320,7 +4604,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
             }).join("");
 
             bar.innerHTML = `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"><div class="flex items-center gap-1.5 overflow-x-auto ielts-scroll">${passageTabsHtml}</div><div class="flex items-center gap-1 overflow-x-auto ielts-scroll">${pillsHtml}</div></div>`;
-        };
+        }
     /* =========================================================
            MODULE TÀI LIỆU RIÊNG SAU BUỔI HỌC CHO TỪNG HỌC SINH
            ========================================================= */
@@ -5330,24 +4614,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
             readIds: {}
         };
 
-        const _prevSetAdminTabForHandouts = setAdminTab;
-        setAdminTab = function(tabName) {
-            _prevSetAdminTabForHandouts(tabName);
-            const sec = document.getElementById("admin-tab-handouts");
-            const navBtn = document.getElementById("admin-nav-handouts");
-            if (sec) sec.classList.toggle("hidden", tabName !== "handouts");
-            if (navBtn) {
-                navBtn.className = tabName === "handouts"
-                    ? "admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-red-600 text-white"
-                    : "admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white";
-            }
-            if (tabName === "handouts") {
-                loadHandoutsFromServer().then(() => renderAdminHandoutsSection());
-            }
-        };
-
-        const _prevSetHomeFilterForHandouts = setHomeFilter;
-        setHomeFilter = function(skill) {
+        function setHomeFilter(skill) {
             appState.homeFilter = skill;
             ["all", "reading", "writing", "homework", "vocab", "handouts"].forEach(k => {
                 const btn = document.getElementById(`filter-btn-${k}`);
@@ -5371,31 +4638,18 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
             } else {
                 renderHomeTestList();
             }
-        };
+        }
+
+        const handoutFromRow = r => ({ id: r.id, title: r.title, content: r.content || "", note: r.note || "", createdAt: r.created_label || "", assignedStudents: r.assigned_students || [], classCodes: r.class_codes || [] });
+        const handoutToRow = h => ({ id: h.id, title: h.title, content: String(h.content || ""), note: String(h.note || "").trim(), created_label: String(h.createdAt || ""), class_codes: h.classCodes || [], assigned_students: h.assignedStudents || [] });
 
         async function loadHandoutsFromServer(forceReload = false) {
             if (handoutState.loaded && !forceReload) return;
             try {
-                const res = await fetch("tests/tai-lieu-rieng.json", { cache: "no-store" });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (Array.isArray(data)) {
-                        handoutState.items = data.map((item, idx) => ({
-                            id: item.id || `ho_${idx}`,
-                            title: String(item.title || "Tài liệu buổi học").trim(),
-                            content: String(item.content || ""),
-                            note: String(item.note || "").trim(),
-                            createdAt: String(item.createdAt || new Date().toLocaleDateString("vi-VN")),
-                            assignedStudents: Array.isArray(item.assignedStudents)
-                                ? item.assignedStudents.map(u => String(u).trim().toLowerCase()).filter(Boolean)
-                                : [],
-                            classCodes: Array.isArray(item.classCodes)
-                                ? item.classCodes.map(c => String(c).trim().toUpperCase()).filter(Boolean)
-                                : []
-                        }));
-                    }
-                }
-            } catch (e) { /* Chưa có file tests/tai-lieu-rieng.json trên GitHub */ }
+                const rows = sbData(await sb.from("handouts").select("*").order("created_at", { ascending: false }));
+                handoutState.items = rows.map(handoutFromRow);
+                rememberSynced("handouts", handoutState.items.map(handoutToRow));
+            } catch (err) { showToast("Không tải được tài liệu: " + err.message, "error"); }
             handoutState.loaded = true;
         }
 
@@ -5451,7 +4705,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
             contentEl.value = "";
 
             renderAdminHandoutsSection();
-            showToast(`Đã lưu tài liệu "${title}". Hãy tải/copy tai-lieu-rieng.json lên GitHub!`, "success");
+            showToast(`Đã lưu tài liệu "${title}".`, "success");
         }
 
         function deleteAdminHandout(handoutId) {
@@ -5504,7 +4758,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                     target.assignedStudents = [...document.querySelectorAll(".ho-student-cb:checked")].map(el => el.value.toLowerCase());
                     target.classCodes = parseClassCodes(document.getElementById("ho-assign-classes").value);
                     renderAdminHandoutsSection();
-                    showToast("Đã cập nhật người nhận tài liệu! Nhớ tải lại tai-lieu-rieng.json lên GitHub.", "success");
+                    showToast("Đã cập nhật người nhận tài liệu!", "success");
                 }
             });
         }
@@ -5545,8 +4799,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
 
         function renderAdminHandoutsSection() {
             const tbody = document.getElementById("admin-handouts-table-body");
-            const preview = document.getElementById("admin-handouts-json-preview");
-            if (!tbody || !preview) return;
+            if (!tbody) return;
 
             if (handoutState.items.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="4" class="px-5 py-6 text-center text-slate-400">Chưa có tài liệu riêng nào được tạo.</td></tr>`;
@@ -5572,18 +4825,10 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                 }).join("");
             }
 
-            preview.textContent = JSON.stringify(handoutState.items, null, 2);
+            syncTable("handouts", handoutState.items.map(handoutToRow));
         }
 
-        function copyHandoutsJson() {
-            const el = document.getElementById("admin-handouts-json-preview");
-            if (el) copyToClipboard(el.textContent, "Đã copy tai-lieu-rieng.json!");
-        }
 
-        function downloadHandoutsJson() {
-            const el = document.getElementById("admin-handouts-json-preview");
-            if (el) { downloadTextFile("tai-lieu-rieng.json", el.textContent); showToast("Đã tải tai-lieu-rieng.json!", "success"); }
-        }
 
         function getHandoutsForCurrentStudent() {
             const u = appState.currentUser;
