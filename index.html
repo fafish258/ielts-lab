@@ -288,7 +288,7 @@
                 </button>
                 <button onclick="setAdminTab('settings')" id="admin-nav-settings"
                     class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white">
-                    <span>⚙️ Supabase &amp; Chuyển dữ liệu</span>
+                    <span>⚙️  &amp; Chuyển dữ liệu</span>
                 </button>
             </nav>
 
@@ -429,10 +429,8 @@
                             <table class="w-full text-left border-collapse text-sm">
                                 <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-200">
                                     <tr>
-                                        <th class="px-5 py-3">Vai trò</th>
-                                        <th class="px-5 py-3">Họ và tên</th>
-                                        <th class="px-5 py-3">Tên đăng nhập / Mật khẩu</th>
-                                        <th class="px-5 py-3">Mã lớp &amp; Tiến độ</th>
+                                        <th class="px-5 py-3">Học sinh</th>
+                                        <th class="px-5 py-3">Lớp &amp; Tiến độ</th>
                                         <th class="px-5 py-3 text-right">Thao tác</th>
                                     </tr>
                                 </thead>
@@ -1571,31 +1569,27 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 return `
                     <tr onclick="${!isAdmin ? `selectAdminStudent('${escapeAttr(acc.username)}')` : ""}"
                         class="${!isAdmin ? "cursor-pointer" : ""} ${isSelected ? "bg-rose-50/90" : "hover:bg-slate-50/80"} transition">
-                        <td class="px-5 py-3.5">
-                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase border ${isAdmin ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-emerald-50 text-emerald-700 border-emerald-200"}">${isAdmin ? "Giáo viên" : "Học sinh"}</span>
-                        </td>
-                        <td class="px-5 py-3.5">
-                            <div class="font-bold text-slate-900 flex items-center gap-2">
-                                <span>${escapeHtml(acc.name)}</span>
+                        <td class="px-5 py-3">
+                            <div class="flex items-center gap-2 whitespace-nowrap">
+                                <span class="font-bold text-slate-900">${escapeHtml(acc.name)}</span>
+                                ${isAdmin ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-rose-50 text-rose-700 border border-rose-200">Giáo viên</span>` : ""}
                                 ${isSelected ? `<span class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">Đang xem</span>` : ""}
                             </div>
+                            <div class="font-mono text-xs text-slate-500 mt-0.5">@${escapeHtml(acc.username)}</div>
                         </td>
-                        <td class="px-5 py-3.5 font-mono text-xs">
-                            <span class="text-slate-900 font-bold">${escapeHtml(acc.username)}</span>
-                            <span class="text-slate-400 mx-1">/</span>
-                            <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 font-sans">${acc.passwordHash ? "🔒 đã mã hóa" : "⚠️ chưa đặt"}</span>
-                        </td>
-                        <td class="px-5 py-3.5 text-xs">
+                        <td class="px-5 py-3 text-xs">
                             ${isAdmin
-                                ? `<span class="text-slate-500">Toàn quyền (${assignedTests.length} đề)</span>`
-                                : `<span class="px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200 font-bold mr-1.5">${escapeHtml(acc.classCode)}</span>
-                                   <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">Đã làm ${doneCount}/${assignedTests.length} đề</span>`
+                                ? `<span class="text-slate-500 whitespace-nowrap">Toàn quyền (${assignedTests.length} đề)</span>`
+                                : `<div class="flex flex-wrap items-center gap-1.5">
+                                       <span class="px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200 font-bold whitespace-nowrap">${escapeHtml(acc.classCode)}</span>
+                                       <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold whitespace-nowrap">Đã làm ${doneCount}/${assignedTests.length} đề</span>
+                                   </div>`
                             }
                         </td>
-                        <td class="px-5 py-3.5 text-right" onclick="event.stopPropagation()">
-                            <div class="inline-flex items-center gap-1.5">
-                                ${!isAdmin ? `<button onclick="selectAdminStudent('${escapeAttr(acc.username)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Xem bài &amp; Điểm</button>` : ""}
-                                <button onclick="openChangePasswordModal('${escapeAttr(acc.username)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition whitespace-nowrap">🔑 Đổi mật khẩu</button>
+                        <td class="px-5 py-3 text-right" onclick="event.stopPropagation()">
+                            <div class="inline-flex items-center gap-1.5 whitespace-nowrap">
+                                ${!isAdmin ? `<button onclick="selectAdminStudent('${escapeAttr(acc.username)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Xem bài</button>` : ""}
+                                <button onclick="openChangePasswordModal('${escapeAttr(acc.username)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">🔑 Mật khẩu</button>
                                 <button onclick="openEditAccountModal('${escapeAttr(acc.username)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Sửa</button>
                                 ${!isAdmin ? `<button onclick="deleteStudentAccount('${escapeAttr(acc.username)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">Xóa</button>` : ""}
                             </div>
@@ -2018,7 +2012,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             openModal({
                 title: "Ghi lại thông tin đăng nhập",
                 body: `
-                    <p class="text-sm text-slate-600 mb-3">Mật khẩu được mã hóa nên <strong>chỉ hiện một lần này</strong>. Hãy copy gửi cho học sinh. Quên thì bấm <strong>🔑 Đổi mật khẩu</strong> để đặt mật khẩu mới.</p>
+                    <p class="text-sm text-slate-600 mb-3">Mật khẩu được mã hóa nên <strong>chỉ hiện một lần này</strong>. Hãy copy gửi cho học sinh. Quên thì bấm <strong>🔑 Mật khẩu</strong> để đặt mật khẩu mới.</p>
                     <pre class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl text-sm font-mono whitespace-pre-wrap">${escapeHtml(text)}</pre>`,
                 confirmText: "Copy & đóng",
                 confirmClass: "bg-rose-600 hover:bg-rose-700",
