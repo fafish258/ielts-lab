@@ -882,9 +882,9 @@ affordable : có giá cả phải chăng"
         /* =========================================================
            KẾT NỐI SUPABASE — dán 2 giá trị ở Project Settings → API (Data API / API Keys)
            ========================================================= */
-        const SUPABASE_URL = "https://yhgpzzaexebjwkuahtws.supabase.co";        // VD: https://abcdxyz.supabase.co
+        const SUPABASE_URL = "";        // VD: https://abcdxyz.supabase.co
         const SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzTsV_CIA58le5YG-Wp3MQ90exxRs_o5RTDpHmzQzKyjNRZorPUfVKyJsEtWLfz6glr/exec";  // link Web app của Google Apps Script (xem file google-sheets-apps-script.js). Để trống = không gửi sang Sheets
-        const SUPABASE_ANON_KEY = "sb_publishable_5-hj-JJpKIh0LddU70pkIA_C_xIkQO-";   // khóa "anon" hoặc "publishable" (công khai). KHÔNG dán service_role / secret key
+        const SUPABASE_ANON_KEY = "";   // khóa "anon" hoặc "publishable" (công khai). KHÔNG dán service_role / secret key
         const LOGIN_EMAIL_DOMAIN = "ielts.local"; // phải khớp với supabase-setup.sql
         const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
         const usernameToEmail = u => `${String(u).trim().toLowerCase()}@${LOGIN_EMAIL_DOMAIN}`;
@@ -1815,9 +1815,13 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     <p style="font-size:13pt;line-height:200%">${para(e.text || "(Học sinh chưa viết phần này)")}</p>`).join("");
             } else {
                 // "Câu n." in đậm, dòng trả lời màu xanh để dễ chấm
-                body = `<h2>Bài làm</h2>` + String(sub.details || "").split(/\n{2,}/).map(block => `<p>${para(block)
+                const line = l => esc(l)
+                    .replace(/^(【[^】]*】.*)$/, "<b>$1</b>")
                     .replace(/^(Câu \d+\.)/, "<b>$1</b>")
-                    .replace(/(→ Trả lời:[^<]*)/, '<span style="color:#1d4ed8">$1</span>')}</p>`).join("");
+                    .replace(/^(→ Trả lời:.*)$/, '<span style="color:#1d4ed8">$1</span>')
+                    .replace(/(❌ \(ĐA: [^)]*\))/, '<span style="color:#b91c1c">$1</span>')
+                    .replace(/✅/, '<span style="color:#15803d">✅</span>');
+                body = `<h2>Bài làm</h2>` + String(sub.details || "").split(/\n{2,}/).map(block => `<p>${block.split("\n").map(line).join("<br>")}</p>`).join("");
             }
             const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
 <head><meta charset="utf-8"><title>${esc(sub.testTitle || "Bài làm")}</title>
@@ -3999,11 +4003,15 @@ Sử dụng chính xác cấu trúc mẫu sau:
         }
 
         function buildSheetDetails(details) {
+            // Câu tự chấm: chỉ ghi câu trả lời + đúng/sai. Câu tự luận: ghi lại đề để chấm
             const texts = getQuestionTexts(appState.activeTest);
-            return details.map(d => {
-                const mark = d.isManual ? "" : (d.isCorrect ? "  ✅" : `  ❌ (ĐA: ${(d.correctAnswers || []).join(" / ")})`);
-                return `Câu ${d.number}. ${texts[d.number] || ""}\n→ Trả lời: ${d.userAnswer || "(bỏ trống)"}${mark}`;
-            }).join("\n\n");
+            const auto = details.filter(d => !d.isManual), manual = details.filter(d => d.isManual);
+            const parts = [];
+            if (auto.length) parts.push(`【PHẦN TỰ CHẤM】 ${auto.filter(d => d.isCorrect).length}/${auto.length} đúng\n` + auto.map(d =>
+                `Câu ${d.number}. ${d.userAnswer || "(bỏ trống)"}  ${d.isCorrect ? "✅" : `❌ (ĐA: ${(d.correctAnswers || []).join(" / ")})`}`).join("\n"));
+            if (manual.length) parts.push(`【PHẦN TỰ LUẬN】\n\n` + manual.map(d =>
+                `Câu ${d.number}. ${texts[d.number] || ""}\n→ Trả lời: ${d.userAnswer || "(bỏ trống)"}`).join("\n\n"));
+            return parts.join("\n\n");
         }
 
         // Gửi 1 dòng sang Google Sheets (no-cors: trình duyệt không đọc được phản hồi của Apps Script)
