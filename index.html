@@ -105,6 +105,22 @@
             .filter-bar > button, .admin-nav-btn, #exam-bottom-bar button { min-height: 40px; }
             #exam-bottom-bar button { min-width: 40px; flex-shrink: 0; }
         }
+        /* Điện thoại: bảng quản trị chuyển thành dạng thẻ, không phải vuốt ngang */
+        @media (max-width: 639px) {
+            .stack-table thead { display: none; }
+            .stack-table tr { display: block; padding: 0.875rem 1rem; }
+            .stack-table td { display: block; padding: 0 !important; text-align: left !important; white-space: normal; }
+            .stack-table td + td { margin-top: 0.5rem; }
+            .stack-table td > div { flex-wrap: wrap; justify-content: flex-start; white-space: normal; }
+            .stack-table td:last-child > div { display: flex; }
+            .stack-table td:last-child button { min-height: 36px; }
+        }
+        /* Phòng thi trên màn hẹp: xem 1 khung (bài đọc HOẶC câu hỏi) toàn màn hình, đổi bằng nút */
+        @media (max-width: 1023px) {
+            #exam-split-container > #exam-left-pane, #exam-split-container > #exam-right-pane { height: 100%; border-bottom-width: 0; }
+            #exam-split-container.mpane-passage > #exam-right-pane, #exam-split-container.mpane-questions > #exam-left-pane { display: none; }
+        }
+        #exam-timer-display.timer-masked { filter: blur(6px); }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
         }
@@ -206,6 +222,7 @@
                     </div>
                     <h2 class="text-2xl sm:text-3xl font-extrabold">Xin chào, <span id="banner-student-name">Học sinh</span>!</h2>
                     <p class="text-xs sm:text-sm text-white/80">Chọn bài tập bên dưới để vào phòng thi máy chuẩn IELTS. Bài làm tự động lưu khi bạn thao tác.</p>
+                    <div id="student-next-up" class="pt-2 empty:hidden"></div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
@@ -274,6 +291,7 @@
             </div>
 
             <nav class="p-3 flex lg:flex-col gap-1.5 overflow-x-auto ielts-scroll">
+                <div class="hidden lg:block px-3.5 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Hằng ngày</div>
                 <button onclick="setAdminTab('overview')" id="admin-nav-overview"
                     class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-rose-600 text-white">
                     <span>📚 Kho đề &amp; Giao bài</span>
@@ -287,6 +305,7 @@
                     class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white">
                     <span>👥 Quản lý Học sinh</span>
                 </button>
+                <div class="hidden lg:block px-3.5 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Thêm nội dung</div>
                 <button onclick="setAdminTab('import')" id="admin-nav-import"
                     class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white">
                     <span>✨ Nạp đề từ AI (JSON)</span>
@@ -303,6 +322,7 @@
                     class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white">
                     <span>📄 Tài liệu riêng HS</span>
                 </button>
+                <div class="hidden lg:block px-3.5 pt-3 pb-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Hệ thống</div>
                 <button onclick="setAdminTab('settings')" id="admin-nav-settings"
                     class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white">
                     <span>⚙️ Supabase &amp; Chuyển dữ liệu</span>
@@ -338,6 +358,8 @@
                         </div>
                     </div>
 
+                    <div id="admin-quickstart"></div>
+
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
                             <div class="text-xs font-semibold text-slate-500">Học sinh đang quản lý</div>
@@ -363,7 +385,7 @@
                             <span class="text-xs text-slate-500">Bấm <strong>Giao bài</strong> để chọn học sinh, lớp và hạn nộp</span>
                         </div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-sm">
+                            <table class="stack-table w-full text-left border-collapse text-sm">
                                 <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-200">
                                     <tr>
                                         <th class="px-5 py-3">Kỹ năng</th>
@@ -416,11 +438,11 @@
                         <h3 class="font-bold text-slate-900 text-sm">+ Tạo tài khoản Học sinh mới</h3>
                         <form onsubmit="handleAddStudentAccount(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] items-end gap-3">
                             <label class="block text-xs font-bold text-slate-700">Họ và tên
-                                <input id="new-stu-name" type="text" required placeholder="Nguyễn Văn A"
+                                <input id="new-stu-name" type="text" required oninput="suggestStudentUsername()" placeholder="Nguyễn Văn A"
                                     class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-normal focus:ring-2 focus:ring-rose-500 outline-none">
                             </label>
                             <label class="block text-xs font-bold text-slate-700">Tên đăng nhập
-                                <input id="new-stu-username" type="text" required placeholder="hocsinh01"
+                                <input id="new-stu-username" type="text" required oninput="this.dataset.touched = this.value ? 1 : ''" placeholder="hocsinh01"
                                     class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono font-normal lowercase focus:ring-2 focus:ring-rose-500 outline-none">
                             </label>
                             <label class="block text-xs font-bold text-slate-700">Mật khẩu
@@ -428,7 +450,7 @@
                                     class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono font-normal focus:ring-2 focus:ring-rose-500 outline-none">
                             </label>
                             <label class="block text-xs font-bold text-slate-700">Mã lớp
-                                <input id="new-stu-class" type="text" required placeholder="K1-PRE"
+                                <input id="new-stu-class" type="text" required data-pick="class1" autocomplete="off" placeholder="K1-PRE"
                                     class="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold uppercase focus:ring-2 focus:ring-rose-500 outline-none">
                             </label>
                             <button type="submit" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition whitespace-nowrap">
@@ -440,10 +462,14 @@
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                         <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                             <h3 class="font-bold text-slate-800 text-sm">Danh sách tài khoản (Bấm vào học sinh để xem bài làm &amp; điểm)</h3>
-                            <span id="submissions-sync-badge" class="text-xs font-semibold text-slate-500">Đang tải điểm...</span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input id="admin-accounts-search" type="search" oninput="renderAdminAccountsTable()" placeholder="🔎 Tìm tên, username, lớp..." aria-label="Tìm học sinh"
+                                    class="w-56 max-w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-rose-500">
+                                <span id="submissions-sync-badge" class="text-xs font-semibold text-slate-500">Đang tải điểm...</span>
+                            </div>
                         </div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-sm">
+                            <table class="stack-table w-full text-left border-collapse text-sm">
                                 <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-200">
                                     <tr>
                                         <th class="px-5 py-3">Học sinh</th>
@@ -494,19 +520,19 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Giao cho Lớp (ALL / K1-PRE):</label>
-                                <input id="admin-json-classes" type="text" value="ALL" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold uppercase outline-none focus:ring-2 focus:ring-rose-500">
+                                <input id="admin-json-classes" data-pick="classes" autocomplete="off" type="text" value="ALL" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold uppercase outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Giao riêng HS (username):</label>
-                                <input id="admin-json-students" type="text" value="" placeholder="VD: hocsinh01, hocsinh02" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono lowercase outline-none focus:ring-2 focus:ring-rose-500">
+                                <input id="admin-json-students" data-pick="students" autocomplete="off" type="text" value="" placeholder="VD: hocsinh01, hocsinh02" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono lowercase outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Hạn nộp bài (tùy chọn):</label>
-                                <input id="admin-json-deadline" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-rose-500">
+                                <input id="admin-json-deadline" data-pick="date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                         </div>
 
-                        <textarea id="admin-json-textarea" rows="9" placeholder="Dán toàn bộ đoạn mã JSON bắt đầu bằng { và kết thúc bằng } vào đây..."
+                        <textarea id="admin-json-textarea" oninput="clearTimeout(window._jsonCheckT); window._jsonCheckT = setTimeout(() => this.value.trim() && validateAdminJson(), 500)" rows="9" placeholder="Dán toàn bộ đoạn mã JSON bắt đầu bằng { và kết thúc bằng } vào đây..."
                             class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-rose-500 outline-none ielts-scroll"></textarea>
 
                         <div id="admin-json-status" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
@@ -540,15 +566,15 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Giao theo Lớp:</label>
-                                <input id="wb-classes" type="text" value="ALL" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold uppercase outline-none focus:ring-2 focus:ring-purple-500">
+                                <input id="wb-classes" data-pick="classes" autocomplete="off" type="text" value="ALL" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold uppercase outline-none focus:ring-2 focus:ring-purple-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Giao riêng HS:</label>
-                                <input id="wb-students" type="text" value="" placeholder="VD: hocsinh01" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono lowercase outline-none focus:ring-2 focus:ring-purple-500">
+                                <input id="wb-students" data-pick="students" autocomplete="off" type="text" value="" placeholder="VD: hocsinh01" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono lowercase outline-none focus:ring-2 focus:ring-purple-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Hạn nộp bài:</label>
-                                <input id="wb-deadline" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-purple-500">
+                                <input id="wb-deadline" data-pick="date" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold outline-none focus:ring-2 focus:ring-purple-500">
                             </div>
                         </div>
 
@@ -610,12 +636,12 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Giao cho Lớp (để trống nếu giao riêng HS):</label>
-                                <input id="admin-vocab-classes" type="text" value="" placeholder="VD: ALL hoặc 4.5, K1-PRE"
+                                <input id="admin-vocab-classes" data-pick="classes" autocomplete="off" type="text" value="" placeholder="VD: ALL hoặc 4.5, K1-PRE"
                                     class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold uppercase outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Giao riêng HS (username):</label>
-                                <input id="admin-vocab-students" type="text" value="" placeholder="VD: levanhai, hocsinh02"
+                                <input id="admin-vocab-students" data-pick="students" autocomplete="off" type="text" value="" placeholder="VD: levanhai, hocsinh02"
                                     class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono lowercase outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                             <div>
@@ -626,7 +652,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-700 mb-1">Danh sách từ (mỗi dòng 1 từ, dạng <code>tiếng anh : định nghĩa</code> hoặc <code>tiếng anh : định nghĩa : ví dụ</code>):</label>
-                            <textarea id="admin-vocab-raw" rows="6" placeholder="whereas : trong khi đó (so sánh tương phản) : Country A rose, whereas Country B fell.
+                            <textarea id="admin-vocab-raw" data-vocab-preview rows="6" placeholder="whereas : trong khi đó (so sánh tương phản) : Country A rose, whereas Country B fell.
 due to : bởi vì (+ danh từ/cụm danh từ)
 affordable : có giá cả phải chăng"
                                 class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-rose-500 ielts-scroll"></textarea>
@@ -643,7 +669,7 @@ affordable : có giá cả phải chăng"
                             <h3 class="font-bold text-slate-800 text-sm">Danh sách bộ từ vựng đang phát hành</h3>
                         </div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-sm">
+                            <table class="stack-table w-full text-left border-collapse text-sm">
                                 <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-200">
                                     <tr>
                                         <th class="px-5 py-3">Tên bộ từ</th>
@@ -674,12 +700,12 @@ affordable : có giá cả phải chăng"
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Giao riêng HS (username):</label>
-                                <input id="admin-ho-students" type="text" placeholder="VD: levanhai, hocsinh02"
+                                <input id="admin-ho-students" data-pick="students" autocomplete="off" type="text" placeholder="VD: levanhai, hocsinh02"
                                     class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono lowercase outline-none focus:ring-2 focus:ring-red-500">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Hoặc giao theo Lớp (tùy chọn):</label>
-                                <input id="admin-ho-classes" type="text" placeholder="VD: 4.5 hoặc để trống"
+                                <input id="admin-ho-classes" data-pick="classes" autocomplete="off" type="text" placeholder="VD: 4.5 hoặc để trống"
                                     class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold uppercase outline-none focus:ring-2 focus:ring-red-500">
                             </div>
                             <div>
@@ -715,7 +741,7 @@ affordable : có giá cả phải chăng"
                             <h3 class="font-bold text-slate-800 text-sm">Danh sách tài liệu riêng đã tạo</h3>
                         </div>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse text-sm">
+                            <table class="stack-table w-full text-left border-collapse text-sm">
                                 <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-200">
                                     <tr>
                                         <th class="px-5 py-3">Tiêu đề tài liệu</th>
@@ -776,10 +802,11 @@ affordable : có giá cả phải chăng"
 
             <!-- Center Timer & Focus Monitor -->
             <div class="flex items-center gap-2">
-                <div id="exam-timer-pill" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 font-mono font-bold text-sm sm:text-base text-emerald-400">
+                <div id="exam-timer-pill" role="button" tabindex="0" title="Bấm để ẩn / hiện đồng hồ" onclick="toggleExamTimerMask()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleExamTimerMask()}" class="cursor-pointer select-none flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 font-mono font-bold text-sm sm:text-base text-emerald-400">
                     <span>⏱</span>
                     <span id="exam-timer-display">60:00</span>
                 </div>
+                <span id="exam-save-status" class="hidden md:inline text-[11px] text-slate-400 whitespace-nowrap" aria-live="polite"></span>
                 <div id="exam-tabwatch-pill" title="Số lần rời khỏi màn hình phòng thi"
                     class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300">
                     <span id="exam-tabwatch-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -832,6 +859,12 @@ affordable : có giá cả phải chăng"
             <div id="reading-weakness-breakdown" class="hidden max-w-7xl mx-auto mt-3 pt-3 border-t border-emerald-200"></div>
         </div>
 
+        <!-- Đổi khung trên điện thoại/máy tính bảng -->
+        <div id="exam-mobile-switch" class="lg:hidden exam-panel border-b px-3 py-2 shrink-0 grid grid-cols-2 gap-1.5" role="tablist">
+            <button id="exam-mswitch-passage" role="tab" onclick="setExamMobilePane('passage')" class="py-2 rounded-xl text-xs font-extrabold transition"></button>
+            <button id="exam-mswitch-questions" role="tab" onclick="setExamMobilePane('questions')" class="py-2 rounded-xl text-xs font-extrabold transition"></button>
+        </div>
+
         <!-- Split Screen Workspace -->
         <div id="exam-split-container" class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
             <div id="exam-left-pane" class="w-full lg:w-1/2 h-1/2 lg:h-full overflow-y-auto ielts-scroll exam-panel border-b lg:border-b-0 lg:border-r p-5 sm:p-7"></div>
@@ -877,7 +910,7 @@ affordable : có giá cả phải chăng"
          CUSTOM MODAL & TOAST CONTAINERS
          ========================================================= -->
     <div id="app-modal-backdrop" class="hidden fixed inset-0 z-[70] bg-slate-950/60 flex items-center justify-center p-4">
-        <div id="app-modal-box" class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-fade-in">
+        <div id="app-modal-box" role="dialog" aria-modal="true" aria-labelledby="app-modal-title" tabindex="-1" class="outline-none bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-fade-in">
             <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
                 <h3 id="app-modal-title" class="font-extrabold text-slate-900 text-base">Thông báo</h3>
                 <button onclick="closeModal()" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
@@ -890,7 +923,7 @@ affordable : có giá cả phải chăng"
         </div>
     </div>
 
-    <div id="toast-container" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <script>
         /* =========================================================
@@ -1506,7 +1539,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                         <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1.5">
                             <label class="block text-xs font-bold text-amber-900">Hạn nộp bài (để trống nếu không giới hạn):</label>
                             <div class="flex items-center gap-2">
-                                <input id="assign-deadline-input" type="date" value="${escapeAttr(target.deadline || "")}"
+                                <input id="assign-deadline-input" data-pick="date" type="date" value="${escapeAttr(target.deadline || "")}"
                                     class="flex-1 px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-slate-800 outline-none">
                                 <button type="button" onclick="document.getElementById('assign-deadline-input').value=''"
                                     class="px-2.5 py-2 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-xs font-bold text-amber-800">Xóa hạn</button>
@@ -1525,7 +1558,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">2. Hoặc giao cho Mã lớp (cách nhau dấu phẩy):</label>
-                                <input id="assign-classes-input" type="text" value="${escapeAttr(currentClasses)}" placeholder="VD: K1-PRE, K2-INT"
+                                <input id="assign-classes-input" data-pick="classes" autocomplete="off" type="text" value="${escapeAttr(currentClasses)}" placeholder="VD: K1-PRE, K2-INT"
                                     class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-bold uppercase text-xs outline-none">
                             </div>
                         </div>
@@ -1565,7 +1598,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
             appState.selectedStudentUsername = username;
             renderAdminAccountsTable();
             const panel = document.getElementById("admin-student-detail-panel");
-            if (panel) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
         }
 
         function renderAdminAccountsTable() {
@@ -1575,7 +1608,10 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 appState.selectedStudentUsername = studentsOnly[0].username;
             }
 
-            tbody.innerHTML = appState.accounts.map(acc => {
+            const q = (document.getElementById("admin-accounts-search")?.value || "").trim().toLowerCase();
+            const shown = appState.accounts.filter(a => !q || `${a.name} ${a.username} ${a.classCode}`.toLowerCase().includes(q));
+            if (q && !shown.length) { tbody.innerHTML = `<tr><td colspan="3" class="px-5 py-8 text-center text-xs text-slate-500">Không tìm thấy học sinh khớp "${escapeHtml(q)}".</td></tr>`; return; }
+            tbody.innerHTML = shown.map(acc => {
                 const isAdmin = acc.role === "admin";
                 const isSelected = !isAdmin && appState.selectedStudentUsername === acc.username;
                 const assignedTests = isAdmin ? appState.testsIndex : appState.testsIndex.filter(t => isTestAssignedToStudent(t, acc));
@@ -1736,7 +1772,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                         <div class="space-y-2">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(e.title || "Bài viết")}</h4>
-                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${enough ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-800 border-amber-200"}">${e.words}/${e.minWords || 0}+ từ</span>
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${enough ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-800 border-amber-200"}">${e.minWords ? `${e.words}/${e.minWords}+ từ` : `${e.words} từ`}</span>
                             </div>
                             ${e.prompt || img ? `<details class="text-xs text-slate-600"><summary class="list-none cursor-pointer font-semibold text-slate-500 hover:text-slate-800">▸ Xem đề bài</summary><div class="mt-1.5 p-3 rounded-lg bg-slate-50 border border-slate-200 whitespace-pre-wrap leading-relaxed">${escapeHtml(e.prompt)}${img}</div></details>` : ""}
                             <div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200 text-[15px] leading-7 text-slate-900 whitespace-pre-wrap">${e.text ? escapeHtml(e.text) : `<span class="italic text-slate-400">(Học sinh chưa viết phần này)</span>`}</div>
@@ -1773,13 +1809,16 @@ Sử dụng chính xác cấu trúc mẫu sau:
             return `
                 <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
                     <label for="cmt-${sub.id}" class="block text-xs font-extrabold text-amber-900">💬 Nhận xét chung <span class="font-normal text-amber-800">(học sinh thấy ngay trên trang của mình)</span></label>
-                    <textarea id="cmt-${sub.id}" rows="5" placeholder="VD: Bố cục rõ ràng. Cần thêm ví dụ cụ thể ở đoạn thân bài 2, chú ý thì quá khứ..."
+                    <div class="flex flex-wrap gap-1.5">${COMMENT_SNIPPETS.map(t => `<button type="button" onclick="appendCommentSnippet(${Number(sub.id)}, this.textContent)" class="px-2 py-1 rounded-lg bg-white border border-amber-200 hover:bg-amber-100 text-[11px] font-semibold text-amber-900">${escapeHtml(t)}</button>`).join("")}</div>
+                    <textarea id="cmt-${sub.id}" rows="5" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();saveTeacherComment(${Number(sub.id)}, true)}" placeholder="VD: Bố cục rõ ràng. Cần thêm ví dụ cụ thể ở đoạn thân bài 2, chú ý thì quá khứ..."
                         class="w-full p-3 rounded-xl border border-amber-200 bg-white text-sm leading-relaxed outline-none focus:ring-2 focus:ring-amber-400">${escapeHtml(sub.teacherComment || "")}</textarea>
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        ${showBand ? `<label class="text-xs font-bold text-slate-700">Band: <input id="band-${sub.id}" value="${escapeAttr(bandVal)}" placeholder="6.5" inputmode="decimal" class="ml-1 w-16 px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-center outline-none focus:ring-2 focus:ring-amber-400"></label>` : "<span></span>"}
+                        ${showBand ? `<span class="flex flex-wrap items-center gap-2"><label class="text-xs font-bold text-slate-700">Band: <input id="band-${sub.id}" value="${escapeAttr(bandVal)}" placeholder="6.5" inputmode="decimal" class="ml-1 w-16 px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-center outline-none focus:ring-2 focus:ring-amber-400"></label>
+                            <span class="inline-flex flex-wrap gap-1">${["5.0", "5.5", "6.0", "6.5", "7.0", "7.5", "8.0"].map(b => `<button type="button" onclick="document.getElementById('band-${sub.id}').value='${b}'" class="px-1.5 py-1 rounded-md bg-white border border-slate-200 hover:border-amber-400 hover:bg-amber-50 text-[11px] font-bold text-slate-700">${b}</button>`).join("")}</span></span>` : "<span></span>"}
                         <div class="flex items-center gap-2">
                             ${sub.commentedAt ? `<span class="text-[11px] text-slate-500">Đã lưu ${escapeHtml(new Date(sub.commentedAt).toLocaleString("vi-VN"))}</span>` : ""}
-                            <button onclick="saveTeacherComment(${Number(sub.id)})" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">Lưu nhận xét</button>
+                            <button onclick="saveTeacherComment(${Number(sub.id)})" class="px-4 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-extrabold transition">Lưu</button>
+                            <button onclick="saveTeacherComment(${Number(sub.id)}, true)" title="Phím tắt: Ctrl + Enter" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">Lưu &amp; chấm bài tiếp →</button>
                         </div>
                     </div>
                 </div>`;
@@ -1855,7 +1894,7 @@ ${body}
             setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         }
 
-        async function saveTeacherComment(id) {
+        async function saveTeacherComment(id, goNext = false) {
             const sub = (appState.allSubmissions || []).find(s => s.id === id);
             if (!sub) return;
             const comment = document.getElementById(`cmt-${id}`).value.trim();
@@ -1870,8 +1909,9 @@ ${body}
             Object.assign(sub, { teacherComment: patch.teacher_comment, commentedAt: patch.commented_at }, band ? { bandScore: band } : {});
             showToast(comment ? "Đã lưu nhận xét. Học sinh sẽ thấy ngay." : "Đã xóa nhận xét.", "success");
             const card = document.getElementById(`sub-card-${id}`);
-            if (card) card.outerHTML = renderSubmissionCard(sub, { editable: true, showStudent: card.dataset.showStudent === "1", open: true });
+            if (card) card.outerHTML = renderSubmissionCard(sub, { editable: true, showStudent: card.dataset.showStudent === "1", open: !goNext });
             updateSubmissionsNavCount();
+            if (goNext) openNextPendingSubmission(id);
         }
 
         function updateSubmissionsNavCount() {
@@ -2357,7 +2397,14 @@ ${body}
                 tabSwitchCount: appState.tabSwitchCount,
                 pasteBlockedCount: appState.pasteBlockedCount
             };
-            try { localStorage.setItem(getStudentProgressKey(appState.activeTest.id), JSON.stringify(payload)); } catch (e) {}
+            try {
+                localStorage.setItem(getStudentProgressKey(appState.activeTest.id), JSON.stringify(payload));
+                const st = document.getElementById("exam-save-status");
+                if (st) st.textContent = "✓ Đã lưu " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+            } catch (e) {
+                const st = document.getElementById("exam-save-status");
+                if (st) st.textContent = "⚠ Chưa lưu được";
+            }
         }
 
         function restoreExamProgress(testId) {
@@ -2816,6 +2863,7 @@ ${body}
         function setReadingAnswer(qNum, value, silentRerender = false) {
             if (appState.examSubmitted) return;
             appState.readingAnswers[qNum] = value;
+            appState.currentReadingQ = qNum;
             saveExamProgress();
             renderReadingBottomNav();
             if (!silentRerender) renderReadingQuestionsPaneKeepScroll();
@@ -2876,7 +2924,10 @@ ${body}
         function switchReadingPassage(idx) { saveCurrentPassageHighlights(); appState.activePassageIdx = idx; hideHighlightToolbar(); renderReadingExam(); }
 
         function jumpToReadingQuestion(qNum, passageIdx) {
+            appState.currentReadingQ = qNum;
+            setExamMobilePane("questions");
             if (appState.activePassageIdx !== passageIdx) switchReadingPassage(passageIdx);
+            else renderReadingBottomNav();
             setTimeout(() => { const el = document.getElementById(`question-card-${qNum}`); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 40);
         }
 
@@ -3092,8 +3143,9 @@ ${body}
                 <div class="h-full flex flex-col max-w-3xl mx-auto">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <span class="font-bold text-sm">Khung soạn thảo bài làm (${escapeHtml(task.title)})</span>
-                        <span id="writing-word-count-badge" class="px-3 py-1 rounded-full text-xs font-extrabold ${words >= minWords ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">Số từ: ${words} / ${minWords}+</span>
+                        <span id="writing-word-count-badge" aria-live="polite" class="px-3 py-1 rounded-full text-xs font-extrabold ${words >= minWords ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${writingStatsText(essayText, minWords)}</span>
                     </div>
+                    <div class="h-1.5 rounded-full bg-slate-400/20 overflow-hidden mb-2.5" aria-hidden="true"><div id="writing-progress-fill" class="h-full rounded-full transition-all ${words >= minWords ? "bg-emerald-500" : "bg-amber-400"}" style="width:${Math.min(100, words / minWords * 100)}%"></div></div>
                     <div class="mb-2.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] font-semibold exam-muted">
                         🛡️ Chế độ phòng thi: Không cho phép dán (Ctrl+V / Paste) văn bản từ bên ngoài và có ghi nhận số lần chuyển tab.
                     </div>
@@ -3116,7 +3168,9 @@ ${body}
             const words = countWords(ta.value);
             const badge = document.getElementById("writing-word-count-badge");
             if (badge) {
-                badge.textContent = `Số từ: ${words} / ${minWords}+`;
+                badge.textContent = writingStatsText(ta.value, minWords);
+                const barEl = document.getElementById("writing-progress-fill");
+                if (barEl) { barEl.style.width = `${Math.min(100, words / minWords * 100)}%`; barEl.className = `h-full rounded-full transition-all ${words >= minWords ? "bg-emerald-500" : "bg-amber-400"}`; }
                 badge.className = `px-3 py-1 rounded-full text-xs font-extrabold ${words >= minWords ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`;
             }
             saveExamProgress();
@@ -3286,6 +3340,7 @@ ${body}
             activeModalConfirmCallback = onConfirm;
             confirmBtn.onclick = () => { const cb = activeModalConfirmCallback; closeModal(); if (typeof cb === "function") cb(); };
             document.getElementById("app-modal-backdrop").classList.remove("hidden");
+            setTimeout(() => box.focus(), 30); // focus vào hộp thoại, không vào nút xác nhận (tránh Enter nhầm)
         }
         function closeModal() { document.getElementById("app-modal-backdrop").classList.add("hidden"); activeModalConfirmCallback = null; }
 
@@ -3472,11 +3527,15 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     throw new Error('Đề Writing cần mảng "tasks".');
                 }
                 statusBox.className = "p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
-                statusBox.textContent = `✅ JSON hợp lệ! Loại: ${parsed.skill.toUpperCase()} • Tên đề: "${parsed.title || "Chưa đặt tên"}"`;
+                const qCount = (parsed.passages || []).reduce((n, ps) => n + (ps.questionGroups || []).reduce((m, g) => m + (g.questions || []).length, 0), 0);
+                const extra = parsed.skill === "writing" ? `${parsed.tasks.length} task` : `${parsed.passages.length} passage • ${qCount} câu hỏi`;
+                statusBox.textContent = `✅ JSON hợp lệ! ${parsed.skill.toUpperCase()} • "${parsed.title || "Chưa đặt tên"}" • ${extra}. Giờ có thể bấm "Xem thử" hoặc "Lưu vào kho đề".`;
                 return parsed;
             } catch (err) {
                 statusBox.className = "p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200";
-                statusBox.textContent = `❌ Lỗi JSON: ${err.message}`;
+                const pos = Number((String(err.message).match(/position (\d+)/) || [])[1]);
+                const line = pos ? raw.replace(/^```(?:json)?\s*/i, "").slice(0, pos).split("\n").length : 0;
+                statusBox.textContent = `❌ Lỗi JSON${line ? ` ở dòng ${line}` : ""}: ${err.message}. Mẹo: copy lại toàn bộ khối JSON từ AI, hoặc nhờ AI "sửa JSON cho hợp lệ".`;
                 return null;
             }
         }
@@ -3581,6 +3640,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 const completedInfo = historyMap[test.id];
                 const isPersonal = (test.assignedStudents || []).includes(user.username);
                 const dl = getDeadlineInfo(test.deadline);
+                const prog = hasSaved ? getSavedProgressSummary(test) : "";
                 return `
                     <div class="bg-white rounded-2xl border ${dl.isOverdue && !completedInfo ? "border-red-300" : "border-slate-200"} shadow-xs hover:shadow-md transition p-5 flex flex-col justify-between">
                         <div>
@@ -3594,6 +3654,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                             </div>
                             <h3 class="font-bold text-slate-900 text-base mb-1.5 leading-snug">${escapeHtml(test.title)}</h3>
                             <p class="text-xs text-slate-500 mb-3 leading-relaxed">${escapeHtml(test.subtitle || "Bài luyện tập")}</p>
+                            ${prog ? `<div class="mb-3 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">${escapeHtml(prog)}</div>` : ""}
                             ${dl.hasDeadline ? `
                                 <div class="mb-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold ${completedInfo ? "bg-slate-50 text-slate-600 border-slate-200" : dl.badgeClass}">
                                     <span>${dl.isOverdue && !completedInfo ? "⚠️" : "📅"}</span>
@@ -3875,6 +3936,11 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 const allQ = getAllReadingQuestionNumbers(appState.activeTest);
                 const answered = allQ.filter(q => appState.readingAnswers[q.number] && String(appState.readingAnswers[q.number]).trim()).length;
                 msg = `Bạn đã trả lời <strong>${answered}/${allQ.length}</strong> câu hỏi.`;
+                const chip = (q, cls) => `<button type="button" onclick="closeModal(); jumpToReadingQuestion(${q.number}, ${q.passageIdx})" class="w-8 h-8 rounded-lg border text-xs font-bold ${cls}">${q.number}</button>`;
+                const empty = allQ.filter(q => !(appState.readingAnswers[q.number] && String(appState.readingAnswers[q.number]).trim()));
+                const flagged = allQ.filter(q => appState.readingFlags[q.number]);
+                if (empty.length) msg += `<div class="mt-2 p-3 rounded-xl bg-red-50 border border-red-200"><div class="text-xs font-bold text-red-800 mb-1.5">Còn ${empty.length} câu chưa làm — bấm số để quay lại:</div><div class="flex flex-wrap gap-1.5">${empty.map(q => chip(q, "bg-white border-red-300 text-red-700 hover:bg-red-100")).join("")}</div></div>`;
+                if (flagged.length) msg += `<div class="mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="text-xs font-bold text-amber-800 mb-1.5">${flagged.length} câu bạn đánh dấu "Xem lại":</div><div class="flex flex-wrap gap-1.5">${flagged.map(q => chip(q, "bg-white border-amber-300 text-amber-800 hover:bg-amber-100")).join("")}</div></div>`;
             } else {
                 msg = `Thống kê bài viết: ${(appState.activeTest.tasks || []).map(t => `${t.title}: <strong>${countWords(appState.writingEssays[t.id] || "")} từ</strong>`).join(" • ")}.`;
             }
@@ -4421,7 +4487,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     </div>
                     <input id="vocab-new-title" type="text" placeholder="Tên chủ đề cá nhân (VD: Từ vựng Reading tuần 4)..."
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-red-600">
-                    <textarea id="vocab-new-raw" rows="4" placeholder="sustainable : bền vững
+                    <textarea id="vocab-new-raw" data-vocab-preview rows="4" placeholder="sustainable : bền vững
 mitigate : làm giảm nhẹ
 biodiversity : đa dạng sinh học"
                         class="w-full p-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-red-600 ielts-scroll"></textarea>
@@ -4457,7 +4523,7 @@ biodiversity : đa dạng sinh học"
                         ${headerBar}
                         <div onclick="vocabState.flipped = !vocabState.flipped; if(vocabState.flipped) speakCurrentVocabCard(); renderVocabWorkspace()"
                             class="min-h-[220px] rounded-2xl border-2 border-red-200 bg-gradient-to-br from-red-50/70 to-rose-50/70 p-6 flex flex-col items-center justify-center text-center cursor-pointer select-none transition hover:border-red-400">
-                            <div class="text-[11px] font-bold uppercase tracking-wider text-red-600 mb-2">${vocabState.flipped ? "Định nghĩa" : "Từ vựng (Bấm thẻ để lật)"}</div>
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-red-600 mb-2">${vocabState.flipped ? "Định nghĩa" : "Từ vựng (Bấm thẻ hoặc phím Space để lật)"}</div>
                             <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">${escapeHtml(vocabState.flipped ? card.meaning : card.term)}</div>
                             ${vocabState.flipped && card.example ? `<div class="mt-4 px-3 py-2 rounded-xl bg-white/90 border border-red-100 text-xs italic text-slate-600">"${escapeHtml(card.example)}"</div>` : ""}
                             <button type="button" onclick="event.stopPropagation(); speakCurrentVocabCard()"
@@ -4466,9 +4532,9 @@ biodiversity : đa dạng sinh học"
                             </button>
                         </div>
                         <div class="grid grid-cols-3 gap-2.5">
-                            <button onclick="rateFlashcard('again')" class="py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold">Chưa nhớ (Ôn ngay)</button>
-                            <button onclick="rateFlashcard('hard')" class="py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">Mơ hồ (Cuối lượt)</button>
-                            <button onclick="rateFlashcard('easy')" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Đã thuộc ✓</button>
+                            <button onclick="rateFlashcard('again')" class="py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold">Chưa nhớ (Ôn ngay) <span class="hidden sm:inline opacity-60">· 1</span></button>
+                            <button onclick="rateFlashcard('hard')" class="py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">Mơ hồ (Cuối lượt) <span class="hidden sm:inline opacity-60">· 2</span></button>
+                            <button onclick="rateFlashcard('easy')" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Đã thuộc ✓ <span class="hidden sm:inline opacity-70">· 3</span></button>
                         </div>
                     </div>
                 `;
@@ -4725,7 +4791,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">2. Hoặc giao cho Mã lớp (cách nhau dấu phẩy):</label>
-                                <input id="assign-vocab-classes-input" type="text" value="${escapeAttr(currentClasses)}" placeholder="VD: 4.5, K1-PRE"
+                                <input id="assign-vocab-classes-input" data-pick="classes" autocomplete="off" type="text" value="${escapeAttr(currentClasses)}" placeholder="VD: 4.5, K1-PRE"
                                     class="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-bold uppercase text-xs outline-none">
                             </div>
                         </div>
@@ -4857,14 +4923,19 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                     pillStyle = activeTabCls;
                 }
                 return `
-                    <button onclick="jumpToReadingQuestion(${qNum}, ${item.passageIdx})" class="relative w-7 h-7 rounded-lg border text-xs font-bold transition shrink-0 flex items-center justify-center ${pillStyle}">
+                    <button onclick="jumpToReadingQuestion(${qNum}, ${item.passageIdx})" aria-label="Câu ${qNum}${answered ? " (đã làm)" : ""}${flagged ? " (xem lại)" : ""}" ${appState.currentReadingQ === qNum ? 'aria-current="true"' : ""} class="relative w-7 h-7 rounded-lg border text-xs font-bold transition shrink-0 flex items-center justify-center ${pillStyle} ${appState.currentReadingQ === qNum ? "ring-2 ring-offset-1 ring-sky-500" : ""}">
                         ${qNum}
                         ${flagged ? `<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-slate-900"></span>` : ""}
                     </button>
                 `;
             }).join("");
 
-            bar.innerHTML = `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"><div class="flex items-center gap-1.5 overflow-x-auto ielts-scroll">${passageTabsHtml}</div><div class="flex items-center gap-1 overflow-x-auto ielts-scroll">${pillsHtml}</div></div>`;
+            const answeredCount = allQuestions.filter(q => appState.readingAnswers[q.number] && String(appState.readingAnswers[q.number]).trim()).length;
+            const stepBtn = (dir, label) => `<button onclick="stepReadingQuestion(${dir})" aria-label="${label}" title="${label}" class="w-8 h-8 rounded-lg border text-sm font-extrabold transition shrink-0 ${inactiveCls}">${dir < 0 ? "‹" : "›"}</button>`;
+            bar.innerHTML = `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="flex items-center gap-1.5 overflow-x-auto ielts-scroll">${passageTabsHtml}<span class="ml-1 text-[11px] font-bold exam-muted whitespace-nowrap">${appState.examSubmitted ? "" : `Đã làm ${answeredCount}/${allQuestions.length}`}</span></div>
+                <div class="flex items-center gap-1 min-w-0">${stepBtn(-1, "Câu trước")}<div class="flex items-center gap-1 overflow-x-auto ielts-scroll py-0.5">${pillsHtml}</div>${stepBtn(1, "Câu sau")}</div>
+            </div>`;
         }
     /* =========================================================
            MODULE TÀI LIỆU RIÊNG SAU BUỔI HỌC CHO TỪNG HỌC SINH
@@ -5247,6 +5318,359 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                 `;
             }).join("");
         }
+        /* =========================================================
+           UX: GỢI Ý CHỌN LỚP / HỌC SINH / HẠN NỘP, BẮT ĐẦU NHANH, VIỆC TIẾP THEO
+           ========================================================= */
+        const pickPanel = document.createElement("div");
+        pickPanel.className = "hidden fixed z-[90] bg-white rounded-xl border border-slate-200 shadow-xl p-2 max-h-64 overflow-y-auto ielts-scroll text-xs";
+        pickPanel.addEventListener("mousedown", e => e.preventDefault()); // giữ focus ở ô nhập
+        document.body.appendChild(pickPanel);
+        let pickInput = null;
+
+        const isoDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return isoDate(d); }
+        function nextSunday() { const d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7)); return isoDate(d); }
+
+        function splitTokens(v) { return String(v || "").split(",").map(x => x.trim()).filter(Boolean); }
+        function setInputValue(input, value) {
+            input.value = value;
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            input.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+
+        function renderPickPanel() {
+            const input = pickInput;
+            if (!input) return;
+            if (!input.offsetParent) return hidePickPanel(); // ô nhập đã bị ẩn
+            const kind = input.dataset.pick;
+            const chipCls = on => `px-2.5 py-1.5 rounded-lg border font-bold transition ${on ? "bg-rose-600 border-rose-600 text-white" : "bg-white border-slate-200 text-slate-700 hover:bg-rose-50 hover:border-rose-200"}`;
+            let html = "";
+            if (kind === "date") {
+                const opts = [["Ngày mai", addDays(1)], ["+3 ngày", addDays(3)], ["Chủ nhật này", nextSunday()], ["+1 tuần", addDays(7)], ["+2 tuần", addDays(14)], ["Không hạn", ""]];
+                html = `<div class="text-[10px] font-bold uppercase text-slate-400 px-1 mb-1.5">Chọn nhanh hạn nộp</div><div class="flex flex-wrap gap-1.5">${opts.map(([l, v]) => `<button type="button" data-v="${v}" class="${chipCls(input.value === v && v)}">${l}</button>`).join("")}</div>`;
+            } else {
+                const students = appState.accounts.filter(a => a.role === "student");
+                const chosen = new Set(splitTokens(input.value).map(x => kind === "classes" ? x.toUpperCase() : x.toLowerCase()));
+                let items;
+                if (kind === "classes" || kind === "class1") {
+                    const classes = [...new Set(students.map(s => String(s.classCode || "").toUpperCase()).filter(Boolean))].sort();
+                    items = [...(kind === "classes" ? [["ALL", "Tất cả học sinh", ""]] : []), ...classes.map(c => [c, c, `${students.filter(s => String(s.classCode).toUpperCase() === c).length} HS`])];
+                } else {
+                    items = students.map(s => [s.username.toLowerCase(), s.name, `@${s.username} • ${s.classCode || "--"}`]);
+                    const q = pickPartialQuery(input);
+                    if (q) items = items.filter(([v, label, meta]) => `${v} ${label} ${meta}`.toLowerCase().includes(q));
+                    if (!items.length) items = [["", `Không tìm thấy "${q}"`, ""]];
+                }
+                if (kind === "class1" && !students.length) return hidePickPanel();
+                if (!students.length) {
+                    html = `<div class="p-2 text-slate-500">Chưa có học sinh nào. <button type="button" data-go="students" class="font-bold text-rose-700 underline">Tạo tài khoản học sinh</button></div>`;
+                } else {
+                    const isClass = kind !== "students";
+                    if (kind === "class1" && !items.length) return hidePickPanel();
+                    html = `<div class="text-[10px] font-bold uppercase text-slate-400 px-1 mb-1.5">${kind === "class1" ? "Lớp đã có (hoặc gõ lớp mới)" : isClass ? "Bấm để chọn / bỏ lớp" : "Bấm để chọn / bỏ học sinh"}</div>
+                        <div class="${isClass ? "flex flex-wrap gap-1.5" : "space-y-1"}">${items.map(([v, label, meta]) => isClass
+                            ? `<button type="button" data-v="${escapeAttr(v)}" class="${chipCls(chosen.has(v))}">${escapeHtml(label)}${meta ? ` <span class="opacity-70 font-medium">${escapeHtml(meta)}</span>` : ""}</button>`
+                            : `<button type="button" data-v="${escapeAttr(v)}" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-left transition ${chosen.has(v) ? "bg-rose-50 border-rose-300" : "border-transparent hover:bg-slate-50"}"><span><span class="font-bold text-slate-900">${escapeHtml(label)}</span> <span class="text-slate-500 font-mono">${escapeHtml(meta)}</span></span><span class="${chosen.has(v) ? "text-rose-600" : "text-slate-300"} font-extrabold">${chosen.has(v) ? "✓" : "+"}</span></button>`).join("")}</div>`;
+                }
+            }
+            pickPanel.innerHTML = html;
+            const r = input.getBoundingClientRect();
+            pickPanel.style.width = `${Math.max(r.width, 260)}px`;
+            pickPanel.style.left = `${Math.min(r.left, window.innerWidth - Math.max(r.width, 260) - 8)}px`;
+            pickPanel.classList.remove("hidden");
+            const below = window.innerHeight - r.bottom;
+            pickPanel.style.top = below > pickPanel.offsetHeight + 8 ? `${r.bottom + 4}px` : `${Math.max(8, r.top - pickPanel.offsetHeight - 4)}px`;
+        }
+
+        pickPanel.addEventListener("click", e => {
+            const go = e.target.closest("[data-go]");
+            if (go) { hidePickPanel(); closeModal(); setAdminTab(go.dataset.go); return; }
+            const btn = e.target.closest("[data-v]");
+            if (!btn || !pickInput) return;
+            const v = btn.dataset.v, kind = pickInput.dataset.pick;
+            if (kind === "date" || kind === "class1") { setInputValue(pickInput, v); hidePickPanel(); return; }
+            if (!v) return;
+            const norm = x => kind === "classes" ? x.toUpperCase() : x.toLowerCase();
+            let tokens = splitTokens(pickInput.value).map(norm);
+            if (kind === "students" && pickPartialQuery(pickInput)) tokens.pop(); // bỏ chữ đang gõ để tìm
+            if (tokens.includes(v)) tokens = tokens.filter(t => t !== v);
+            else if (v === "ALL") tokens = ["ALL"];               // ALL đã gồm mọi lớp
+            else tokens = tokens.filter(t => t !== "ALL").concat(v);
+            setInputValue(pickInput, tokens.join(", "));
+            renderPickPanel();
+        });
+
+        // Chữ cuối đang gõ dở (chưa phải username có thật) dùng để lọc danh sách
+        function pickPartialQuery(input) {
+            const last = (String(input.value).split(",").pop() || "").trim().toLowerCase();
+            return last && !appState.accounts.some(a => a.role === "student" && a.username.toLowerCase() === last) ? last : "";
+        }
+        function hidePickPanel() { pickPanel.classList.add("hidden"); pickInput = null; }
+        document.addEventListener("focusin", e => {
+            const input = e.target.closest && e.target.closest("[data-pick]");
+            if (input) { pickInput = input; renderPickPanel(); }
+            else if (!pickPanel.contains(e.target)) hidePickPanel();
+        });
+        document.addEventListener("focusout", e => { if (e.target === pickInput) setTimeout(() => { if (document.activeElement !== pickInput) hidePickPanel(); }, 120); });
+        document.addEventListener("input", e => {
+            const t = e.target;
+            if (t.dataset && t.dataset.pick && t.dataset.pick !== "date" && t.dataset.pick !== "class1" && t === document.activeElement) { pickInput = t; renderPickPanel(); }
+        });
+        document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-pick]"); if (t && pickInput !== t) { pickInput = t; renderPickPanel(); } });
+        // Bàn phím ảo trên điện thoại gây resize/scroll: đặt lại vị trí, không đóng bảng chọn
+        const repositionPick = e => { if (pickInput && !(e && e.target instanceof Node && pickPanel.contains(e.target))) renderPickPanel(); };
+        window.addEventListener("resize", repositionPick);
+        document.addEventListener("scroll", repositionPick, true);
+
+        document.addEventListener("keydown", e => {
+            if (e.key !== "Escape") return;
+            if (!pickPanel.classList.contains("hidden")) return hidePickPanel();
+            if (!document.getElementById("app-modal-backdrop").classList.contains("hidden")) closeModal();
+        });
+        // Bấm ra ngoài hộp thoại để đóng
+        document.getElementById("app-modal-backdrop").addEventListener("click", e => { if (e.target.id === "app-modal-backdrop") closeModal(); });
+
+        /* --- Giáo viên: thẻ "Bắt đầu nhanh" (tự ẩn khi đã làm đủ hoặc bấm Ẩn) --- */
+        function renderAdminQuickStart() {
+            const box = document.getElementById("admin-quickstart");
+            if (!box) return;
+            const students = appState.accounts.filter(a => a.role === "student");
+            const tests = appState.testsIndex || [];
+            const subs = (appState.allSubmissions || []).filter(s => s.id);
+            const steps = [
+                { done: students.length > 0, title: "Tạo tài khoản học sinh", desc: "Nhập tên, lớp — mật khẩu tự tạo.", btn: "Tạo học sinh", act: "setAdminTab('students'); setTimeout(() => document.getElementById('new-stu-name')?.focus(), 60)" },
+                { done: tests.length > 0, title: "Thêm đề đầu tiên", desc: "Dễ nhất: gõ đề Writing trực tiếp. Hoặc dán JSON từ AI.", btn: "Tạo đề Writing", act: "setAdminTab('writing-builder')" },
+                { done: tests.some(t => (t.classCodes || []).length || (t.assignedStudents || []).length), title: "Giao bài & đặt hạn nộp", desc: "Bấm \"Giao bài\" ở dòng đề trong bảng bên dưới.", btn: "Giao bài", act: tests.length ? `openAssignTestModal('${escapeAttr(tests[0].id)}')` : "setAdminTab('writing-builder')" },
+                { done: subs.length > 0 && subs.every(isGraded), title: "Chấm & nhận xét bài nộp", desc: "Học sinh thấy band và nhận xét ngay trên trang của mình.", btn: "Xem bài nộp", act: "setAdminTab('submissions')" }
+            ];
+            const doneCount = steps.filter(x => x.done).length;
+            let hidden = false;
+            try { hidden = localStorage.getItem("ielts_quickstart_hidden") === "1"; } catch (e) {}
+            if (hidden || doneCount === steps.length) { box.innerHTML = ""; return; }
+            const nextIdx = steps.findIndex(x => !x.done);
+            box.innerHTML = `
+                <div class="bg-white rounded-2xl border border-rose-200 shadow-xs p-5">
+                    <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">🚀 Bắt đầu nhanh — ${doneCount}/${steps.length} bước</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Làm lần lượt 4 bước dưới đây là học sinh có bài để làm.</p>
+                        </div>
+                        <button onclick="try{localStorage.setItem('ielts_quickstart_hidden','1')}catch(e){}; renderAdminQuickStart()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-100">Ẩn hướng dẫn</button>
+                    </div>
+                    <div class="h-1.5 rounded-full bg-slate-100 mb-4 overflow-hidden"><div class="h-full bg-rose-600 rounded-full transition-all" style="width:${doneCount / steps.length * 100}%"></div></div>
+                    <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        ${steps.map((st, i) => `
+                            <li class="${st.done ? "p-2.5 sm:p-3.5" : "p-3.5"} rounded-xl border ${st.done ? "border-emerald-200 bg-emerald-50/60" : i === nextIdx ? "border-rose-300 bg-rose-50/60 ring-2 ring-rose-100" : "border-slate-200"} flex flex-col gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-extrabold ${st.done ? "bg-emerald-600 text-white" : i === nextIdx ? "bg-rose-600 text-white" : "bg-slate-200 text-slate-600"}">${st.done ? "✓" : i + 1}</span>
+                                    <span class="text-xs font-extrabold ${st.done ? "text-emerald-800 line-through decoration-emerald-400" : "text-slate-900"}">${st.title}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 leading-relaxed flex-1 ${st.done ? "hidden sm:block" : ""}">${escapeHtml(st.desc)}</p>
+                                ${st.done ? "" : `<button onclick="${st.act}" class="self-start px-3 py-1.5 rounded-lg text-xs font-bold transition ${i === nextIdx ? "bg-rose-600 hover:bg-rose-700 text-white" : "bg-white border border-slate-300 hover:bg-slate-50 text-slate-700"}">${st.btn} →</button>`}
+                            </li>`).join("")}
+                    </ol>
+                </div>`;
+        }
+        // Đổi màn / tab / đóng hộp thoại thì ẩn bảng chọn đang mở
+        [["showView", showView], ["setAdminTab", setAdminTab], ["closeModal", closeModal], ["openModal", openModal]].forEach(([name, fn]) => {
+            window[name] = function (...args) { hidePickPanel(); return fn.apply(this, args); };
+        });
+
+        const _renderAdminDashboard = renderAdminDashboard;
+        renderAdminDashboard = function (...args) { const r = _renderAdminDashboard.apply(this, args); renderAdminQuickStart(); return r; };
+
+        /* --- Học sinh: tiến độ bài đang làm & nút "Việc tiếp theo" --- */
+        function getSavedProgressSummary(test) {
+            try {
+                const saved = JSON.parse(localStorage.getItem(getStudentProgressKey(test.id)) || "null");
+                if (!saved) return "";
+                const parts = [];
+                const answered = Object.values(saved.readingAnswers || {}).filter(v => String(v || "").trim()).length;
+                const words = Object.values(saved.writingEssays || {}).reduce((n, t) => n + countWords(t), 0);
+                if (answered) parts.push(`Đã làm ${answered} câu`);
+                if (words) parts.push(`Đã viết ${words} từ`);
+                if (typeof saved.timerSecondsLeft === "number") parts.push(`còn ${Math.ceil(saved.timerSecondsLeft / 60)} phút`);
+                return parts.length ? "⏸ " + parts.join(" • ") : "";
+            } catch (e) { return ""; }
+        }
+
+        function renderStudentNextUp() {
+            const box = document.getElementById("student-next-up");
+            const user = appState.currentUser;
+            if (!box || !user || user.role !== "student") return;
+            const hist = getStudentHistoryMap();
+            const todo = appState.testsIndex.filter(t => isTestAssignedToStudent(t, user) && !hist[t.id]);
+            const saved = t => !!localStorage.getItem(getStudentProgressKey(t.id));
+            todo.sort((a, b) => (saved(b) - saved(a)) || String(a.deadline || "9999").localeCompare(String(b.deadline || "9999")));
+            const next = todo[0];
+            if (!next) { box.innerHTML = appState.testsIndex.length ? `<span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-300/30 text-emerald-100 text-xs font-bold">🎉 Bạn đã hoàn thành tất cả bài được giao!</span>` : ""; return; }
+            const dl = getDeadlineInfo(next.deadline);
+            box.innerHTML = `
+                <button onclick="startTestById('${escapeAttr(next.id)}', false)" class="group inline-flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-2xl bg-white text-slate-900 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition text-left max-w-full">
+                    <span class="min-w-0">
+                        <span class="block text-[11px] font-bold uppercase tracking-wide text-red-600">${saved(next) ? "Làm tiếp bài đang dở" : "Việc nên làm tiếp theo"}${dl.hasDeadline ? ` • ${escapeHtml(dl.shortText)}` : ""}</span>
+                        <span class="block text-sm font-extrabold truncate">${escapeHtml(next.title)}</span>
+                    </span>
+                    <span class="shrink-0 w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold group-hover:bg-red-700" aria-hidden="true">▶</span>
+                </button>`;
+        }
+        const _renderHomeTestList = renderHomeTestList;
+        renderHomeTestList = function (...args) { const r = _renderHomeTestList.apply(this, args); renderStudentNextUp(); return r; };
+
+        /* =========================================================
+           UX: CHẤM BÀI NHANH, GỢI Ý USERNAME, XEM TRƯỚC TỪ VỰNG, PHÍM TẮT FLASHCARD
+           ========================================================= */
+        const COMMENT_SNIPPETS = ["Bố cục rõ ràng", "Cần thêm ví dụ cụ thể", "Chú ý thì động từ", "Lỗi mạo từ a/an/the", "Từ vựng cần đa dạng hơn", "Chưa đủ số từ tối thiểu", "Chưa trả lời đúng trọng tâm đề", "Câu phức dùng tốt"];
+        function appendCommentSnippet(id, text) {
+            const ta = document.getElementById(`cmt-${id}`);
+            if (!ta) return;
+            ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, "") + "\n" : "") + "• " + text + ". ";
+            ta.focus();
+            ta.setSelectionRange(ta.value.length, ta.value.length);
+        }
+        function openNextPendingSubmission(currentId) {
+            const next = [...document.querySelectorAll('[id^="sub-card-"]')]
+                .map(el => ({ el, sub: (appState.allSubmissions || []).find(s => `sub-card-${s.id}` === el.id) }))
+                .find(x => x.sub && x.sub.id !== currentId && !isGraded(x.sub));
+            if (!next) return showToast("🎉 Đã chấm hết bài đang chờ!", "success");
+            next.el.open = true;
+            next.el.scrollIntoView({ behavior: "smooth", block: "start" });
+            setTimeout(() => document.getElementById(`cmt-${next.sub.id}`)?.focus({ preventScroll: true }), 400);
+        }
+
+        // Gợi ý tên đăng nhập từ họ tên: "Nguyễn Văn An" → "nguyenvanan" (chỉ khi GV chưa tự gõ)
+        function suggestStudentUsername() {
+            const u = document.getElementById("new-stu-username");
+            if (!u || (u.dataset.touched && u.value)) return; // ô trống lại (sau khi tạo xong) thì gợi ý tiếp
+            u.value = document.getElementById("new-stu-name").value
+                .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d")
+                .toLowerCase().replace(/[^a-z0-9]/g, "");
+        }
+
+        // Ô danh sách từ vựng: báo ngay số từ đọc được và dòng sai định dạng
+        document.addEventListener("input", e => {
+            const ta = e.target;
+            if (!ta.matches || !ta.matches("textarea[data-vocab-preview]")) return;
+            let hint = ta.nextElementSibling;
+            if (!hint || !hint.classList.contains("vocab-preview-hint")) {
+                hint = document.createElement("div");
+                hint.className = "vocab-preview-hint mt-1.5 text-[11px] font-semibold";
+                hint.setAttribute("aria-live", "polite");
+                ta.after(hint);
+            }
+            const lines = ta.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const ok = parseVocabLinesByColon(ta.value).length;
+            const bad = lines.length - ok;
+            hint.className = `vocab-preview-hint mt-1.5 text-[11px] font-semibold ${bad ? "text-amber-700" : "text-emerald-700"}`;
+            hint.textContent = !lines.length ? "" : `✓ Đọc được ${ok} từ${bad ? ` • ⚠ ${bad} dòng chưa đúng dạng "từ : nghĩa"` : ""}`;
+        });
+
+        // Phím tắt Flashcard: Space/Enter lật thẻ, 1-2-3 chấm mức nhớ
+        document.addEventListener("keydown", e => {
+            if (typeof vocabState === "undefined" || vocabState.mode !== "flashcard" || !vocabState.queue || !vocabState.queue.length) return;
+            const ws = document.getElementById("student-vocab-workspace");
+            if (!ws || ws.classList.contains("hidden") || document.getElementById("view-student").classList.contains("hidden")) return;
+            if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName) || !document.getElementById("app-modal-backdrop").classList.contains("hidden")) return;
+            if (e.key === " " || e.key === "Enter") {
+                e.preventDefault();
+                vocabState.flipped = !vocabState.flipped;
+                if (vocabState.flipped) speakCurrentVocabCard();
+                renderVocabWorkspace();
+            } else if (["1", "2", "3"].includes(e.key)) {
+                rateFlashcard(["again", "hard", "easy"][Number(e.key) - 1]);
+            }
+        });
+
+        /* =========================================================
+           UX PHÒNG THI: ĐỔI KHUNG TRÊN ĐIỆN THOẠI, CÂU TRƯỚC/SAU, ẨN ĐỒNG HỒ, THỐNG KÊ WRITING
+           ========================================================= */
+        function setExamMobilePane(pane) {
+            const box = document.getElementById("exam-split-container");
+            if (!box) return;
+            box.classList.toggle("mpane-passage", pane === "passage");
+            box.classList.toggle("mpane-questions", pane !== "passage");
+            const test = appState.activeTest;
+            const isWriting = test && test.skill === "writing";
+            let qLabel = isWriting ? "✍️ Bài viết" : "✏️ Câu hỏi";
+            if (test && !isWriting && !appState.examSubmitted) {
+                const all = getAllReadingQuestionNumbers(test);
+                qLabel += ` (${all.filter(q => appState.readingAnswers[q.number] && String(appState.readingAnswers[q.number]).trim()).length}/${all.length})`;
+            }
+            const on = "bg-red-600 text-white shadow-sm", off = "bg-slate-400/15 exam-muted hover:bg-slate-400/25";
+            const a = document.getElementById("exam-mswitch-passage"), b = document.getElementById("exam-mswitch-questions");
+            a.textContent = isWriting ? "📄 Đề bài" : "📖 Bài đọc";
+            b.textContent = qLabel;
+            a.className = `py-2 rounded-xl text-xs font-extrabold transition ${pane === "passage" ? on : off}`;
+            b.className = `py-2 rounded-xl text-xs font-extrabold transition ${pane !== "passage" ? on : off}`;
+            a.setAttribute("aria-selected", pane === "passage");
+            b.setAttribute("aria-selected", pane !== "passage");
+            appState.examMobilePane = pane;
+        }
+
+        function stepReadingQuestion(dir) {
+            const all = getAllReadingQuestionNumbers(appState.activeTest);
+            if (!all.length) return;
+            const i = all.findIndex(q => q.number === appState.currentReadingQ);
+            const next = all[i < 0 ? 0 : Math.min(all.length - 1, Math.max(0, i + dir))];
+            jumpToReadingQuestion(next.number, next.passageIdx);
+        }
+
+        function toggleExamTimerMask() {
+            const el = document.getElementById("exam-timer-display");
+            if (!el) return;
+            const masked = el.classList.toggle("timer-masked");
+            showToast(masked ? "Đã ẩn đồng hồ. Bấm lại để hiện. Còn 5 phút cuối sẽ tự hiện." : "Đã hiện đồng hồ.", "info");
+        }
+
+        function writingStatsText(text, minWords) {
+            const paras = String(text || "").split(/\n+/).filter(l => l.trim()).length;
+            return `Số từ: ${countWords(text)} / ${minWords}+ • ${paras} đoạn`;
+        }
+
+        // Mỗi lần vào phòng thi: bắt đầu ở khung bài đọc / đề bài, hiện đồng hồ
+        const _launchExamWithObject = launchExamWithObject;
+        launchExamWithObject = function (...args) {
+            appState.currentReadingQ = null;
+            document.getElementById("exam-timer-display")?.classList.remove("timer-masked");
+            const r = _launchExamWithObject.apply(this, args);
+            setExamMobilePane("passage");
+            return r;
+        };
+        // 5 phút cuối: luôn hiện đồng hồ
+        const _updateTimerUI = updateTimerUI;
+        updateTimerUI = function (...args) {
+            const r = _updateTimerUI.apply(this, args);
+            if (appState.timerSecondsLeft <= 300) document.getElementById("exam-timer-display")?.classList.remove("timer-masked");
+            return r;
+        };
+        // Cập nhật số câu đã làm trên nút đổi khung
+        const _renderReadingBottomNav = renderReadingBottomNav;
+        renderReadingBottomNav = function (...args) {
+            const r = _renderReadingBottomNav.apply(this, args);
+            if (appState.examMobilePane) setExamMobilePane(appState.examMobilePane);
+            return r;
+        };
+
+        /* Bôi đen trên màn hình cảm ứng: không có mouseup, nên nghe selectionchange.
+           Thanh công cụ đặt BÊN DƯỚI vùng chọn để không bị menu Copy/Paste của điện thoại che. */
+        let _selT = null;
+        document.addEventListener("selectionchange", () => {
+            if (!matchMedia("(pointer: coarse)").matches) return; // máy tính đã có mouseup
+            clearTimeout(_selT);
+            _selT = setTimeout(() => {
+                if (!appState.activeTest || appState.activeTest.skill !== "reading") return;
+                const sel = window.getSelection();
+                const body = document.getElementById("passage-content-body");
+                if (!sel || sel.isCollapsed || !body || !body.contains(sel.anchorNode)) return;
+                checkTextSelectionForHighlight();
+                const tb = document.getElementById("highlight-toolbar");
+                if (!tb.classList.contains("hidden") && sel.rangeCount) {
+                    const rect = sel.getRangeAt(0).getBoundingClientRect();
+                    tb.style.top = `${Math.min(window.innerHeight - 60, rect.bottom + 14)}px`;
+                }
+            }, 300);
+        });
+
     </script>
 </body>
 </html>
