@@ -942,7 +942,6 @@ affordable : có giá cả phải chăng"
 
         // Hệ thống cũ — chỉ còn dùng để chuyển điểm sang Supabase (Cài đặt → bước 3)
 
-
         /* =========================================================
            NHÃN DẠNG BÀI READING
            ========================================================= */
@@ -1506,7 +1505,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
             renderAdminTestsTable();
             renderAdminAccountsTable();
         }
-
 
         function openAssignTestModal(testId) {
             const target = appState.testsIndex.find(t => t.id === testId);
@@ -2109,11 +2107,9 @@ ${body}
             showToast(`Đã tải xuống ${fileName}`, "success");
         }
 
-
         /* --- Tab 3: Prompt & JSON Import --- */
 
         function copyActivePrompt() { copyToClipboard(PROMPT_TEMPLATES[appState.activePromptSkill], `Đã copy Prompt ${appState.activePromptSkill.toUpperCase()}!`); }
-
 
         function previewAdminJsonDirectly() {
             const parsed = validateAdminJson();
@@ -2358,8 +2354,6 @@ ${body}
             try { localStorage.setItem(`ielts_history_${appState.currentUser.username}`, JSON.stringify(hist)); } catch (e) {}
         }
 
-
-
         /* =========================================================
            EXAM ENGINE: LAUNCH, PROGRESS, FOCUS MONITOR, TIMER
            ========================================================= */
@@ -2382,7 +2376,6 @@ ${body}
             const testObj = await resolveTestObject(testId);
             if (testObj) launchExamWithObject(testObj, fromAdmin);
         }
-
 
         function saveExamProgress() {
             if (!appState.activeTest || appState.isExamPreviewFromAdmin || appState.examSubmitted) return;
@@ -2586,7 +2579,6 @@ ${body}
             return nums;
         }
 
-
         function renderReadingPassagePane(passage) {
             const leftPane = document.getElementById("exam-left-pane");
             const savedHtml = appState.passageHighlightsHtml[passage.id];
@@ -2609,7 +2601,6 @@ ${body}
             `;
             leftPane.scrollTop = 0;
         }
-
 
         function renderQuestionFlagCheckbox(qNum) {
             const flagged = !!appState.readingFlags[qNum];
@@ -2920,7 +2911,6 @@ ${body}
         function handleBankChipClick(code) { if (appState.examSubmitted) return; appState.selectedDragItem = (appState.selectedDragItem === code) ? null : code; renderReadingQuestionsPaneKeepScroll(); }
         function handleDropZoneClick(qNum) { if (appState.examSubmitted || !appState.selectedDragItem) return; appState.readingAnswers[qNum] = appState.selectedDragItem; appState.selectedDragItem = null; saveExamProgress(); renderReadingQuestionsPaneKeepScroll(); renderReadingBottomNav(); }
 
-
         function switchReadingPassage(idx) { saveCurrentPassageHighlights(); appState.activePassageIdx = idx; hideHighlightToolbar(); renderReadingExam(); }
 
         function jumpToReadingQuestion(qNum, passageIdx) {
@@ -3199,8 +3189,6 @@ ${body}
            SUBMISSION, WEAKNESS BREAKDOWN & DELIVERY
            ========================================================= */
 
-
-
         function renderReadingWeaknessBreakdown(breakdown) {
             const box = document.getElementById("reading-weakness-breakdown");
             if (!box || !Array.isArray(breakdown) || breakdown.length === 0) return;
@@ -3280,7 +3268,6 @@ ${body}
             }
             return lines.join("\n");
         }
-
 
         async function deliverExamResults() {
             const statusEl = document.getElementById("result-email-status");
@@ -3860,7 +3847,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
             return _origRenderQuestionGroupContent(group, passageId, gIdx);
         };
 
-
         // Chấm điểm tách biệt: Phần tự chấm (fill, mcq...) và Phần tự luận (open_text)
         function gradeReadingTest(testObj) {
             const details = [];
@@ -4148,8 +4134,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
             renderAdminDashboard();
         }
 
-
-
         function parseVocabLinesByColon(rawText) {
             const lines = String(rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
             const cards = [];
@@ -4177,8 +4161,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
             renderAdminVocabSection();
             showToast("Đã gỡ bộ từ khỏi danh sách.", "info");
         }
-
-
 
         /* --- STUDENT: HỌC TỪ VỰNG (BỘ CỦA GIÁO VIÊN + BỘ CÁ NHÂN) --- */
         function getStudentVocabStorageKey() {
@@ -4217,7 +4199,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
             vocabState.masteredMap[getCardMasterKey(deckId, card)] = !!val;
             saveStudentMasteredMap();
         }
-
 
         function findAnyVocabDeck(deckId) {
             return vocabState.teacherDecks.find(d => d.id === deckId) || vocabState.decks.find(d => d.id === deckId) || null;
@@ -4698,7 +4679,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
         function copyAdminVocabPrompt() {
             copyToClipboard(PROMPT_TEMPLATES.vocab, "Đã copy Prompt trích xuất Từ vựng!");
         }
-    /* =========================================================
+        /* =========================================================
            NÂNG CẤP: GIAO BỘ TỪ VỰNG CHO RIÊNG TỪNG HỌC SINH
            ========================================================= */
         const vocabFromRow = r => ({ id: r.id, title: r.title, description: r.description || "", classCodes: r.class_codes || [], assignedStudents: r.assigned_students || [], isTeacher: true, cards: r.cards || [] });
@@ -4882,7 +4863,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                 `Giáo viên giao</span><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase">Giao riêng</span>`
             );
         };
-    function getBottomInactiveBtnStyle() {
+        function getBottomInactiveBtnStyle() {
             if (appState.examThemeIdx === 2) {
                 return "bg-black hover:bg-yellow-400/20 text-yellow-300 border-yellow-400";
             }
@@ -4937,7 +4918,7 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
                 <div class="flex items-center gap-1 min-w-0">${stepBtn(-1, "Câu trước")}<div class="flex items-center gap-1 overflow-x-auto ielts-scroll py-0.5">${pillsHtml}</div>${stepBtn(1, "Câu sau")}</div>
             </div>`;
         }
-    /* =========================================================
+        /* =========================================================
            MODULE TÀI LIỆU RIÊNG SAU BUỔI HỌC CHO TỪNG HỌC SINH
            ========================================================= */
         const handoutState = {
@@ -5257,8 +5238,6 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
 
             syncTable("handouts", handoutState.items.map(handoutToRow));
         }
-
-
 
         function getHandoutsForCurrentStudent() {
             const u = appState.currentUser;
