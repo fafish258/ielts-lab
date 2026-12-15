@@ -882,9 +882,9 @@ affordable : có giá cả phải chăng"
         /* =========================================================
            KẾT NỐI SUPABASE — dán 2 giá trị ở Project Settings → API (Data API / API Keys)
            ========================================================= */
-        const SUPABASE_URL = "https://yhgpzzaexebjwkuahtws.supabase.co";        // VD: https://abcdxyz.supabase.co
+        const SUPABASE_URL = "";        // VD: https://abcdxyz.supabase.co
         const SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzTsV_CIA58le5YG-Wp3MQ90exxRs_o5RTDpHmzQzKyjNRZorPUfVKyJsEtWLfz6glr/exec";  // link Web app của Google Apps Script (xem file google-sheets-apps-script.js). Để trống = không gửi sang Sheets
-        const SUPABASE_ANON_KEY = "sb_publishable_5-hj-JJpKIh0LddU70pkIA_C_xIkQO-";   // khóa "anon" hoặc "publishable" (công khai). KHÔNG dán service_role / secret key
+        const SUPABASE_ANON_KEY = "";   // khóa "anon" hoặc "publishable" (công khai). KHÔNG dán service_role / secret key
         const LOGIN_EMAIL_DOMAIN = "ielts.local"; // phải khớp với supabase-setup.sql
         const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
         const usernameToEmail = u => `${String(u).trim().toLowerCase()}@${LOGIN_EMAIL_DOMAIN}`;
@@ -1792,10 +1792,46 @@ Sử dụng chính xác cấu trúc mẫu sau:
                         </div>
                     </summary>
                     <div class="px-4 pb-4 pt-3 border-t border-slate-200 space-y-4">
+                        ${editable ? `<button onclick="downloadSubmissionWord(${Number(sub.id)})" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">⬇ Tải bài làm (Word)</button>` : ""}
                         ${renderSubmissionAnswers(sub, { teacher: editable })}
                         ${editable ? renderCommentEditor(sub) : renderCommentReadonly(sub)}
                     </div>
                 </details>`;
+        }
+
+        // Xuất bài nộp ra file Word (.doc dạng HTML: Word mở và sửa được, không cần thư viện)
+        function downloadSubmissionWord(id) {
+            const sub = (appState.allSubmissions || []).find(s => s.id === id);
+            if (!sub) return;
+            const esc = escapeHtml;
+            const para = t => esc(t).replace(/\n/g, "<br>");
+            const info = [["Học sinh", `${sub.studentName || ""} (@${sub.username})`], ["Lớp", sub.classCode], ["Bài", sub.testTitle], ["Kỹ năng", sub.skill],
+                ["Nộp lúc", sub.submittedAt], ["Thời gian làm", sub.timeSpent], ["Chuyển tab", `${Number(sub.tabSwitches) || 0} lần`], ["Kết quả", sub.scoreSummary], ["Hạn nộp", sub.deadlineStatus]]
+                .filter(([, v]) => v).map(([k, v]) => `<tr><td style="width:120pt;font-weight:bold;background:#f1f5f9">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
+            let body;
+            if (Array.isArray(sub.essays) && sub.essays.length) {
+                body = sub.essays.map(e => `<h2>${esc(e.title || "Bài viết")} <span style="font-size:10pt;color:#64748b">(${e.words}/${e.minWords || 0}+ từ)</span></h2>
+                    ${e.prompt ? `<p style="color:#475569;font-style:italic">${para(e.prompt)}</p>` : ""}
+                    <p style="font-size:13pt;line-height:200%">${para(e.text || "(Học sinh chưa viết phần này)")}</p>`).join("");
+            } else {
+                // "Câu n." in đậm, dòng trả lời màu xanh để dễ chấm
+                body = `<h2>Bài làm</h2>` + String(sub.details || "").split(/\n{2,}/).map(block => `<p>${para(block)
+                    .replace(/^(Câu \d+\.)/, "<b>$1</b>")
+                    .replace(/(→ Trả lời:[^<]*)/, '<span style="color:#1d4ed8">$1</span>')}</p>`).join("");
+            }
+            const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>${esc(sub.testTitle || "Bài làm")}</title>
+<style>body{font-family:Calibri,Arial,sans-serif;font-size:12pt}h1{font-size:18pt}h2{font-size:14pt;margin-top:18pt}table{border-collapse:collapse;width:100%}td{border:1px solid #cbd5e1;padding:4pt 6pt;font-size:11pt}</style></head>
+<body><h1>${esc(sub.testTitle || "Bài làm")}</h1><table>${info}</table>
+${sub.weaknessSummary ? `<p style="color:#475569">${para(sub.weaknessSummary)}</p>` : ""}
+${body}
+<h2>Nhận xét của giáo viên</h2><p>${sub.teacherComment ? para(sub.teacherComment) : "<br><br><br>"}</p></body></html>`;
+            const blob = new Blob(["﻿", html], { type: "application/msword" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = safeStorageName(`${sub.studentName || sub.username}-${sub.testTitle || "bai-lam"}`) + ".doc";
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         }
 
         async function saveTeacherComment(id) {
@@ -3182,7 +3218,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 test_id: appState.activeTest.id, test_title: p.testTitle, skill: p.skill,
                 deadline_status: p.deadlineStatus || "", time_spent: p.timeSpent || "", tab_switches: Number(p.tabSwitches) || 0,
                 score_summary: String(p.scoreSummary ?? ""), band_score: String(p.bandScore ?? ""),
-                weakness_summary: p.weaknessSummary || "", details: p.details || "", submitted_at: p.submittedAt, essays: p.essays
+                weakness_summary: p.weaknessSummary || "", details: p.sheetDetails || p.details || "", submitted_at: p.submittedAt, essays: p.essays
             };
             postToSheets(p).catch(() => {}); // Sheets chỉ là bản sao; bài đã nằm trên Supabase
             try {
