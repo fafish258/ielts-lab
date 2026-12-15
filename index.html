@@ -288,7 +288,7 @@
                 </button>
                 <button onclick="setAdminTab('settings')" id="admin-nav-settings"
                     class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap text-slate-300 hover:bg-slate-800 hover:text-white">
-                    <span>⚙️  &amp; Chuyển dữ liệu</span>
+                    <span>⚙️ Supabase &amp; Chuyển dữ liệu</span>
                 </button>
             </nav>
 
@@ -882,8 +882,9 @@ affordable : có giá cả phải chăng"
         /* =========================================================
            KẾT NỐI SUPABASE — dán 2 giá trị ở Project Settings → API (Data API / API Keys)
            ========================================================= */
-        const SUPABASE_URL = "https://yhgpzzaexebjwkuahtws.supabase.co";        // VD: https://abcdxyz.supabase.co
-        const SUPABASE_ANON_KEY = "sb_publishable_5-hj-JJpKIh0LddU70pkIA_C_xIkQO-";   // khóa "anon" hoặc "publishable" (công khai). KHÔNG dán service_role / secret key
+        const SUPABASE_URL = "";        // VD: https://abcdxyz.supabase.co
+        const SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzTsV_CIA58le5YG-Wp3MQ90exxRs_o5RTDpHmzQzKyjNRZorPUfVKyJsEtWLfz6glr/exec";  // link Web app của Google Apps Script (xem file google-sheets-apps-script.js). Để trống = không gửi sang Sheets
+        const SUPABASE_ANON_KEY = "";   // khóa "anon" hoặc "publishable" (công khai). KHÔNG dán service_role / secret key
         const LOGIN_EMAIL_DOMAIN = "ielts.local"; // phải khớp với supabase-setup.sql
         const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
         const usernameToEmail = u => `${String(u).trim().toLowerCase()}@${LOGIN_EMAIL_DOMAIN}`;
@@ -1368,7 +1369,6 @@ Sử dụng chính xác cấu trúc mẫu sau:
         async function loadSubmissions() {
             const rows = sbData(await sb.from("submissions").select("*").order("created_at").order("id"));
             appState.allSubmissions = rows.map(submissionFromRow);
-            await preloadSubmissionTests(); // để hiện câu hỏi cạnh câu trả lời (RLS chỉ trả đề HS được giao)
             appState.submissionsLoaded = true;
         }
 
@@ -1729,142 +1729,23 @@ Sử dụng chính xác cấu trúc mẫu sau:
             if (isWritingSubmission(sub)) {
                 return weakness + `<div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200 text-[15px] leading-7 text-slate-900 whitespace-pre-wrap">${escapeHtml(sub.details || "(Không có nội dung bài viết)")}</div>`;
             }
-            return weakness + renderObjectiveAnswersInline(sub, { teacher });
-        }
-
-        // Đọc lại đáp án từ phần chi tiết bài nộp: "✅ Q01: x   |   ❌ Q02: y (ĐA: z)" và "📝 Q03: bài tự luận"
-        function parseSubmissionAnswers(details) {
-            const text = String(details || "");
-            const marks = [...text.matchAll(/(✅|❌|📝) Q(\d+): /g)];
-            const out = {};
-            marks.forEach((m, i) => {
-                let ans = text.slice(m.index + m[0].length, i + 1 < marks.length ? marks[i + 1].index : text.length);
-                ans = ans.replace(/\n*─{4,}[\s\S]*$/, "").replace(/\s+\|\s*$/, "").trim();
-                let correct = "";
-                if (m[1] === "❌") ans = ans.replace(/\s*\(ĐA: ([\s\S]*)\)$/, (_, c) => { correct = c; return ""; });
-                if (/^\(?Bỏ trống\)?$/.test(ans)) ans = "";
-                out[Number(m[2])] = { answer: ans, mark: m[1], correct };
-            });
-            return out;
-        }
-
-        function getQuestionPrompts(testId) {
-            const t = appState.loadedTestsMap[testId];
-            const map = {};
-            (t && t.passages || []).forEach(p => (p.questionGroups || []).forEach(g => (g.questions || []).forEach(q => { map[q.number] = q.prompt || ""; })));
-            return map;
+            return weakness + `<div class="text-xs text-slate-500">📄 Bài làm chi tiết (câu hỏi kèm câu trả lời) nằm trong Google Sheets.</div>`;
         }
 
         const hasGrades = sub => Object.keys(sub.teacherGrades || {}).length > 0;
         const isGraded = sub => !!sub.teacherComment || hasGrades(sub);
-
-        function manualGradeTally(sub, manualNums) {
-            const g = sub.teacherGrades || {};
-            const right = manualNums.filter(n => g[n] && g[n].ok === true).length;
-            const wrong = manualNums.filter(n => g[n] && g[n].ok === false).length;
-            return { right, wrong, todo: manualNums.length - right - wrong };
-        }
-
-        function renderObjectiveAnswersInline(sub, { teacher = false } = {}) {
-            const ans = parseSubmissionAnswers(sub.details);
-            const nums = Object.keys(ans).map(Number).sort((a, b) => a - b);
-            if (!nums.length) return sub.details ? `<div class="p-4 rounded-xl bg-white border border-slate-200 text-sm whitespace-pre-wrap">${escapeHtml(sub.details)}</div>` : "";
-            const prompts = getQuestionPrompts(sub.testId);
-            const grades = sub.teacherGrades || {};
-            const auto = nums.filter(n => ans[n].mark !== "📝");
-            const manual = nums.filter(n => ans[n].mark === "📝");
-            const autoHtml = auto.length ? `
-                <div>
-                    <div class="text-xs font-bold text-slate-700 mb-1.5">Phần tự chấm (${auto.filter(n => ans[n].mark === "✅").length}/${auto.length} đúng)</div>
-                    <div class="flex flex-wrap gap-1.5">${auto.map(n => {
-                        const ok = ans[n].mark === "✅";
-                        return `<span class="px-2 py-1 rounded-lg border text-xs ${ok ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-red-50 border-red-200 text-red-800"}"><strong>${n}.</strong> ${ans[n].answer ? escapeHtml(ans[n].answer) : `<em class="text-slate-400">bỏ trống</em>`} ${ok ? "✓" : `✗${ans[n].correct ? ` <span class="text-slate-500">→ ${escapeHtml(ans[n].correct)}</span>` : ""}`}</span>`;
-                    }).join("")}</div>
-                </div>` : "";
-            const t = manualGradeTally(sub, manual);
-            const manualHtml = manual.length ? `
-                <div class="space-y-2">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="text-xs font-bold text-slate-700">Phần tự luận (${manual.length} câu${teacher ? ", bấm ✓ / ✗ để chấm từng câu" : ""})</div>
-                        <div id="tally-${sub.id}" class="text-xs font-bold text-slate-600">${renderTallyText(t)}</div>
-                    </div>
-                    ${manual.map(n => {
-                        const g = grades[n] || {};
-                        const tone = g.ok === true ? "border-emerald-300 bg-emerald-50/40" : g.ok === false ? "border-red-300 bg-red-50/40" : "border-slate-200 bg-white";
-                        const gradeCtl = teacher ? `
-                            <div class="flex gap-1 shrink-0" role="radiogroup" aria-label="Chấm câu ${n}">
-                                <label class="cursor-pointer"><input type="radio" name="g-${sub.id}-${n}" value="1" class="peer sr-only" ${g.ok === true ? "checked" : ""} onchange="onGradeChanged(${Number(sub.id)}, this)"><span class="inline-block px-2.5 py-1 rounded-lg border border-emerald-300 text-emerald-700 text-xs font-bold peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400">✓ Đúng</span></label>
-                                <label class="cursor-pointer"><input type="radio" name="g-${sub.id}-${n}" value="0" class="peer sr-only" ${g.ok === false ? "checked" : ""} onchange="onGradeChanged(${Number(sub.id)}, this)"><span class="inline-block px-2.5 py-1 rounded-lg border border-red-300 text-red-700 text-xs font-bold peer-checked:bg-red-600 peer-checked:text-white peer-checked:border-red-600 peer-focus-visible:ring-2 peer-focus-visible:ring-red-400">✗ Sai</span></label>
-                            </div>`
-                            : (g.ok === true ? `<span class="shrink-0 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-bold">✓ Đúng</span>` : g.ok === false ? `<span class="shrink-0 px-2 py-0.5 rounded-md bg-red-600 text-white text-xs font-bold">✗ Sai</span>` : "");
-                        const noteHtml = teacher
-                            ? `<input id="gn-${sub.id}-${n}" type="text" value="${escapeAttr(g.note || "")}" placeholder="Ghi chú cho câu này (tùy chọn), VD: thiếu dấu phẩy sau although..." class="mt-2 w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs outline-none focus:ring-2 focus:ring-amber-400">`
-                            : (g.note ? `<div class="mt-2 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">💬 ${escapeHtml(g.note)}</div>` : "");
-                        return `
-                        <div id="q-${sub.id}-${n}" class="p-3 rounded-xl border ${tone}">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="text-xs text-slate-500 mb-1"><strong class="text-slate-800">Câu ${n}.</strong> ${escapeHtml(prompts[n] || "")}</div>
-                                ${gradeCtl}
-                            </div>
-                            <div class="text-[15px] leading-7 text-slate-900 whitespace-pre-wrap">${ans[n].answer ? escapeHtml(ans[n].answer) : `<em class="text-slate-400">(bỏ trống)</em>`}</div>
-                            ${noteHtml}
-                        </div>`;
-                    }).join("")}
-                </div>` : "";
-            return autoHtml + manualHtml;
-        }
-
-        const renderTallyText = t => `<span class="text-emerald-700">${t.right} đúng</span> • <span class="text-red-700">${t.wrong} sai</span>${t.todo ? ` • <span class="text-amber-700">${t.todo} chưa chấm</span>` : ""}`;
-
-        // Chấm thử trên màn hình (chưa lưu): tô màu câu + đếm lại
-        function onGradeChanged(id, input) {
-            const box = input.closest(`[id^="q-${id}-"]`);
-            if (box) {
-                box.classList.remove("border-slate-200", "bg-white", "border-emerald-300", "bg-emerald-50/40", "border-red-300", "bg-red-50/40");
-                box.classList.add(...(input.value === "1" ? ["border-emerald-300", "bg-emerald-50/40"] : ["border-red-300", "bg-red-50/40"]));
-            }
-            const card = document.getElementById(`sub-card-${id}`);
-            const groups = new Set([...card.querySelectorAll(`input[type=radio][name^="g-${id}-"]`)].map(el => el.name));
-            const checked = [...card.querySelectorAll(`input[type=radio][name^="g-${id}-"]:checked`)];
-            const right = checked.filter(el => el.value === "1").length;
-            const tally = document.getElementById(`tally-${id}`);
-            if (tally) tally.innerHTML = renderTallyText({ right, wrong: checked.length - right, todo: groups.size - checked.length });
-        }
-
-        function collectGrades(id) {
-            const grades = {};
-            document.querySelectorAll(`#sub-card-${id} input[type=radio][name^="g-${id}-"]:checked`).forEach(el => { grades[el.name.split("-").pop()] = { ok: el.value === "1" }; });
-            document.querySelectorAll(`#sub-card-${id} input[id^="gn-${id}-"]`).forEach(el => {
-                const v = el.value.trim();
-                if (v) (grades[el.id.split("-").pop()] ||= {}).note = v.slice(0, 500);
-            });
-            return grades;
-        }
-
-        // Tải sẵn nội dung các đề có bài nộp để hiện câu hỏi bên cạnh câu trả lời
-        async function preloadSubmissionTests() {
-            const ids = [...new Set((appState.allSubmissions || []).map(s => s.testId).filter(id => id && !appState.loadedTestsMap[id]))];
-            if (!ids.length) return;
-            try {
-                const rows = sbData(await sb.from("tests").select("id, content").in("id", ids));
-                rows.forEach(r => { appState.loadedTestsMap[r.id] = { ...r.content, id: r.id }; });
-            } catch (e) { /* thiếu câu hỏi thì vẫn hiện câu trả lời */ }
-        }
 
         function renderCommentReadonly(sub) {
             const band = sub.bandScore && !/chờ/i.test(sub.bandScore) && sub.bandScore !== "-" ? sub.bandScore : "";
             if (!isGraded(sub)) {
                 return `<div class="p-3.5 rounded-xl border border-dashed border-slate-300 text-xs text-slate-500">Giáo viên chưa chấm bài này.${band ? ` Band: <strong>${escapeHtml(band)}</strong>` : ""}</div>`;
             }
-            const manualNums = Object.entries(parseSubmissionAnswers(sub.details)).filter(([, a]) => a.mark === "📝").map(([n]) => Number(n));
-            const t = manualGradeTally(sub, manualNums);
             return `
                 <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-xs font-extrabold text-emerald-800">💬 Kết quả chấm của giáo viên</span>
                         ${band ? `<span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">Band ${escapeHtml(band)}</span>` : ""}
                     </div>
-                    ${manualNums.length && hasGrades(sub) ? `<div class="text-xs font-bold">Phần tự luận: ${renderTallyText(t)}</div>` : ""}
                     ${sub.teacherComment ? `<div class="text-sm leading-relaxed text-slate-800 whitespace-pre-wrap">${escapeHtml(sub.teacherComment)}</div>` : ""}
                 </div>`;
         }
@@ -1874,14 +1755,14 @@ Sử dụng chính xác cấu trúc mẫu sau:
             const showBand = isWritingSubmission(sub) || /chờ/i.test(sub.bandScore || "");
             return `
                 <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
-                    <label for="cmt-${sub.id}" class="block text-xs font-extrabold text-amber-900">💬 Nhận xét chung <span class="font-normal text-amber-800">(học sinh thấy nhận xét và kết quả chấm từng câu ngay trên trang của mình)</span></label>
+                    <label for="cmt-${sub.id}" class="block text-xs font-extrabold text-amber-900">💬 Nhận xét chung <span class="font-normal text-amber-800">(học sinh thấy ngay trên trang của mình)</span></label>
                     <textarea id="cmt-${sub.id}" rows="5" placeholder="VD: Bố cục rõ ràng. Cần thêm ví dụ cụ thể ở đoạn thân bài 2, chú ý thì quá khứ..."
                         class="w-full p-3 rounded-xl border border-amber-200 bg-white text-sm leading-relaxed outline-none focus:ring-2 focus:ring-amber-400">${escapeHtml(sub.teacherComment || "")}</textarea>
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         ${showBand ? `<label class="text-xs font-bold text-slate-700">Band: <input id="band-${sub.id}" value="${escapeAttr(bandVal)}" placeholder="6.5" inputmode="decimal" class="ml-1 w-16 px-2 py-1.5 rounded-lg border border-slate-300 text-sm font-bold text-center outline-none focus:ring-2 focus:ring-amber-400"></label>` : "<span></span>"}
                         <div class="flex items-center gap-2">
                             ${sub.commentedAt ? `<span class="text-[11px] text-slate-500">Đã lưu ${escapeHtml(new Date(sub.commentedAt).toLocaleString("vi-VN"))}</span>` : ""}
-                            <button onclick="saveTeacherComment(${Number(sub.id)})" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">Lưu chấm bài &amp; nhận xét</button>
+                            <button onclick="saveTeacherComment(${Number(sub.id)})" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">Lưu nhận xét</button>
                         </div>
                     </div>
                 </div>`;
@@ -1924,15 +1805,13 @@ Sử dụng chính xác cấu trúc mẫu sau:
             const bandEl = document.getElementById(`band-${id}`);
             const band = bandEl ? bandEl.value.trim().replace(",", ".") : "";
             if (band && !(/^\d(\.\d)?$/.test(band) && Number(band) <= 9)) return showToast("Band là số từ 0 đến 9, VD: 6.5", "warning");
-            const grades = collectGrades(id);
-            const graded = !!comment || Object.keys(grades).length > 0;
-            const patch = { teacher_comment: comment, teacher_grades: Object.keys(grades).length ? grades : null, commented_at: graded ? new Date().toISOString() : null };
+            const graded = !!comment || hasGrades(sub);
+            const patch = { teacher_comment: comment, commented_at: graded ? new Date().toISOString() : null };
             if (band) patch.band_score = band;
             try { sbData(await sb.from("submissions").update(patch).eq("id", id)); }
             catch (err) { return showToast("Chưa lưu được: " + err.message, "error"); }
-            Object.assign(sub, { teacherComment: patch.teacher_comment, teacherGrades: grades, commentedAt: patch.commented_at }, band ? { bandScore: band } : {});
-            showToast(graded ? "Đã lưu. Học sinh sẽ thấy kết quả chấm ngay." : "Đã xóa kết quả chấm.", "success");
-            // Vẽ lại đúng thẻ này tại chỗ (không làm mất vị trí đang chấm)
+            Object.assign(sub, { teacherComment: patch.teacher_comment, commentedAt: patch.commented_at }, band ? { bandScore: band } : {});
+            showToast(comment ? "Đã lưu nhận xét. Học sinh sẽ thấy ngay." : "Đã xóa nhận xét.", "success");
             const card = document.getElementById(`sub-card-${id}`);
             if (card) card.outerHTML = renderSubmissionCard(sub, { editable: true, showStudent: card.dataset.showStudent === "1", open: true });
             updateSubmissionsNavCount();
@@ -3305,6 +3184,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 score_summary: String(p.scoreSummary ?? ""), band_score: String(p.bandScore ?? ""),
                 weakness_summary: p.weaknessSummary || "", details: p.details || "", submitted_at: p.submittedAt, essays: p.essays
             };
+            postToSheets(p).catch(() => {}); // Sheets chỉ là bản sao; bài đã nằm trên Supabase
             try {
                 const saved = sbData(await sb.from("submissions").insert(row).select().single());
                 appState.allSubmissions = [...(appState.allSubmissions || []), submissionFromRow(saved)];
@@ -4001,7 +3881,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
         function buildSubmissionPayload() {
             const u = appState.currentUser || { name: "Học sinh", username: "", classCode: "" };
             const spent = appState.timerTotalSeconds - appState.timerSecondsLeft;
-            let scoreSummary = "", bandScore = "-", weaknessSummary = "", details = "", essays = null;
+            let scoreSummary = "", bandScore = "-", weaknessSummary = "", details = "", essays = null, sheetDetails = "";
             const isReadingLike = appState.activeTest.skill === "reading" || appState.activeTest.skill === "homework";
 
             if (isReadingLike && appState.readingResult) {
@@ -4031,6 +3911,7 @@ Sử dụng chính xác cấu trúc mẫu sau:
                     return `📝 Q${String(d.number).padStart(2, "0")}: ${d.userAnswer || "(Bỏ trống)"}`;
                 });
 
+                sheetDetails = buildSheetDetails(r.details);
                 details = [
                     autoLines.length ? `【PHẦN TỰ CHẤM】\n${autoLines.join("\n")}` : "",
                     manualLines.length ? `【PHẦN TỰ LUẬN】\n${manualLines.join("\n")}` : ""
@@ -4058,8 +3939,45 @@ Sử dụng chính xác cấu trúc mẫu sau:
                 deadlineStatus: evaluateDeadlineSubmissionStatus(appState.activeTest.deadline),
                 timeSpent: `${Math.floor(spent / 60)}p ${spent % 60}s`,
                 tabSwitches: appState.tabSwitchCount,
-                scoreSummary, bandScore, weaknessSummary, details, essays
+                scoreSummary, bandScore, weaknessSummary, details, essays, sheetDetails: sheetDetails || details
             };
+        }
+
+        // Nội dung câu hỏi lấy từ đề đang làm: prompt, hoặc dòng chứa [n] trong đoạn điền từ, kèm các lựa chọn
+        function getQuestionTexts(test) {
+            const map = {};
+            (test.passages || []).forEach(p => (p.questionGroups || []).forEach(g => {
+                const lines = String(g.passage || "").split(/\n+/);
+                (g.questions || []).forEach(q => {
+                    const n = q.number;
+                    let text = String(q.prompt || q.question || q.text || "").trim();
+                    if (!text) text = (lines.find(l => l.includes(`[${n}]`)) || "").trim();
+                    if (!text) text = String(g.instruction || g.title || "").trim();
+                    const opts = Array.isArray(q.options) ? q.options : (Array.isArray(g.options) ? g.options : []);
+                    if (opts.length) text += "\n" + opts.map(o => typeof o === "string" ? o : [o.key || o.label, o.text].filter(Boolean).join(". ")).join("   ");
+                    map[n] = text;
+                });
+                if (g.type === "mcq_multi") { const first = map[((g.questions || [])[0] || {}).number] || String(g.instruction || "").trim(); getMultiQuestionNumbers(g).forEach(n => { map[n] ||= first; }); }
+            }));
+            return map;
+        }
+
+        function buildSheetDetails(details) {
+            const texts = getQuestionTexts(appState.activeTest);
+            return details.map(d => {
+                const mark = d.isManual ? "" : (d.isCorrect ? "  ✅" : `  ❌ (ĐA: ${(d.correctAnswers || []).join(" / ")})`);
+                return `Câu ${d.number}. ${texts[d.number] || ""}\n→ Trả lời: ${d.userAnswer || "(bỏ trống)"}${mark}`;
+            }).join("\n\n");
+        }
+
+        // Gửi 1 dòng sang Google Sheets (no-cors: trình duyệt không đọc được phản hồi của Apps Script)
+        async function postToSheets(p) {
+            if (!SHEETS_WEBHOOK_URL) return;
+            const key = JSON.stringify([p.username, p.testTitle, p.timeSpent, p.sheetDetails]);
+            if (appState.lastSheetsKey === key) return; // bấm "Gửi lại" không tạo dòng trùng
+            const { essays, sheetDetails, ...row } = p;
+            await fetch(SHEETS_WEBHOOK_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ...row, details: sheetDetails }) });
+            appState.lastSheetsKey = key;
         }
 
         /* =========================================================
