@@ -271,7 +271,7 @@
         </main>
 
         <footer class="border-t border-slate-200 bg-white py-4 px-4 text-center text-xs text-slate-500 mt-8">
-            IELTS Practice • Cổng Học sinh
+            IELTS Practice • Cổng Học sinh • bản 19/12/2026
         </footer>
     </div>
 
@@ -763,7 +763,34 @@ affordable : có giá cả phải chăng"
                         </div>
                     </div>
                 </section>
-                
+                <!-- TAB 5: SUPABASE & CHUYỂN DỮ LIỆU CŨ -->
+                <section id="admin-tab-settings" class="hidden space-y-6 animate-fade-in">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Supabase &amp; Chuyển dữ liệu cũ</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Tài khoản, kho đề, bài nộp, từ vựng và tài liệu đều lưu trên Supabase. Không cần tải file JSON lên GitHub nữa.</p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-2">
+                        <h3 class="font-bold text-slate-900 text-base">Kết nối</h3>
+                        <div id="settings-supabase-status" class="text-xs sm:text-sm text-slate-600"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-base">Chuyển dữ liệu từ hệ thống cũ (làm 1 lần)</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1">Mở trang này từ đúng địa chỉ GitHub Pages cũ (nơi vẫn còn thư mục <code>tests/</code>), rồi bấm <strong>lần lượt 1 → 2</strong>. Bấm lại không tạo bản trùng.</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button onclick="migrateLegacyContent()" class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">1. Kho đề, từ vựng, tài liệu</button>
+                            <button onclick="migrateLegacyAccounts()" class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">2. Tài khoản học sinh</button>
+                        </div>
+                        <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">Bước 2 tạo <strong>mật khẩu mới</strong> cho từng học sinh (mật khẩu cũ đã bị lộ công khai). Danh sách mật khẩu mới hiện ra một lần để bạn tải về và gửi học sinh.</p>
+                        <div id="migration-log" class="hidden bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono whitespace-pre-wrap max-h-64 overflow-y-auto ielts-scroll"></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
 
     <!-- =========================================================
          VIEW 3: FULLSCREEN COMPUTER-DELIVERED IELTS EXAM ENGINE
@@ -904,7 +931,7 @@ affordable : có giá cả phải chăng"
         </div>
     </div>
 
-    <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <div id="toast-container" role="status" aria-live="polite" class="fixed bottom-5 right-0 sm:right-5 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <script>
         /* =========================================================
@@ -2357,24 +2384,71 @@ ${body}
         /* =========================================================
            EXAM ENGINE: LAUNCH, PROGRESS, FOCUS MONITOR, TIMER
            ========================================================= */
+        // Supabase có thể không bao giờ trả lời (mạng chập chờn, khóa phiên bị kẹt): quá hạn thì báo lỗi thay vì im lặng
+        function withTimeout(promise, ms = 12000) {
+            let t;
+            return Promise.race([promise, new Promise((_, reject) => { t = setTimeout(() => reject(new Error("Máy chủ không phản hồi")), ms); })]).finally(() => clearTimeout(t));
+        }
+
+        async function fetchTestContent(testId) {
+            const load = async () => sbData(await withTimeout(sb.from("tests").select("content").eq("id", testId).single())).content;
+            try { return await load(); }
+            catch (err) {
+                // Mở trang lâu rồi quay lại: phiên đăng nhập hết hạn → làm mới phiên rồi thử lại 1 lần
+                if (!/jwt|token|permission denied|multiple \(or no\) rows|0 rows|single JSON/i.test(err.message)) throw err;
+                const { data, error } = await withTimeout(sb.auth.refreshSession());
+                if (error || !data.session) throw new Error("Phiên đăng nhập đã hết hạn, hãy đăng nhập lại");
+                return load();
+            }
+        }
+
+        function showOpenTestError(title, err) {
+            console.error("Không mở được đề:", err);
+            openModal({
+                title: "Chưa mở được đề này",
+                body: `<div class="space-y-2 text-sm text-slate-600"><p>Đề: <strong>${escapeHtml(title)}</strong></p><p>Hãy kiểm tra mạng rồi bấm <strong>Tải lại trang</strong>. Bài đang làm dở vẫn được giữ trên máy này.</p><p class="text-xs text-red-700">Lý do: ${escapeHtml(err.message)}. Nếu vẫn lỗi, hãy chụp màn hình này gửi giáo viên.</p></div>`,
+                confirmText: "Tải lại trang",
+                onConfirm: () => location.reload()
+            });
+        }
+
         async function resolveTestObject(testId) {
             if (appState.loadedTestsMap[testId]) return appState.loadedTestsMap[testId];
             const meta = appState.testsIndex.find(t => t.id === testId);
             if (!meta) return null;
             try {
-                const row = sbData(await sb.from("tests").select("content").eq("id", testId).single());
-                const obj = { ...row.content, id: testId };
+                let content = await fetchTestContent(testId);
+                if (typeof content === "string") content = JSON.parse(content);
+                const obj = { title: meta.title, skill: meta.skill, ...content, id: testId };
+                const parts = obj.skill === "writing" ? obj.tasks : obj.passages;
+                if (!Array.isArray(parts) || !parts.length) throw new Error("Đề này chưa có nội dung trên máy chủ, giáo viên cần nạp lại đề");
                 appState.loadedTestsMap[testId] = obj;
                 return obj;
             } catch (err) {
-                showToast("Lỗi tải đề: " + err.message, "error");
+                showOpenTestError(meta.title, err);
                 return null;
             }
         }
 
+        let isOpeningTest = false;
         async function startTestById(testId, fromAdmin = false) {
-            const testObj = await resolveTestObject(testId);
-            if (testObj) launchExamWithObject(testObj, fromAdmin);
+            if (isOpeningTest) return;
+            isOpeningTest = true;
+            const buttons = [...document.querySelectorAll('button[onclick^="startTestById("]')];
+            buttons.forEach(b => { b.disabled = true; b.style.opacity = "0.6"; });
+            const slow = setTimeout(() => showToast("⏳ Đang mở đề, chờ một chút...", "info"), 500);
+            try {
+                const testObj = await resolveTestObject(testId);
+                if (testObj) launchExamWithObject(testObj, fromAdmin);
+            } catch (err) {
+                stopExamTimer();
+                document.getElementById("view-exam").classList.add("hidden");
+                showOpenTestError(appState.testsIndex.find(t => t.id === testId)?.title || testId, err);
+            } finally {
+                clearTimeout(slow);
+                buttons.forEach(b => { b.disabled = false; b.style.opacity = ""; });
+                isOpeningTest = false;
+            }
         }
 
         function saveExamProgress() {
@@ -3335,7 +3409,7 @@ ${body}
             const container = document.getElementById("toast-container");
             const colorMap = { success: "bg-emerald-600 text-white", error: "bg-red-600 text-white", warning: "bg-amber-500 text-slate-950", info: "bg-slate-900 text-white" };
             const toast = document.createElement("div");
-            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-bold animate-fade-in ${colorMap[type] || colorMap.info}`;
+            toast.className = `px-4 py-3 rounded-xl shadow-lg text-xs font-bold animate-fade-in ${colorMap[type] || colorMap.info}`;
             toast.textContent = message;
             container.appendChild(toast);
             setTimeout(() => { toast.style.opacity = "0"; toast.style.transition = "opacity 0.25s ease"; setTimeout(() => toast.remove(), 260); }, 3400);
@@ -5582,6 +5656,12 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
         function setExamMobilePane(pane) {
             const box = document.getElementById("exam-split-container");
             if (!box) return;
+            appState.examMobilePane = pane; // nhớ khung học sinh chọn, kể cả khi phần này buộc phải mở khung câu hỏi
+            // Phần không có bài đọc: khung trái bị ẩn, nên phải mở khung câu hỏi (nếu không sẽ trắng màn hình)
+            const part = appState.activeTest?.passages?.[appState.activePassageIdx];
+            const noPassage = !!part && !part.paragraphs?.length;
+            document.getElementById("exam-mobile-switch").classList.toggle("hidden", noPassage);
+            if (noPassage) pane = "questions";
             box.classList.toggle("mpane-passage", pane === "passage");
             box.classList.toggle("mpane-questions", pane !== "passage");
             const test = appState.activeTest;
@@ -5599,7 +5679,6 @@ affordable (adj) : có giá cả phải chăng : Public housing provides afforda
             b.className = `py-2 rounded-xl text-xs font-extrabold transition ${pane !== "passage" ? on : off}`;
             a.setAttribute("aria-selected", pane === "passage");
             b.setAttribute("aria-selected", pane !== "passage");
-            appState.examMobilePane = pane;
         }
 
         function stepReadingQuestion(dir) {
